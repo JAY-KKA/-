@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>욱북 초안 메이커</title>
+<meta name="claude:search" content="블로그 후기 초안을 만드는 작성 도구예요. 유형을 고르고 사진과 메모 빈칸을 채운 뒤 초안 만들기를 누르면 제목 3안, 본문, 태그, 확인할 점이 나오고, 다시 쓰기와 짧게 고치기, 스레드·인스타·쇼츠·카드뉴스 파생 글 버튼이 있어요. 마음에 드는 초안을 결정하면 보관함에 남아요. 블로그 글쓰기 도우미, 리뷰 작성기와 비슷해요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* VOICE everyday writing tool, calm and quick, thumb-friendly on a phone
+   IDEA an editor's desk: the order sheet on the left, the manuscript proof on the right
+   PICTURE the draft itself, set like a proof page with photo markers highlighted
+   COLOUR white sheets on a cool grey desk, black ink, cobalt for actions, yellow highlight for markers
+   TYPE Noto Sans KR throughout, draft at a comfortable reading size
+   LAYOUT laptop: form left, proof right (sticky); phone: form, button, then proof below */
+:root{color-scheme:light dark;--bg:light-dark(#eef0f3,#121417);--ink:light-dark(#121417,#eef0f3);--mut:light-dark(#5c636e,#a2a9b4);--panel:light-dark(#fff,#1c1f24);--line:light-dark(#d6dae0,#323740);--soft:light-dark(#f4f6f8,#252a31);--acc:light-dark(#2448e6,#7b95ff);--accInk:light-dark(#fff,#0d1440);--mark:light-dark(#fff2a8,#4a3f00);--warn:light-dark(#b23b00,#ff9a66)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,16px) 64px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;letter-spacing:-.02em;margin:0 0 16px;font-weight:700}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,24px)}
+#out{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+h2{font-size:17px;margin:0 0 12px;font-weight:700}
+h3{font-size:15px;margin:18px 0 8px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--soft);border-radius:10px;padding:4px;margin-bottom:14px}
+.seg button{border:0;background:transparent;min-height:42px;border-radius:7px;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--panel);box-shadow:0 1px 2px #0003}
+.f{margin-bottom:12px}
+.f label{display:block;font-size:14px;font-weight:500;margin-bottom:4px}
+.f label small{color:var(--warn);font-weight:400;margin-left:4px}
+.f input,.f textarea{width:100%;font:16px/1.5 inherit;font-family:inherit;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--soft);color:var(--ink)}
+.f textarea{min-height:76px;resize:vertical}
+.f.off{opacity:.38}
+.f.off input,.f.off textarea{cursor:not-allowed}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:0 12px;min-height:36px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.chip:disabled{opacity:.5;cursor:not-allowed}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-bottom:8px}
+.ph{position:relative;border-radius:8px;overflow:hidden;aspect-ratio:1;background:var(--soft)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph b{position:absolute;left:4px;top:4px;background:var(--ink);color:var(--panel);font-size:12px;border-radius:5px;padding:0 6px}
+.ph .ctl{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;background:#000a}
+.ph .ctl button{border:0;background:transparent;color:#fff;width:28px;height:28px;font-size:14px}
+.f label.up{display:flex;margin:0;font-weight:400;align-items:center;justify-content:center;gap:8px;border:1.5px dashed var(--line);border-radius:10px;min-height:52px;cursor:pointer;color:var(--mut);font-size:15px}
+.up input{position:absolute;opacity:0;width:1px;height:1px}
+.hint{font-size:13px;color:var(--warn);margin:4px 0 10px}
+.note{font-size:13px;color:var(--mut)}
+.go{width:100%;min-height:54px;border:0;border-radius:12px;background:var(--acc);color:var(--accInk);font-weight:700;font-size:17px;margin-top:6px}
+.go:disabled{opacity:.45;cursor:default}
+.vers{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+.vers .chip{min-height:34px}
+.copy{border:1px solid var(--line);background:var(--panel);border-radius:8px;min-height:34px;padding:0 10px;font-size:13px;font-weight:500;flex:none}
+.titles{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.titles li{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--soft);border-radius:8px;padding:8px 10px}
+.titles li span small{display:block;color:var(--mut);font-size:12px}
+.proof{white-space:pre-wrap;background:var(--soft);border-radius:10px;padding:16px;font-size:16px;line-height:1.8;overflow-wrap:anywhere}
+.proof mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
+.tags{color:var(--acc);overflow-wrap:anywhere}
+ul.chk{margin:0;padding-left:20px}
+ul.chk li{margin:2px 0}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.act{border:1px solid var(--line);background:var(--panel);border-radius:10px;min-height:42px;padding:0 14px;font-weight:500}
+.act.pri{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.act:disabled{opacity:.45;cursor:default}
+.empty{color:var(--mut);padding:30px 0;text-align:center}
+.status{font-size:14px;color:var(--mut);margin:8px 0}
+.err{color:var(--warn)}
+.confirm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--soft);border-radius:10px;padding:10px;margin-top:10px;font-size:14px}
+.arch{display:grid;gap:8px}
+.arch details{background:var(--soft);border-radius:10px;padding:10px 14px}
+.arch summary{cursor:pointer;font-weight:500;min-height:28px}
+.arch summary small{color:var(--mut);margin-left:6px;font-weight:400}
+.full{margin-top:16px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:12px;display:none;font-size:15px;z-index:5}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}#out{position:static;max-height:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>욱북 초안 메이커</h1>
+<div class="grid">
+<section class="card" aria-labelledby="in1">
+  <h2 id="in1">빈칸 채우기</h2>
+  <div class="seg" role="group" aria-label="유형"><button type="button" data-type="prod">제품</button><button type="button" data-type="place">장소·여행</button><button type="button" data-type="book">책</button></div>
+  <div class="f"><label>사진 <span class="note">(초안 만들 때만 쓰고 저장하지 않아요)</span></label>
+    <div class="photos" id="photos"></div>
+    <label class="up">＋ 사진 고르기 (여러 장 가능)<input type="file" id="file" accept="image/*" multiple></label>
+  </div>
+  <div id="fields"></div>
+  <div class="hint" id="hint" hidden></div>
+  <button class="go" id="go" type="button">초안 만들기</button>
+  <p class="note" id="where">이 브라우저에 저장 중이에요.</p>
+</section>
+
+<section class="card" id="out" aria-labelledby="o1">
+  <h2 id="o1">초안</h2>
+  <div class="vers" id="vers"></div>
+  <div class="status" id="status" role="status"></div>
+  <div id="res"><p class="empty">왼쪽 빈칸을 채우고 <b>초안 만들기</b>를 누르면 여기에 초안이 나와요.</p></div>
+</section>
+</div>
+
+<section class="card full" aria-labelledby="a1">
+  <h2 id="a1">보관함</h2>
+  <div class="arch" id="arch"></div>
+</section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TN={prod:"제품",place:"장소·여행",book:"책"};
+const FIELDS=[
+ {id:"name",label:"이름",ph:"제품명 또는 장소명, 책 제목"},
+ {g:1,id:"price",label:"가격",req:["prod","place","book"],ph:"예: 32,000원"},
+ {g:1,id:"when",label:{prod:"구매 시기",place:"방문 시기",book:"구매 시기"},req:["prod","place","book"],ph:"예: 2026년 11월"},
+ {id:"shop",label:"구매처",on:["prod","book"],chips:["쿠팡","네이버","공식몰","오프라인 매장"]},
+ {id:"use",label:{prod:"사용 기간",book:"읽은 기간",place:"사용 기간"},on:["prod","book"],req:["prod"],ph:"예: 3주"},
+ {g:2,id:"loc",label:"위치",on:["place"],ph:"예: 서울 성수동"},
+ {g:2,id:"menu",label:"메뉴·객실 이름",on:["place"]},
+ {g:2,id:"move",label:"이동·주차",on:["place"]},
+ {g:2,id:"dur",label:"소요 시간",on:["place"]},
+ {id:"good",label:"좋았던 점",area:1},
+ {id:"bad",label:"아쉬운 점",area:1},
+ {id:"free",label:"자유 메모",area:1,ph:"느낀 점, 구매 계기 등 편하게"},
+ {id:"spon",label:"협찬·광고",chips:["없음","있음"]},
+ {id:"sponText",label:"협찬 내용",on:[],ph:"있음일 때 내용"},
+ {id:"kw",label:"중심 키워드",ph:"비우면 \"이름 + 후기\""}
+];
+const lab=(f,t)=>typeof f.label==="string"?f.label:f.label[t];
+const isOn=(f,F)=>f.id==="sponText"?F.spon==="있음":(!f.on||f.on.includes(F.type));
+
+let W={form:{type:"prod",spon:"없음"},versions:[],cur:-1};
+let ARCH=[],photos=[],db=null,busy=false,limitsImg=true,lastLocal=0;
+try{const o=JSON.parse(localStorage.getItem("ukbook-maker-v1")||"null");if(o){W=o.W||W;ARCH=o.ARCH||[]}}catch(e){}
+const persistLocal=()=>{try{localStorage.setItem("ukbook-maker-v1",JSON.stringify({W,ARCH}))}catch(e){}};
+let st;const saveWork=()=>{persistLocal();clearTimeout(st);st=setTimeout(async()=>{if(db){lastLocal=Date.now();try{await db.doc("work/current").set(JSON.parse(JSON.stringify(W)))}catch(e){toast("저장하지 못했어요")}}},800)};
+
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",2200)}
+async function copy(txt){try{await navigator.clipboard.writeText(txt);toast("복사했어요")}catch(e){toast("복사가 막혔어요. 길게 눌러 직접 복사해 주세요")}}
+
+/* ---------- form ---------- */
+function buildFields(){
+  let h="",inG=0;
+  FIELDS.forEach((f,i)=>{
+    if(f.g&&f.g!==inG){if(inG)h+="</div>";h+='<div class="two">';inG=f.g}
+    else if(!f.g&&inG){h+="</div>";inG=0}
+    const ctl=f.area?`<textarea id="f_${f.id}" data-f="${f.id}" placeholder="${esc(f.ph||"")}"></textarea>`
+      :f.id==="spon"?"":`<input id="f_${f.id}" data-f="${f.id}" placeholder="${esc(f.ph||"")}">`;
+    const chips=f.chips?`<div class="chips">${f.chips.map(c=>`<button type="button" class="chip" data-chip="${f.id}" data-v="${esc(c)}">${esc(c)}</button>`).join("")}</div>`:"";
+    h+=`<div class="f" id="w_${f.id}"><label for="f_${f.id}" id="l_${f.id}"></label>${ctl}${chips}</div>`;
+  });
+  if(inG)h+="</div>";
+  $("fields").innerHTML=h;
+}
+function syncForm(){
+  const F=W.form;
+  document.querySelectorAll("[data-type]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.type===F.type));
+  FIELDS.forEach(f=>{
+    const on=isOn(f,F),w=$("w_"+f.id),el=$("f_"+f.id);
+    w.classList.toggle("off",!on);
+    $("l_"+f.id).innerHTML=esc(lab(f,F.type))+(f.req&&f.req.includes(F.type)&&on?"<small>필수</small>":"");
+    if(el){el.disabled=!on;if(document.activeElement!==el)el.value=F[f.id]||""}
+    w.querySelectorAll("[data-chip]").forEach(c=>{c.disabled=!on;c.setAttribute("aria-pressed",(F[f.id]||"")===c.dataset.v)});
+  });
+  const miss=FIELDS.filter(f=>f.req&&f.req.includes(F.type)&&isOn(f,F)&&!(F[f.id]||"").trim()).map(f=>lab(f,F.type));
+  $("hint").hidden=!miss.length;$("hint").textContent=miss.join(", ")+"이(가) 비어 있어요. 그대로 만들면 [확인 필요]로 표시돼요.";
+  $("go").disabled=busy||!(F.name||"").trim();
+}
+document.addEventListener("input",e=>{const k=e.target.dataset.f;if(!k)return;W.form[k]=e.target.value;syncForm();saveWork()});
+
+function renderPhotos(){
+  $("photos").innerHTML=photos.map((p,i)=>`<div class="ph"><img src="${p.url}" alt="사진 ${i+1}"><b>${i+1}</b><div class="ctl"><button type="button" data-pm="${i}" data-d="-1" aria-label="앞으로">‹</button><button type="button" data-px="${i}" aria-label="빼기">×</button><button type="button" data-pm="${i}" data-d="1" aria-label="뒤로">›</button></div></div>`).join("");
+}
+function shrink(file){return new Promise(res=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const m=1024,s=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);c.toBlob(b=>res({blob:b,url:u}),"image/jpeg",.82)};img.onerror=()=>res(null);img.src=u})}
+$("file").addEventListener("change",async e=>{for(const f of e.target.files){const p=await shrink(f);if(p)photos.push(p)}e.target.value="";renderPhotos()});
+
+/* ---------- prompts ---------- */
+const RULES=`너는 욱북(UK-BOOK) 네이버 블로그의 후기 글 에디터야. 아래 입력과 사진에 있는 것만으로, 글쓴이가 직접 쓴 것처럼 자연스러운 후기 초안을 써.
+[사실 규칙] 사진에서 보이는 것과 메모에 있는 것만 쓴다. 맛, 가격, 영업시간, 효과, 성분, 수치, 후기는 메모에 없으면 쓰지 않고 [확인 필요]로 표시한다. 사진 속 글자·숫자가 흐리면 읽은 값에 [확인 필요]를 붙인다. 아쉬운 점은 메모에 있는 것만 쓰고 없으면 만들지 않는다. 추천/비추천은 메모에 근거가 있을 때만, 추론이면 [내 의견인지 확인 필요]를 붙인다. 이 도구는 웹검색을 할 수 없으니 외부 수치·출처는 쓰지 않는다.
+[공통 말투] 해요체 기본, 정보·결론 문장은 습니다체를 섞는다. 감탄 표현(:) ^^ ㅠㅠ)은 문단당 1개 이내, ㅋㅋㅋ는 글 전체 2번 이내, 이모지는 글 전체 1~2개. 끝맺음은 가볍게 권하는 정도. 마지막에 [스티커 자리].
+[모드 A: 제품·책] 문장은 1~2줄로 끊는다. 도입은 인사 → 구매 계기 → 결론 한 줄. 소제목은 짧은 질문형·명사형. 결론부터, 조건·수치를 함께, 예외는 괄호로. 단점 섹션 필수. 핵심 문장 1~2곳은 **굵게**. [정보 박스](구성·스펙·가격·구매처·시기)를 표로. 책이면 모드 A를 따른다.
+[모드 B: 장소·여행] 한 줄에 한 구절씩, 줄바꿈 자주. 시간 순서, 소제목 3~4개(이동·숙소·먹은 곳·정리). [정보 박스] 필수: 위치, 가격, 메뉴·객실 이름, 이동·주차, 소요 시간.
+[자연스러움] "강력 추천", "인생 맛집", "꼭 가보세요" 같은 광고·과장 금지. 같은 문장 구조 반복, 매 문단 같은 마무리, 나열식 소제목 금지. 메모의 호불호를 그대로.
+[길이] 제품·책 1,300~2,000자, 장소 1,800~2,500자(공백 포함). 내용이 적으면 늘리지 말고 짧게, 빈 곳은 [내 한 줄 자리].
+[위치 표기] [사진 N: 이 사진에서 보이는 것 한 줄]은 해당 문단 바로 뒤. 장소면 소개 문단 직후 [지도: 장소명]. 제품이면 소개 문단 직후와 글 하단에 [구매 링크 자리: 제품명]. 협찬이면 본문 맨 위 [협찬 표기 자리]. 채울 수 있는 곳에 [내 측정값 자리], [내 체감 한 줄 자리].
+[사진 점검] 일련번호, 바코드, Wi-Fi·블루투스 ID, 주소, 전화번호, 얼굴, 아이 사진이 보이면 가리거나 잘라서 올리라고 알려준다.
+출력 전에 지어낸 정보, 광고 문구, 반복 문장 구조가 없는지 확인하고 고친다.`;
+const FORMAT=`출력은 아래 구분선 형식 그대로, 다른 말 없이:
+===제목_검색형===
+(한 줄)
+===제목_일상형===
+(한 줄)
+===제목_호기심형===
+(한 줄)
+===본문===
+(본문 전체)
+===태그===
+(태그 8~10개, 쉼표로 구분, # 없이)
+===확인필요===
+(한 줄에 하나씩, 없으면 "없음")
+===사진점검===
+(결과, 사진이 없으면 "사진 없음")`;
+function inputBlock(){
+  const F=W.form,t=F.type,L=[`유형: ${TN[t]}`];
+  FIELDS.forEach(f=>{if(f.id==="spon"||f.id==="sponText"||!isOn(f,F))return;L.push(`${lab(f,t)}: ${(F[f.id]||"").trim()||"(비어 있음)"}`)});
+  L.push(`협찬·광고: ${F.spon==="있음"?"있음 ("+(F.sponText||"내용 미기재")+")":"없음"}`);
+  if(!(F.kw||"").trim())L.push(`중심 키워드: ${(F.name||"").trim()} 후기`);
+  L.push(`사진: ${photos.length?photos.length+"장 첨부 (첨부 순서대로 1번부터)":"첨부 안 함 (본문의 사진 자리는 순서만 표기)"}`);
+  return "[입력]\n"+L.join("\n");
+}
+function parse(txt){
+  const get=k=>{const m=txt.match(new RegExp("==="+k+"===\\s*([\\s\\S]*?)(?=\\n===|$)"));return m?m[1].trim():""};
+  return {titles:[["검색형",get("제목_검색형")],["일상형",get("제목_일상형")],["호기심형",get("제목_호기심형")]],body:get("본문"),
+    tags:get("태그").split(/[,\n]/).map(s=>s.replace(/^#/,"").trim()).filter(Boolean),checks:get("확인필요").split("\n").map(s=>s.replace(/^[-•\d.\s]+/,"").trim()).filter(s=>s&&s!=="없음"),photo:get("사진점검")};
+}
+
+let sampleFn=null;
+async function ask(prompt,useImgs){
+  if(!sampleFn){$("status").innerHTML='<span class="err">이 화면에서는 초안을 만들 수 없어요. claude.ai에 로그인한 상태로 페이지를 열어 주세요.</span>';return null}
+  busy=true;syncForm();renderRes();
+  const opts={onText:({text})=>{$("status").textContent=text==="Thinking..."?"생각하는 중…":"쓰는 중… "+text.length+"자"},modelTier:"default"};
+  if(useImgs&&photos.length&&limitsImg)opts.images=photos.map(p=>p.blob);
+  try{const r=await sampleFn(prompt,opts);$("status").textContent="";return r.text}
+  catch(e){$("status").innerHTML=`<span class="err">${e&&e.code==="rate_limited"?"요청이 많아요. 잠시 뒤에 다시 눌러 주세요.":e&&e.code==="not_granted"?"Claude 사용 허락이 필요해요. 다시 눌러서 허락해 주세요.":"만들지 못했어요. 다시 눌러 주세요."}</span>`;return null}
+  finally{busy=false;syncForm();renderRes()}
+}
+async function generate(kind){
+  const v=W.versions[W.cur],guide={new:"",again:"같은 사실로 구성과 문장을 새로 바꿔서 처음부터 다시 써.",short:"아래 이전 본문을 지금 길이의 약 70%로 줄여. 사실은 빼지 말고 군더더기만 덜어내.",casual:"아래 이전 본문을 더 일상적이고 편한 말투로 고쳐. 친구에게 말하듯, 줄바꿈을 조금 더 자주. 규칙은 그대로 지켜."}[kind];
+  let p=RULES+"\n\n"+inputBlock();
+  if(kind!=="new"&&v)p+=`\n\n[요청] ${guide}\n\n[이전 본문]\n${v.body}`;
+  p+="\n\n"+FORMAT;
+  const txt=await ask(p,true);if(!txt)return;
+  const r=parse(txt);if(!r.body){$("status").innerHTML='<span class="err">형식이 어긋났어요. 다시 눌러 주세요.</span>';return}
+  if(!photos.length&&v&&v.photo&&v.photo!=="사진 없음")r.photo=v.photo;
+  const label={new:"새 초안",again:"다시 쓰기",short:"더 짧게",casual:"더 일상적으로"}[kind];
+  W.versions.push({...r,label,ts:Date.now(),der:{}});W.cur=W.versions.length-1;saveWork();renderRes();
+  if(innerWidth<900)$("out").scrollIntoView({behavior:"smooth"});
+}
+const DER={threads:["스레드","500자 이내, 한 가지 포인트만. 해시태그 없이 또는 1~2개."],insta:["인스타그램","캡션 + 해시태그 + 사진 순서(사진 N 형식)."],shorts:["쇼츠 대본","30~45초 유튜브 쇼츠 대본. 첫 3초 문장을 맨 위에 따로 표시하고, 장면별로 [화면] / 대사 형식."],cards:["카드뉴스","6~8장 캐러셀. 장마다 '1장 제목: … / 내용: 한두 줄' 형식."]};
+async function derive(k){
+  const v=W.versions[W.cur];if(!v)return;
+  const p=`너는 욱북 블로그 에디터야. 아래 블로그 본문에 쓴 사실만 사용해서 ${DER[k][0]} 글을 써. 모르는 건 [확인 필요]. 광고·과장 문구 금지, 해요체.\n형식: ${DER[k][1]}\n결과 글만 출력해.\n\n[블로그 본문]\n${v.body}`;
+  const txt=await ask(p,false);if(!txt)return;v.der[k]=txt.trim();saveWork();renderRes();
+}
+
+/* ---------- result ---------- */
+let confirming=false;
+function proof(s){return esc(s).replace(/\[(사진|지도|구매 링크 자리|협찬 표기 자리|내 [^\]]*자리|스티커 자리)[^\]]*\]/g,m=>`<mark>${m}</mark>`).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}
+function renderRes(){
+  const V=W.versions;
+  $("vers").innerHTML=V.map((v,i)=>`<button type="button" class="chip" data-ver="${i}" aria-pressed="${i===W.cur}">초안 ${i+1}<span class="note"> · ${esc(v.label)}</span></button>`).join("");
+  const v=V[W.cur];
+  if(!v){$("res").innerHTML=busy?"":'<p class="empty">왼쪽 빈칸을 채우고 <b>초안 만들기</b>를 누르면 여기에 초안이 나와요.</p>';return}
+  const len=v.body.length,pc=(v.body.match(/\[사진\s*\d+/g)||[]).length,dis=busy?"disabled":"";
+  let h=`<h3>제목 3안</h3><ul class="titles">${v.titles.map(([k,t],i)=>`<li><span><small>${k}</small>${esc(t)}</span><button class="copy" data-copy="t${i}">복사</button></li>`).join("")}</ul>
+  <h3>본문 <span class="note">${len.toLocaleString()}자 · 사진 자리 ${pc}곳</span><button class="copy" data-copy="body">복사</button></h3><div class="proof">${proof(v.body)}</div>
+  <h3>태그<button class="copy" data-copy="tags">복사</button></h3><div class="tags">${v.tags.map(t=>"#"+esc(t)).join(" ")}</div>
+  <h3>확인 필요</h3>${v.checks.length?`<ul class="chk">${v.checks.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>`:'<p class="note">없음</p>'}
+  <h3>사진 점검</h3><p style="margin:0;white-space:pre-wrap">${esc(v.photo||"-")}</p>
+  <div class="acts"><button class="act" data-gen="again" ${dis}>다시 쓰기</button><button class="act" data-gen="short" ${dis}>더 짧게</button><button class="act" data-gen="casual" ${dis}>더 일상적으로</button></div>
+  <h3>파생 글</h3><div class="acts" style="margin-top:0">${Object.entries(DER).map(([k,[n]])=>`<button class="act" data-der="${k}" ${dis}>${v.der[k]?"✓ ":""}${n}</button>`).join("")}</div>`;
+  Object.entries(v.der).forEach(([k,t])=>{h+=`<h3>${DER[k][0]}<button class="copy" data-copy="d_${k}">복사</button></h3><div class="proof">${proof(t)}</div>`});
+  h+=`<div class="acts"><button class="act pri" data-final ${dis}>초안 결정 ✓</button></div>`;
+  if(confirming)h+=`<div class="confirm">초안 ${W.cur+1}만 보관함에 남기고 나머지 초안과 입력 내용은 지울게요. <button class="act pri" data-final-yes>결정하기</button><button class="act" data-final-no>취소</button></div>`;
+  $("res").innerHTML=h;
+}
+function textOf(key){const v=W.versions[W.cur];if(key==="body")return v.body;if(key==="tags")return v.tags.map(t=>"#"+t).join(" ");if(key[0]==="t")return v.titles[+key[1]][1];if(key.startsWith("d_"))return v.der[key.slice(2)];return""}
+
+/* ---------- archive ---------- */
+function renderArch(){
+  const A=[...ARCH].sort((a,b)=>b.ts-a.ts);
+  $("arch").innerHTML=A.length?A.map(a=>`<details><summary>${esc(a.titles[0][1]||a.name)}<small>${esc(TN[a.type]||"")} · ${new Date(a.ts).toLocaleDateString("ko-KR")}</small></summary>
+    <div class="acts"><button class="copy" data-acopy="${esc(a.id)}" data-k="body">본문 복사</button><button class="copy" data-acopy="${esc(a.id)}" data-k="tags">태그 복사</button>${Object.keys(a.der||{}).map(k=>`<button class="copy" data-acopy="${esc(a.id)}" data-k="d_${k}">${DER[k][0]} 복사</button>`).join("")}<button class="copy" data-adel="${esc(a.id)}">삭제</button></div>
+    <div class="proof" style="margin-top:10px">${proof(a.body)}</div></details>`).join(""):'<p class="note">아직 결정한 초안이 없어요.</p>';
+}
+async function finalize(){
+  const v=W.versions[W.cur],id=Date.now().toString(36);
+  const a={id,ts:Date.now(),type:W.form.type,name:W.form.name||"",titles:v.titles,body:v.body,tags:v.tags,checks:v.checks,der:v.der};
+  ARCH.push(a);W={form:{type:W.form.type,spon:"없음"},versions:[],cur:-1};photos=[];confirming=false;
+  renderPhotos();syncForm();renderRes();renderArch();saveWork();
+  if(db){try{await db.collection("archive").doc(id).set(a)}catch(e){toast("보관하지 못했어요")}}
+  toast("보관함에 저장했어요");
+}
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.type){W.form.type=d.type;syncForm();saveWork()}
+  else if(d.chip){W.form[d.chip]=W.form[d.chip]===d.v&&d.chip!=="spon"?"":d.v;syncForm();saveWork()}
+  else if(d.pm){const i=+d.pm,j=i+ +d.d;if(j>=0&&j<photos.length){[photos[i],photos[j]]=[photos[j],photos[i]];renderPhotos()}}
+  else if(d.px){photos.splice(+d.px,1);renderPhotos()}
+  else if(d.ver){W.cur=+d.ver;confirming=false;saveWork();renderRes()}
+  else if(d.gen&&!busy)generate(d.gen);
+  else if(d.der&&!busy)derive(d.der);
+  else if(d.copy)copy(textOf(d.copy));
+  else if("final" in d){confirming=true;renderRes()}
+  else if("finalYes" in d)finalize();
+  else if("finalNo" in d){confirming=false;renderRes()}
+  else if(d.acopy){const a=ARCH.find(x=>x.id===d.acopy),k=d.k;copy(k==="body"?a.body:k==="tags"?a.tags.map(t=>"#"+t).join(" "):a.der[k.slice(2)])}
+  else if(d.adel){ARCH=ARCH.filter(x=>x.id!==d.adel);persistLocal();renderArch();if(db)db.collection("archive").doc(d.adel).delete().catch(()=>toast("삭제하지 못했어요"))}
+});
+$("go").onclick=()=>{if(!busy)generate("new")};
+
+buildFields();syncForm();renderPhotos();renderRes();renderArch();
+
+(async()=>{try{sampleFn=await window.claude?.use?.("sample");if(sampleFn&&sampleFn.limits){const l=await sampleFn.limits();limitsImg=!!(l&&l.images)}}catch(e){sampleFn=null}})();
+(async()=>{
+  try{db=await window.claude?.use?.("db")}catch(e){db=null}
+  if(!db)return;
+  $("where").textContent="내 계정에 자동 저장돼요. 폰과 맥에서 이어서 쓸 수 있어요.";
+  db.doc("work/current").onSnapshot(s=>{if(Date.now()-lastLocal<3000||busy)return;if(s.exists){W=JSON.parse(JSON.stringify(s.data()));persistLocal();syncForm();renderRes()}},()=>{});
+  db.collection("archive").onSnapshot(s=>{ARCH=(s.docs||[]).map(d=>({...d.data()}));persistLocal();renderArch()},()=>{});
+})();
+}
+</script>
+</body>
+</html>
