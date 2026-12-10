@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오늘의 카드뉴스</title>
+<meta name="claude:search" content="매일 밤 받아 보는 10장짜리 한국어 카드뉴스입니다. 경제·재테크, 오늘의 뉴스, 하루 지식, 블로그 글감을 휴대폰에서 옆으로 넘겨 봅니다. 흰 바탕에 초록과 분홍 색 블록이 들어간 깔끔한 카드 슬라이드 형태입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;800&family=Noto+Sans+KR:wght@400;500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 친근하고 짧게, 한 장에 한 가지 메시지. 숫자는 크게, 설명은 쉬운 말로.
+   IDEA: 약 상자 라벨처럼 칸이 나뉜 카드 — 분류 색 블록 + 큰 숫자 + 설명 칸.
+   PICTURE: 표지의 큰 날짜, 각 카드의 핵심 숫자 블록이 그림 역할.
+   COLOUR and TYPE: 흰색, 에메랄드 #00a86b(경제), 연분홍 #ffd6e0(지식), 검정(뉴스) / Schibsted Grotesk + Noto Sans KR.
+   LAYOUT: 휴대폰 한 화면 = 카드 한 장, 옆으로 넘기기(scroll-snap), 아래 이전·다음 버튼. */
+:root{color-scheme:light dark;--bg:light-dark(#f2f2ee,#020a06);--card:light-dark(#fff,#04140d);--ink:light-dark(#111,#eef5f1);--sub:light-dark(#555,#a9bdb3);--line:light-dark(#111,#2c4a3c);--em:#00a86b;--pk:#ffd6e0;--pkink:#111}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR","Schibsted Grotesk",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+.deck{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slot{flex:0 0 100%;scroll-snap-align:center;display:flex;justify-content:center;align-items:stretch;padding:14px 14px 4px}
+.card{width:100%;max-width:460px;background:var(--card);border:2px solid var(--line);border-radius:14px;overflow-y:auto;display:flex;flex-direction:column}
+.tag{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;font:800 14px "Schibsted Grotesk","Noto Sans KR",sans-serif;border-bottom:2px solid var(--line)}
+.econ .tag{background:var(--em);color:#fff}.news .tag{background:#111;color:#fff}.know .tag{background:var(--pk);color:var(--pkink)}.blog .tag{background:var(--card);color:var(--em)}
+.body{padding:18px 18px 20px;display:flex;flex-direction:column;gap:14px;flex:1}
+h1,h2{font-family:"Schibsted Grotesk","Noto Sans KR",sans-serif;font-weight:800;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,9vw,46px)}h2{font-size:clamp(23px,6.2vw,28px)}
+p{margin:0}.sub{color:var(--sub);font-size:15px}
+.big{border:2px solid var(--line);border-radius:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));overflow:hidden}
+.big div{padding:12px 14px;border-right:2px solid var(--line);margin-right:-2px}
+.big b{display:block;font:800 clamp(24px,7vw,32px)/1.1 "Schibsted Grotesk",sans-serif;white-space:nowrap}
+.big span{font-size:13px;color:var(--sub)}
+.econ .big div:first-child{background:var(--em);color:#fff}.econ .big div:first-child span{color:#eafff5}
+.know .big div:first-child{background:var(--pk);color:var(--pkink)}.know .big div:first-child span{color:#333}
+ul{margin:0;padding-left:1.1em;display:grid;gap:8px}
+.me{background:light-dark(#eef9f4,#0b2419);border-radius:10px;padding:12px 14px;font-size:15px}
+.me strong{color:var(--em)}
+.item{border-top:2px solid var(--line);padding-top:12px;display:grid;gap:4px}
+.item:first-of-type{border-top:0;padding-top:0}
+.item h3{margin:0;font-size:17px;line-height:1.35}
+.kicker{font-size:13px;font-weight:700;color:var(--em)}
+.cover .body{justify-content:space-between}
+.date{display:flex;align-items:flex-end;gap:12px;border-bottom:2px solid var(--line);padding-bottom:14px}
+.date b{font:800 clamp(88px,26vw,120px)/.85 "Schibsted Grotesk",sans-serif;letter-spacing:-.04em}
+.date span{font-weight:700;padding-bottom:6px}
+.toc{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--line);border-radius:10px;overflow:hidden}
+.toc button{all:unset;cursor:pointer;padding:12px;min-height:44px;font-weight:700;font-size:15px;border:1px solid var(--line)}
+.toc button small{display:block;font-weight:400;font-size:13px;color:inherit;opacity:.8}
+.toc .e{background:var(--em);color:#fff}.toc .n{background:#111;color:#fff}.toc .k{background:var(--pk);color:#111}.toc .b{background:var(--card)}
+.toc button:focus-visible,.nav button:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+.quote{font:800 21px/1.35 "Schibsted Grotesk","Noto Sans KR",sans-serif;border-left:6px solid var(--em);padding-left:12px}
+.src{font-size:13px;color:var(--sub)}.src a{color:inherit;overflow-wrap:anywhere}
+.nav{display:flex;align-items:center;justify-content:center;gap:14px;padding:8px 14px calc(10px + env(safe-area-inset-bottom))}
+.nav button{width:52px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.nav button:disabled{opacity:.3}
+.count{font:800 15px "Schibsted Grotesk",sans-serif;min-width:64px;text-align:center}
+.dots{display:flex;gap:5px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--sub);opacity:.35}.dots i.on{opacity:1;background:var(--em)}
+@media(max-width:380px){.nav .dots{display:none}}
+@media(prefers-reduced-motion:reduce){.deck{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+<!-- 1. 표지 -->
+<section class="slot"><article class="card cover">
+  <div class="tag"><span>오늘의 카드뉴스</span><span>2026.12.10 목</span></div>
+  <div class="body">
+    <div class="date"><b>10</b><span>12월<br>목요일 밤</span></div>
+    <h1>미국은 금리를 올렸고, 코스피는 반도체로 올랐어요</h1>
+    <div class="toc">
+      <button class="e" data-go="1">경제·재테크<small>2장</small></button>
+      <button class="n" data-go="3">오늘의 뉴스<small>3장</small></button>
+      <button class="k" data-go="6">하루 지식<small>2장</small></button>
+      <button class="b" data-go="8">욱북 글감<small>1장</small></button>
+    </div>
+    <p class="sub">옆으로 넘기거나 아래 화살표를 눌러 주세요.</p>
+  </div>
+</article></section>
+
+<!-- 2. 경제① 연준 -->
+<section class="slot"><article class="card econ">
+  <div class="tag"><span>경제·재테크 ①</span><span>2 / 10</span></div>
+  <div class="body">
+    <h2>미국 중앙은행, 기준금리 0.25%p 인상</h2>
+    <div class="big"><div><b>4.00~4.25%</b><span>미국 기준금리</span></div><div><b>12 : 0</b><span>찬성 : 반대 (만장일치)</span></div></div>
+    <ul>
+      <li>연준(미국의 중앙은행)이 9일(현지 시각) 금리를 올렸어요. 올해 9월에 이어 두 번째 인상이에요.</li>
+      <li>물가가 아직 잘 안 잡혀서예요. 금리를 올리면 돈 빌리기가 비싸져 소비가 줄고, 물가가 진정돼요.</li>
+      <li>내년(2027년)에도 두 번쯤 더 올릴 수 있다는 신호를 줬어요.</li>
+    </ul>
+    <p class="me"><strong>내 생활엔?</strong> 미국 금리가 오르면 한국 대출 금리도 따라 오르기 쉬워요. 변동금리 대출이 있다면 이자 변화를 지켜보세요.</p>
+  </div>
+</article></section>
+
+<!-- 3. 경제② 코스피 -->
+<section class="slot"><article class="card econ">
+  <div class="tag"><span>경제·재테크 ②</span><span>3 / 10</span></div>
+  <div class="body">
+    <h2>코스피 1.7% 상승, 반도체가 끌어올렸어요</h2>
+    <div class="big"><div><b>5,351</b><span>코스피 마감 (+1.71%)</span></div><div><b>약 1,320원</b><span>1달러 환율</span></div></div>
+    <ul>
+      <li>미국 반도체 회사 <b>브로드컴</b>이 AI 칩으로 한 분기에 223억 달러(약 29조 원)를 벌었다고 발표했어요. 1년 전보다 245% 늘어난 숫자예요.</li>
+      <li>이 소식에 삼성전자(+2.5%), SK하이닉스(+3.2%)가 함께 올랐어요.</li>
+      <li>아침엔 5,400을 넘겼지만, 외국인 투자자가 팔면서 오른 폭의 절반쯤을 돌려줬어요.</li>
+    </ul>
+    <p class="me"><strong>한 줄 정리</strong> 요즘 주식시장은 "AI 반도체가 잘 팔리나?"에 크게 흔들려요.</p>
+  </div>
+</article></section>
+
+<!-- 4. 뉴스① 정치 -->
+<section class="slot"><article class="card news">
+  <div class="tag"><span>오늘의 뉴스 ① 정치</span><span>4 / 10</span></div>
+  <div class="body">
+    <div class="item"><span class="kicker">국회</span><h3>조희대 대법원장 탄핵소추안 국회 통과</h3><p class="sub">무기명 투표에서 169명이 찬성해 가결됐어요. 헌법재판소가 결론을 낼 때까지 대법원장의 직무가 멈춰요. (탄핵소추 = 국회가 고위 공직자를 파면해 달라고 헌법재판소에 요청하는 것)</p></div>
+    <div class="item"><span class="kicker">인사청문회</span><h3>한준호 행정안전부 장관 후보자 청문회</h3><p class="sub">학력·경력을 부풀렸다는 의혹을 두고 여야가 크게 부딪혔어요. (인사청문회 = 장관 후보가 자격이 있는지 국회가 묻고 따지는 자리)</p></div>
+    <div class="item"><span class="kicker">안보</span><h3>북한, 이틀 연속 단거리 탄도미사일 발사</h3><p class="sub">동해 쪽으로 900km 넘게 날아간 것으로 파악됐어요.</p></div>
+  </div>
+</article></section>
+
+<!-- 5. 뉴스② 사회·생활 -->
+<section class="slot"><article class="card news">
+  <div class="tag"><span>오늘의 뉴스 ② 사회·생활</span><span>5 / 10</span></div>
+  <div class="body">
+    <div class="item"><span class="kicker">교통</span><h3>철도노조 총파업 유보, 코레일과 잠정 합의</h3><p class="sub">걱정했던 기차·전철 운행 차질은 일단 피했어요. (잠정 합의 = 최종 확정 전 "일단 이렇게 하자"고 맞춘 안)</p></div>
+    <div class="item"><span class="kicker">복지</span><h3>희귀질환 의료비 지원 1,489개로 확대</h3><p class="sub">질병관리청이 내년부터 지원 질환을 늘리고, 가족 재산을 따지던 '부양의무자 기준'을 없애기로 했어요.</p></div>
+    <div class="item"><span class="kicker">날씨</span><h3>다음 주 초 영하권 추위</h3><p class="sub">기상청 중기예보로는 14~15일쯤 기온이 영하로 떨어질 전망이에요. 보일러·수도 동파 점검을 미리 해 두면 좋아요.</p></div>
+  </div>
+</article></section>
+
+<!-- 6. 뉴스③ IT·AI·국제 -->
+<section class="slot"><article class="card news">
+  <div class="tag"><span>오늘의 뉴스 ③ IT·AI·국제</span><span>6 / 10</span></div>
+  <div class="body">
+    <div class="item"><span class="kicker">AI</span><h3>구글, 회사용 'AI 에이전트' 정식 출시</h3><p class="sub">규모와 상관없이 모든 회사가 쓸 수 있게 됐고, 관리자가 안에서 쓸 AI로 Anthropic의 Claude도 고를 수 있어요.</p></div>
+    <div class="item"><span class="kicker">AI 안전</span><h3>OpenAI, 위험한 대화 단계별 차단 발표</h3><p class="sub">ChatGPT 대화가 위험해 보이면 정도에 따라 개입하는 방식을 도입한다고 밝혔어요.</p></div>
+    <div class="item"><span class="kicker">국제</span><h3>캐나다, 미국 의존 줄이는 외교 계획 '노스 스타'</h3><p class="sub">이웃 미국에 기대던 무역·외교를 다른 나라로 넓히겠다는 계획이에요.</p></div>
+  </div>
+</article></section>
+
+<!-- 7. 지식① 용어 2개 -->
+<section class="slot"><article class="card know">
+  <div class="tag"><span>하루 지식 ① 용어</span><span>7 / 10</span></div>
+  <div class="body">
+    <div class="item"><span class="kicker">경제 용어</span><h3>기준금리</h3><p>중앙은행이 정하는 '돈의 기본 가격'이에요. 은행들은 이걸 기준으로 예금·대출 이자를 정해요. 그래서 기준금리가 오르면 적금 이자도, 대출 이자도 같이 올라요.</p></div>
+    <div class="item"><span class="kicker">AI·코딩 용어</span><h3>AI 에이전트 (Agent)</h3><p>질문에 답만 하는 AI가 아니라, 목표를 주면 <b>스스로 순서를 정해 여러 일을 해내는 AI</b>예요. 지금 이 카드뉴스를 만드는 Claude Code도 에이전트예요. 검색하고 → 정리하고 → 페이지를 만들어 올리죠.</p></div>
+  </div>
+</article></section>
+
+<!-- 8. 지식② 영어 + 상식 -->
+<section class="slot"><article class="card know">
+  <div class="tag"><span>하루 지식 ② 영어·상식</span><span>8 / 10</span></div>
+  <div class="body">
+    <div class="item"><span class="kicker">오늘의 영어</span><h3>hold off (on) ~</h3><p>"~을 미루다, 잠시 보류하다" 라는 뜻이에요. 오늘 철도 파업 '유보'가 딱 이 표현이에요.</p>
+      <p class="me">The union decided to <strong>hold off on</strong> the strike.<br><span class="sub">노조는 파업을 보류하기로 했다.</span></p>
+      <p class="me">Let's <strong>hold off on</strong> buying it until the sale.<br><span class="sub">세일할 때까지 사는 건 미루자.</span></p></div>
+    <div class="item"><span class="kicker">잡학 상식</span><h3>12월 10일은 노벨상 시상식 날</h3><p>노벨상을 만든 알프레드 노벨이 1896년 12월 10일에 세상을 떠났어요. 그래서 매년 이날 스웨덴 스톡홀름(평화상은 노르웨이 오슬로)에서 시상식이 열려요. 1948년 '세계인권선언'이 채택된 날이기도 해서 '세계 인권의 날'이에요.</p></div>
+  </div>
+</article></section>
+
+<!-- 9. 욱북 글감 -->
+<section class="slot"><article class="card blog">
+  <div class="tag"><span>욱북 블로그 글감</span><span>9 / 10</span></div>
+  <div class="body">
+    <h2>12월엔 '올해 잘 산 것' 결산 글이 잘 읽혀요</h2>
+    <p class="sub">연말엔 "올해 뭐 샀지?" 검색이 늘어요. 이미 쓴 후기들을 모아 한 편으로 묶으면 새 사진 없이도 쓸 수 있어요.</p>
+    <div class="item"><span class="kicker">제목 아이디어</span>
+      <ul>
+        <li>2026년 내돈내산 결산, 진짜 잘 산 물건 5가지</li>
+        <li>1년 써 보고 다시 산다 vs 안 산다</li>
+        <li>한파 오기 전에, 올겨울 난방용품 써 본 후기</li>
+      </ul></div>
+    <div class="item"><span class="kicker">소제목 예시 (욱북 스타일)</span>
+      <ul>
+        <li>1년 지나도 매일 쓰나?</li>
+        <li>가격 대비, 솔직히 어땠나</li>
+        <li>객관적으로 아쉬웠던 점</li>
+      </ul></div>
+    <p class="me"><strong>인스타 한 줄</strong> 올해 산 것 중 1년 내내 손이 간 건 딱 5개였어요. 저장해 두고 연말 쇼핑 때 참고하세요.</p>
+  </div>
+</article></section>
+
+<!-- 10. 마무리 -->
+<section class="slot"><article class="card econ">
+  <div class="tag"><span>오늘의 정리</span><span>10 / 10</span></div>
+  <div class="body">
+    <p class="quote">"금리는 올랐지만 시장은 AI 반도체를 더 크게 봤다."</p>
+    <div class="item"><span class="kicker">내일·이번 주 체크</span>
+      <ul>
+        <li>내 대출·예금 금리 변화 확인</li>
+        <li>14~15일 영하권 추위, 동파 대비</li>
+        <li>블로그: 연말 결산 글 초안 시작해 보기</li>
+      </ul></div>
+    <div class="item src"><span class="kicker">출처</span>
+      <ul>
+        <li><a href="https://finance.yahoo.com/economy/live/fed-meeting-live-updates-federal-reserve-meets-for-final-interest-rate-decision-of-2026-with-dot-plot-in-focus-153511028.html">Yahoo Finance — 연준 금리 결정</a></li>
+        <li><a href="https://www.fnnews.com/news/202612101544321273">파이낸셜뉴스 — 코스피 마감</a></li>
+        <li><a href="https://utransfer.com/blog/261210-%EC%98%A4%EB%8A%98%EC%9D%98-%ED%99%98%EC%9C%A8-%EA%B8%80%EB%A1%9C%EB%B2%8C%EB%B9%84%EC%A6%88%EB%8B%88%EC%8A%A4%EB%89%B4%EC%8A%A4/">오늘의 환율 12.10</a></li>
+        <li><a href="https://news.nate.com/view/20261210n38766">네이트 뉴스 — 12월 10일 헤드라인</a></li>
+        <li><a href="https://www.weather.go.kr/w/repositary/xml/fct/rpt_wid_week_202612051800_108.pdf">기상청 중기예보</a></li>
+        <li><a href="https://dev.to/hiroki-ii-ai/ai-daily-digest-december-10-2026-google-ships-agent-coworkers-nvidias-damaging-10-q-codex-gec">AI Daily Digest 12.10</a></li>
+      </ul>
+      <p>환율은 시간대마다 1,318~1,321원 사이로 조금씩 달라요.</p></div>
+  </div>
+</article></section>
+
+</main>
+<nav class="nav" aria-label="카드 넘기기">
+  <button id="prev" aria-label="이전 카드">←</button>
+  <span class="count" id="count">1 / 10</span>
+  <button id="next" aria-label="다음 카드">→</button>
+  <span class="dots" id="dots"></span>
+</nav>
+<script>
+{
+  const deck = document.getElementById('deck');
+  const slots = [...deck.querySelectorAll('.slot')];
+  const count = document.getElementById('count');
+  const prev = document.getElementById('prev');
+  const next = document.getElementById('next');
+  const dots = document.getElementById('dots');
+  dots.innerHTML = slots.map(() => '<i></i>').join('');
+  const dotEls = [...dots.children];
+  let cur = 0;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const go = i => {
+    i = Math.max(0, Math.min(slots.length - 1, i));
+    deck.scrollTo({left: i * deck.clientWidth, behavior: reduce ? 'auto' : 'smooth'});
+  };
+  const update = () => {
+    cur = Math.round(deck.scrollLeft / deck.clientWidth);
+    count.textContent = (cur + 1) + ' / ' + slots.length;
+    prev.disabled = cur === 0;
+    next.disabled = cur === slots.length - 1;
+    dotEls.forEach((d, k) => d.classList.toggle('on', k === cur));
+  };
+  deck.addEventListener('scroll', update, {passive: true});
+  prev.addEventListener('click', () => go(cur - 1));
+  next.addEventListener('click', () => go(cur + 1));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') go(cur + 1);
+    if (e.key === 'ArrowLeft') go(cur - 1);
+  });
+  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(+b.dataset.go)));
+  const ro = new ResizeObserver(() => { deck.scrollLeft = cur * deck.clientWidth; });
+  ro.observe(deck);
+  update();
+}
+</script>
+</body>
+</html>
