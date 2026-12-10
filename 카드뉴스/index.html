@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>오늘의 카드뉴스</title>
-<meta name="claude:search" content="매일 밤 받아 보는 10장짜리 한국어 카드뉴스입니다. 경제·재테크, 오늘의 뉴스, 하루 지식, 블로그 글감을 휴대폰에서 옆으로 넘겨 봅니다. 흰 바탕에 초록과 분홍 색 블록이 들어간 깔끔한 카드 슬라이드 형태입니다.">
+<meta name="claude:search" content="매일 밤 받아 보는 10장짜리 한국어 카드뉴스입니다. 경제·재테크, 오늘의 뉴스, 하루 지식, 블로그 글감을 휴대폰에서 옆으로 넘겨 봅니다. 흰 바탕에 초록과 분홍 색 블록, 카드마다 내용을 보여 주는 그림이 들어간 카드 슬라이드 형태입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;800&family=Noto+Sans+KR:wght@400;500;800&display=swap" rel="stylesheet">
 <style>
@@ -41,6 +41,11 @@ ul{margin:0;padding-left:1.1em;display:grid;gap:8px}
 .item:first-of-type{border-top:0;padding-top:0}
 .item h3{margin:0;font-size:17px;line-height:1.35}
 .kicker{font-size:13px;font-weight:700;color:var(--em)}
+.pic{height:clamp(150px,27vh,210px);flex:none;border-bottom:2px solid var(--line);display:flex}
+.pic svg{width:100%;height:100%;display:block}
+.pic.e{background:#00a86b}.pic.n{background:#111}.pic.k{background:#ffd6e0}.pic.b{background:#e4f6ee}.pic.c{background:#04140d}
+.pic text{font-family:"Schibsted Grotesk","Noto Sans KR",sans-serif;font-weight:800}
+.card{animation:none}
 .cover .body{justify-content:space-between}
 .date{display:flex;align-items:flex-end;gap:12px;border-bottom:2px solid var(--line);padding-bottom:14px}
 .date b{font:800 clamp(88px,26vw,120px)/.85 "Schibsted Grotesk",sans-serif;letter-spacing:-.04em}
@@ -66,9 +71,8 @@ ul{margin:0;padding-left:1.1em;display:grid;gap:8px}
 
 <!-- 1. 표지 -->
 <section class="slot"><article class="card cover">
-  <div class="tag"><span>오늘의 카드뉴스</span><span>2026.12.10 목</span></div>
+  <div class="tag"><span>오늘의 카드뉴스</span><span>2026.12.10 목</span></div><div class="pic c"><svg viewBox="0 0 400 200" role="img" aria-label="오늘 날짜가 적힌 카드 묶음과 밤하늘의 달"><circle cx="342" cy="46" r="22" fill="#ffd6e0"/><circle cx="352" cy="39" r="20" fill="#04140d"/><g fill="#ffd6e0" opacity=".7"><circle cx="60" cy="40" r="2"/><circle cx="110" cy="22" r="1.5"/><circle cx="300" cy="120" r="1.5"/><circle cx="36" cy="150" r="2"/><circle cx="370" cy="160" r="1.5"/></g><g transform="translate(200 108)"><rect x="-62" y="-62" width="124" height="124" rx="12" fill="#ffd6e0" transform="rotate(-15)"/><rect x="-62" y="-62" width="124" height="124" rx="12" fill="#00a86b" transform="rotate(-5)"/><g transform="rotate(7)"><rect x="-62" y="-62" width="124" height="124" rx="12" fill="#fff" stroke="#111" stroke-width="3"/><rect x="-62" y="-62" width="124" height="28" rx="12" fill="#111"/><rect x="-62" y="-44" width="124" height="10" fill="#111"/><text x="0" y="-42" fill="#fff" font-size="13" text-anchor="middle">DEC · 목</text><text x="0" y="40" fill="#111" font-size="64" text-anchor="middle">10</text></g></g></svg></div>
   <div class="body">
-    <div class="date"><b>10</b><span>12월<br>목요일 밤</span></div>
     <h1>미국은 금리를 올렸고, 코스피는 반도체로 올랐어요</h1>
     <div class="toc">
       <button class="e" data-go="1">경제·재테크<small>2장</small></button>
@@ -82,7 +86,7 @@ ul{margin:0;padding-left:1.1em;display:grid;gap:8px}
 
 <!-- 2. 경제① 연준 -->
 <section class="slot"><article class="card econ">
-  <div class="tag"><span>경제·재테크 ①</span><span>2 / 10</span></div>
+  <div class="tag"><span>경제·재테크 ①</span><span>2 / 10</span></div><div class="pic e"><svg viewBox="0 0 400 200" role="img" aria-label="미국 기준금리가 3.75%에서 4.25%로 계단처럼 오른 막대그래프"><g fill="#fff"><rect x="62" y="125" width="72" height="40" rx="4" opacity=".55"/><rect x="164" y="85" width="72" height="80" rx="4" opacity=".8"/><rect x="266" y="45" width="72" height="120" rx="4"/></g><g fill="#fff" font-size="18" text-anchor="middle"><text x="98" y="116">3.75%</text><text x="200" y="76">4.00%</text><text x="302" y="36" fill="#111">4.25%</text></g><g fill="#eafff5" font-size="13" text-anchor="middle"><text x="98" y="186">9월 전</text><text x="200" y="186">9월 인상</text><text x="302" y="186">12월 인상</text></g><path d="M30 165H370" stroke="#fff" stroke-width="2"/></svg></div>
   <div class="body">
     <h2>미국 중앙은행, 기준금리 0.25%p 인상</h2>
     <div class="big"><div><b>4.00~4.25%</b><span>미국 기준금리</span></div><div><b>12 : 0</b><span>찬성 : 반대 (만장일치)</span></div></div>
@@ -97,7 +101,7 @@ ul{margin:0;padding-left:1.1em;display:grid;gap:8px}
 
 <!-- 3. 경제② 코스피 -->
 <section class="slot"><article class="card econ">
-  <div class="tag"><span>경제·재테크 ②</span><span>3 / 10</span></div>
+  <div class="tag"><span>경제·재테크 ②</span><span>3 / 10</span></div><div class="pic e"><svg viewBox="0 0 400 200" role="img" aria-label="코스피가 전날 5,261에서 아침 5,424로 뛰었다가 5,351로 마감한 흐름"><path d="M40 155L200 41L360 92V170H40Z" fill="#fff" opacity=".18"/><path d="M40 155L200 41L360 92" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><g fill="#111" stroke="#fff" stroke-width="3"><circle cx="40" cy="155" r="7"/><circle cx="200" cy="41" r="7"/><circle cx="360" cy="92" r="9" fill="#ffd6e0"/></g><g fill="#fff" font-size="15"><text x="30" y="190">전날 5,261</text><text x="218" y="40">아침 5,424</text><text x="350" y="124" text-anchor="end" fill="#111">마감 5,351 ▲1.7%</text></g><path d="M30 170H370" stroke="#fff" stroke-width="2"/></svg></div>
   <div class="body">
     <h2>코스피 1.7% 상승, 반도체가 끌어올렸어요</h2>
     <div class="big"><div><b>5,351</b><span>코스피 마감 (+1.71%)</span></div><div><b>약 1,320원</b><span>1달러 환율</span></div></div>
@@ -112,7 +116,7 @@ ul{margin:0;padding-left:1.1em;display:grid;gap:8px}
 
 <!-- 4. 뉴스① 정치 -->
 <section class="slot"><article class="card news">
-  <div class="tag"><span>오늘의 뉴스 ① 정치</span><span>4 / 10</span></div>
+  <div class="tag"><span>오늘의 뉴스 ① 정치</span><span>4 / 10</span></div><div class="pic n"><svg viewBox="0 0 400 200" role="img" aria-label="의사봉과 찬성 169표"><g transform="translate(120 112) rotate(-30)"><rect x="-8" y="-6" width="120" height="14" rx="6" fill="#ffd6e0"/><rect x="-46" y="-30" width="48" height="62" rx="8" fill="#00a86b"/><rect x="-52" y="-30" width="10" height="62" rx="4" fill="#fff"/><rect x="-2" y="-30" width="10" height="62" rx="4" fill="#fff"/></g><rect x="40" y="160" width="140" height="18" rx="5" fill="#fff"/><rect x="60" y="148" width="100" height="14" rx="4" fill="#00a86b"/><text x="300" y="112" fill="#fff" font-size="74" text-anchor="middle">169</text><text x="300" y="146" fill="#ffd6e0" font-size="17" text-anchor="middle">찬성 / 재적 180</text></svg></div>
   <div class="body">
     <div class="item"><span class="kicker">국회</span><h3>조희대 대법원장 탄핵소추안 국회 통과</h3><p class="sub">무기명 투표에서 169명이 찬성해 가결됐어요. 헌법재판소가 결론을 낼 때까지 대법원장의 직무가 멈춰요. (탄핵소추 = 국회가 고위 공직자를 파면해 달라고 헌법재판소에 요청하는 것)</p></div>
     <div class="item"><span class="kicker">인사청문회</span><h3>한준호 행정안전부 장관 후보자 청문회</h3><p class="sub">학력·경력을 부풀렸다는 의혹을 두고 여야가 크게 부딪혔어요. (인사청문회 = 장관 후보가 자격이 있는지 국회가 묻고 따지는 자리)</p></div>
@@ -122,7 +126,7 @@ ul{margin:0;padding-left:1.1em;display:grid;gap:8px}
 
 <!-- 5. 뉴스② 사회·생활 -->
 <section class="slot"><article class="card news">
-  <div class="tag"><span>오늘의 뉴스 ② 사회·생활</span><span>5 / 10</span></div>
+  <div class="tag"><span>오늘의 뉴스 ② 사회·생활</span><span>5 / 10</span></div><div class="pic n"><svg viewBox="0 0 400 200" role="img" aria-label="멈춰 선 기차와 영하로 내려간 온도계"><path d="M20 160H250" stroke="#fff" stroke-width="3"/><g stroke="#fff" stroke-width="2" opacity=".5"><path d="M40 160v10M80 160v10M120 160v10M160 160v10M200 160v10M240 160v10"/></g><rect x="40" y="70" width="180" height="76" rx="18" fill="#00a86b"/><rect x="40" y="70" width="40" height="76" rx="18" fill="#00a86b"/><g fill="#fff"><rect x="62" y="86" width="34" height="26" rx="5"/><rect x="108" y="86" width="34" height="26" rx="5"/><rect x="154" y="86" width="34" height="26" rx="5"/></g><rect x="40" y="124" width="180" height="6" fill="#ffd6e0"/><g fill="#111" stroke="#fff" stroke-width="3"><circle cx="78" cy="152" r="9"/><circle cx="182" cy="152" r="9"/></g><rect x="306" y="34" width="26" height="110" rx="13" fill="#fff"/><circle cx="319" cy="152" r="22" fill="#fff"/><circle cx="319" cy="152" r="14" fill="#4aa3ff"/><rect x="313" y="110" width="12" height="42" fill="#4aa3ff"/><g stroke="#fff" stroke-width="2"><path d="M336 60h10M336 85h10M336 110h10"/></g><text x="352" y="115" fill="#fff" font-size="14">0℃</text><g stroke="#ffd6e0" stroke-width="3" stroke-linecap="round" transform="translate(262 52)"><path d="M0-16V16M-14-8L14 8M-14 8L14-8"/></g></svg></div>
   <div class="body">
     <div class="item"><span class="kicker">교통</span><h3>철도노조 총파업 유보, 코레일과 잠정 합의</h3><p class="sub">걱정했던 기차·전철 운행 차질은 일단 피했어요. (잠정 합의 = 최종 확정 전 "일단 이렇게 하자"고 맞춘 안)</p></div>
     <div class="item"><span class="kicker">복지</span><h3>희귀질환 의료비 지원 1,489개로 확대</h3><p class="sub">질병관리청이 내년부터 지원 질환을 늘리고, 가족 재산을 따지던 '부양의무자 기준'을 없애기로 했어요.</p></div>
@@ -132,7 +136,7 @@ ul{margin:0;padding-left:1.1em;display:grid;gap:8px}
 
 <!-- 6. 뉴스③ IT·AI·국제 -->
 <section class="slot"><article class="card news">
-  <div class="tag"><span>오늘의 뉴스 ③ IT·AI·국제</span><span>6 / 10</span></div>
+  <div class="tag"><span>오늘의 뉴스 ③ IT·AI·국제</span><span>6 / 10</span></div><div class="pic n"><svg viewBox="0 0 400 200" role="img" aria-label="일을 처리하는 AI 로봇과 지구본"><line x1="120" y1="40" x2="120" y2="58" stroke="#fff" stroke-width="4"/><circle cx="120" cy="36" r="8" fill="#ffd6e0"/><rect x="60" y="58" width="120" height="96" rx="22" fill="#00a86b"/><rect x="78" y="80" width="84" height="44" rx="12" fill="#04140d"/><g fill="#fff"><circle cx="102" cy="102" r="8"/><circle cx="138" cy="102" r="8"/></g><rect x="100" y="134" width="40" height="6" rx="3" fill="#fff"/><rect x="70" y="160" width="100" height="16" rx="6" fill="#fff" opacity=".85"/><g transform="translate(300 105)" fill="none" stroke="#fff" stroke-width="3"><circle r="56"/><ellipse rx="24" ry="56"/><path d="M-56 0H56M-48-28H48M-48 28H48"/></g><path d="M372 16l6 10 10-4-4 10 8 4-12 4 2 10-10-6-10 6 2-10-12-4 8-4-4-10 10 4z" fill="#ffd6e0"/></svg></div>
   <div class="body">
     <div class="item"><span class="kicker">AI</span><h3>구글, 회사용 'AI 에이전트' 정식 출시</h3><p class="sub">규모와 상관없이 모든 회사가 쓸 수 있게 됐고, 관리자가 안에서 쓸 AI로 Anthropic의 Claude도 고를 수 있어요.</p></div>
     <div class="item"><span class="kicker">AI 안전</span><h3>OpenAI, 위험한 대화 단계별 차단 발표</h3><p class="sub">ChatGPT 대화가 위험해 보이면 정도에 따라 개입하는 방식을 도입한다고 밝혔어요.</p></div>
@@ -142,7 +146,7 @@ ul{margin:0;padding-left:1.1em;display:grid;gap:8px}
 
 <!-- 7. 지식① 용어 2개 -->
 <section class="slot"><article class="card know">
-  <div class="tag"><span>하루 지식 ① 용어</span><span>7 / 10</span></div>
+  <div class="tag"><span>하루 지식 ① 용어</span><span>7 / 10</span></div><div class="pic k"><svg viewBox="0 0 400 200" role="img" aria-label="동전 더미의 퍼센트 표시와 검색에서 게시까지 이어지는 에이전트 순서"><g fill="#00a86b" stroke="#111" stroke-width="3"><ellipse cx="80" cy="160" rx="44" ry="13"/><path d="M36 160v-16h88v16"/><ellipse cx="80" cy="144" rx="44" ry="13"/><path d="M36 144v-16h88v16"/><ellipse cx="80" cy="128" rx="44" ry="13"/><path d="M36 128v-16h88v16"/><ellipse cx="80" cy="112" rx="44" ry="13"/></g><circle cx="80" cy="58" r="30" fill="#fff" stroke="#111" stroke-width="3"/><text x="80" y="70" fill="#111" font-size="32" text-anchor="middle">%</text><g stroke="#111" stroke-width="3"><rect x="168" y="78" width="62" height="44" rx="10" fill="#fff"/><rect x="250" y="78" width="62" height="44" rx="10" fill="#fff"/><rect x="332" y="78" width="56" height="44" rx="10" fill="#00a86b"/></g><g fill="#111" font-size="15" text-anchor="middle"><text x="199" y="106">검색</text><text x="281" y="106">정리</text><text x="360" y="106" fill="#fff">게시</text></g><g fill="#111"><path d="M246 100l-12-6v12z"/><path d="M328 100l-12-6v12z"/></g><text x="278" y="152" fill="#111" font-size="14" text-anchor="middle">AI 에이전트가 일하는 순서</text></svg></div>
   <div class="body">
     <div class="item"><span class="kicker">경제 용어</span><h3>기준금리</h3><p>중앙은행이 정하는 '돈의 기본 가격'이에요. 은행들은 이걸 기준으로 예금·대출 이자를 정해요. 그래서 기준금리가 오르면 적금 이자도, 대출 이자도 같이 올라요.</p></div>
     <div class="item"><span class="kicker">AI·코딩 용어</span><h3>AI 에이전트 (Agent)</h3><p>질문에 답만 하는 AI가 아니라, 목표를 주면 <b>스스로 순서를 정해 여러 일을 해내는 AI</b>예요. 지금 이 카드뉴스를 만드는 Claude Code도 에이전트예요. 검색하고 → 정리하고 → 페이지를 만들어 올리죠.</p></div>
@@ -151,7 +155,7 @@ ul{margin:0;padding-left:1.1em;display:grid;gap:8px}
 
 <!-- 8. 지식② 영어 + 상식 -->
 <section class="slot"><article class="card know">
-  <div class="tag"><span>하루 지식 ② 영어·상식</span><span>8 / 10</span></div>
+  <div class="tag"><span>하루 지식 ② 영어·상식</span><span>8 / 10</span></div><div class="pic k"><svg viewBox="0 0 400 200" role="img" aria-label="hold off라고 적힌 말풍선과 노벨상 메달"><path d="M40 40h190a16 16 0 0 1 16 16v62a16 16 0 0 1-16 16H110l-30 26 6-26H40a16 16 0 0 1-16-16V56a16 16 0 0 1 16-16z" fill="#fff" stroke="#111" stroke-width="3"/><text x="135" y="98" fill="#111" font-size="34" text-anchor="middle">hold off</text><text x="135" y="122" fill="#00a86b" font-size="14" text-anchor="middle">= 잠깐 미루다</text><path d="M296 20l20 60h20l20-60z" fill="#00a86b" stroke="#111" stroke-width="3"/><path d="M316 20v58M336 20v58" stroke="#fff" stroke-width="3"/><circle cx="326" cy="124" r="46" fill="#f5c542" stroke="#111" stroke-width="3"/><circle cx="326" cy="124" r="34" fill="none" stroke="#111" stroke-width="2"/><text x="326" y="122" fill="#111" font-size="16" text-anchor="middle">NOBEL</text><text x="326" y="142" fill="#111" font-size="13" text-anchor="middle">12.10</text></svg></div>
   <div class="body">
     <div class="item"><span class="kicker">오늘의 영어</span><h3>hold off (on) ~</h3><p>"~을 미루다, 잠시 보류하다" 라는 뜻이에요. 오늘 철도 파업 '유보'가 딱 이 표현이에요.</p>
       <p class="me">The union decided to <strong>hold off on</strong> the strike.<br><span class="sub">노조는 파업을 보류하기로 했다.</span></p>
@@ -162,7 +166,7 @@ ul{margin:0;padding-left:1.1em;display:grid;gap:8px}
 
 <!-- 9. 욱북 글감 -->
 <section class="slot"><article class="card blog">
-  <div class="tag"><span>욱북 블로그 글감</span><span>9 / 10</span></div>
+  <div class="tag"><span>욱북 블로그 글감</span><span>9 / 10</span></div><div class="pic b"><svg viewBox="0 0 400 200" role="img" aria-label="펼쳐진 노트에 적힌 올해 잘 산 물건 다섯 가지 목록과 연필"><path d="M50 40q75-14 150 6q75-20 150-6v132q-75-14-150 6q-75-20-150-6z" fill="#fff" stroke="#111" stroke-width="3"/><path d="M200 46v132" stroke="#111" stroke-width="2"/><text x="125" y="78" fill="#00a86b" font-size="17" text-anchor="middle">2026 잘 산 것</text><g fill="#111" font-size="13"><text x="74" y="104">1 ★★★★★</text><text x="74" y="126">2 ★★★★☆</text><text x="74" y="148">3 ★★★★☆</text></g><g stroke="#111" stroke-width="2" opacity=".35"><path d="M222 80h110M222 102h110M222 124h90M222 146h100"/></g><g transform="translate(300 150) rotate(-35)"><rect x="-6" y="-70" width="14" height="80" fill="#00a86b" stroke="#111" stroke-width="2"/><path d="M-6 10l7 16 7-16z" fill="#ffd6e0" stroke="#111" stroke-width="2"/><rect x="-6" y="-80" width="14" height="10" fill="#ffd6e0" stroke="#111" stroke-width="2"/></g></svg></div>
   <div class="body">
     <h2>12월엔 '올해 잘 산 것' 결산 글이 잘 읽혀요</h2>
     <p class="sub">연말엔 "올해 뭐 샀지?" 검색이 늘어요. 이미 쓴 후기들을 모아 한 편으로 묶으면 새 사진 없이도 쓸 수 있어요.</p>
@@ -184,7 +188,7 @@ ul{margin:0;padding-left:1.1em;display:grid;gap:8px}
 
 <!-- 10. 마무리 -->
 <section class="slot"><article class="card econ">
-  <div class="tag"><span>오늘의 정리</span><span>10 / 10</span></div>
+  <div class="tag"><span>오늘의 정리</span><span>10 / 10</span></div><div class="pic e"><svg viewBox="0 0 400 200" role="img" aria-label="달과 세 칸이 체크된 체크리스트"><circle cx="70" cy="62" r="30" fill="#ffd6e0"/><circle cx="84" cy="52" r="27" fill="#00a86b"/><rect x="150" y="30" width="200" height="146" rx="14" fill="#fff" stroke="#111" stroke-width="3"/><g stroke="#111" stroke-width="3" fill="#ffd6e0"><rect x="170" y="54" width="24" height="24" rx="5"/><rect x="170" y="94" width="24" height="24" rx="5"/><rect x="170" y="134" width="24" height="24" rx="5"/></g><g stroke="#00a86b" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M175 66l6 6 12-14M175 106l6 6 12-14"/></g><g fill="#111" font-size="15"><text x="206" y="72">금리 확인</text><text x="206" y="112">동파 대비</text><text x="206" y="152">결산 글 초안</text></g></svg></div>
   <div class="body">
     <p class="quote">"금리는 올랐지만 시장은 AI 반도체를 더 크게 봤다."</p>
     <div class="item"><span class="kicker">내일·이번 주 체크</span>
