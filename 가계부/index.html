@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>내 가계부</title>
-<meta name="claude:search" content="휴대폰에서 빠르게 쓰는 개인 가계부와 습관 체크 페이지예요. 금액과 분류를 탭해서 지출과 수입을 기록하면, 지난달 수입을 예산으로 남은 돈, 분류별 지출, 날짜별 지출 그래프가 한 화면에 바로 보여요. 오늘의 습관을 체크하고 최근 7일 기록을 칸으로 확인할 수 있어요. 가계부 앱, 지출 대시보드, 해빗 트래커와 비슷해요.">
+<meta name="claude:search" content="휴대폰에서 빠르게 쓰는 개인 가계부 페이지예요. 금액과 분류를 탭해서 지출과 수입을 기록하면, 지난달 수입을 예산으로 남은 돈, 분류별 지출, 날짜별 지출 그래프가 한 화면에 바로 보이고 연속 기록 일수도 알려줘요. 가계부 앱, 지출 대시보드, 예산 관리 도구와 비슷해요.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
 <style>
@@ -13,7 +13,7 @@
    PICTURE the large remaining-money readout over one long spent-vs-budget bar with a pace pointer
    COLOUR aluminium ground, black ink, white panels, orange pointer for today and warnings
    TYPE Geist for everything, figures large and tabular
-   LAYOUT laptop: gauge + entry form left, habits + categories right, chart and list full width below; phone: title, gauge, form, habits, then the rest */
+   LAYOUT laptop: gauge + entry form left, categories + daily chart right, list full width below; phone: title, gauge, form, then the rest */
 :root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#111,#f1f1f2);--mut:light-dark(#5d6168,#a3a7ae);--panel:light-dark(#fff,#1e2023);--line:light-dark(#d3d5d9,#33363b);--track:light-dark(#e4e5e8,#2a2d31);--acc:#ff4f00;--acc2:light-dark(#c23c00,#ff7a40);--inc:light-dark(#1f5fbf,#7fb0ff)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -58,8 +58,6 @@ h2{font-size:17px;margin:0 0 12px;font-weight:600}
 .row2 input,.add input{font:16px Geist,system-ui,sans-serif;border:1px solid var(--line);border-radius:10px;padding:0 12px;height:46px;background:var(--bg);color:var(--ink)}
 .save{width:100%;height:52px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-weight:700;font-size:17px}
 .save:disabled{opacity:.45;cursor:default}
-.hab{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
-.hab .chip[aria-pressed=true]::before{content:"✓ "}
 .week{display:grid;grid-template-columns:minmax(5.5em,auto) repeat(7,minmax(0,1fr));gap:4px;align-items:center;font-size:13px}
 .week .d{text-align:center;color:var(--mut)}
 .week .d.t{color:var(--acc2);font-weight:700}
@@ -144,27 +142,21 @@ details.card summary{cursor:pointer;font-weight:600;font-size:17px;min-height:28
       <div class="row2"><input id="memo" placeholder="메모 (선택)" aria-label="메모"><input id="date" type="date" aria-label="날짜"></div>
       <button class="save" id="save" type="submit" disabled>저장</button>
     </form>
+    <div class="streak" id="streak"></div>
   </section>
 </div>
 
 <div class="col">
-  <section class="card" aria-labelledby="h1x">
-    <h2 id="h1x">오늘의 습관</h2>
-    <div class="hab" id="habToday"></div>
-    <div class="week" id="week"></div>
-    <div class="streak" id="streak"></div>
-  </section>
   <section class="card" aria-labelledby="c1">
     <h2 id="c1">어디에 썼나</h2>
     <div class="bars" id="bars"></div>
   </section>
+  <section class="card" aria-labelledby="d1">
+    <h2 id="d1">날짜별 지출</h2>
+    <div class="fig" id="fig"><svg id="svg"></svg><div class="tip" id="tip"></div></div>
+  </section>
 </div>
 </div>
-
-<section class="card full" aria-labelledby="d1">
-  <h2 id="d1">날짜별 지출</h2>
-  <div class="fig" id="fig"><svg id="svg"></svg><div class="tip" id="tip"></div></div>
-</section>
 
 <section class="card full" aria-labelledby="l1">
   <h2 id="l1">이번 달 내역</h2>
@@ -172,11 +164,10 @@ details.card summary{cursor:pointer;font-weight:600;font-size:17px;min-height:28
 </section>
 
 <details class="card full" id="setBox">
-  <summary>분류·습관 편집</summary>
+  <summary>분류 편집</summary>
   <div class="edit">
     <div><div class="lab">지출 분류</div><div class="cats" id="eExp"></div><div class="add"><input id="aExp" placeholder="새 지출 분류"><button type="button" data-add="exp">추가</button></div></div>
     <div><div class="lab">수입 분류</div><div class="cats" id="eInc"></div><div class="add"><input id="aInc" placeholder="새 수입 분류"><button type="button" data-add="inc">추가</button></div></div>
-    <div><div class="lab">습관</div><div class="cats" id="eHab"></div><div class="add"><input id="aHab" placeholder="새 습관"><button type="button" data-add="hab">추가</button></div></div>
   </div>
 </details>
 <p class="note" id="where"></p>
@@ -185,7 +176,7 @@ details.card summary{cursor:pointer;font-weight:600;font-size:17px;min-height:28
 
 <script>
 {
-const DEF={exp:["식비","카페·간식","교통","쇼핑","생활","병원","은행이자","문화·여가","기타"],inc:["월급","이자수입","용돈·기타"],hab:["운동","독서 10분","물 2L","일찍 자기"]};
+const DEF={exp:["식비","카페·간식","교통","쇼핑","생활","병원","은행이자","문화·여가","기타"],inc:["월급","이자수입","용돈·기타"]};
 const LS="gaegyebu-v1";
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,"0");
@@ -268,14 +259,7 @@ $("svg").addEventListener("pointerleave",()=>$("tip").style.display="none");
 const ro=new ResizeObserver(drawDaily);ro.observe($("svg"));
 
 function renderHabits(){
-  const t=ymd(new Date()),done=(S.hlog[t]||{}).done||[];
-  $("habToday").innerHTML=S.cfg.hab.map(h=>`<button class="chip" type="button" data-hab="${esc(h)}" aria-pressed="${done.includes(h)}">${esc(h)}</button>`).join("")||'<span class="empty">아래 편집에서 습관을 추가해 보세요.</span>';
-  const ds=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);ds.push(d)}
-  const wd="일월화수목금토",logged=new Set(S.entries.map(e=>e.date));
-  let h='<span></span>'+ds.map((d,i)=>`<span class="d${i===6?" t":""}">${wd[d.getDay()]}</span>`).join("");
-  h+='<span class="wname">가계부 기록</span>'+ds.map(d=>`<span class="cell${logged.has(ymd(d))?" on auto":""}" title="${ymd(d)}"></span>`).join("");
-  S.cfg.hab.forEach(x=>{h+=`<span class="wname" title="${esc(x)}">${esc(x)}</span>`+ds.map(d=>`<span class="cell${((S.hlog[ymd(d)]||{}).done||[]).includes(x)?" on":""}" title="${ymd(d)}"></span>`).join("")});
-  $("week").innerHTML=h;
+  const logged=new Set(S.entries.map(e=>e.date));
   let n=0;const d=new Date();if(!logged.has(ymd(d)))d.setDate(d.getDate()-1);while(logged.has(ymd(d))){n++;d.setDate(d.getDate()-1)}
   $("streak").innerHTML=n?`가계부 <b>${n}일 연속</b> 기록 중이에요.`:"오늘 첫 기록을 남기면 연속 기록이 시작돼요.";
 }
@@ -290,9 +274,9 @@ function renderForm(){
 const amt=()=>+($("amount").value.replace(/[^\d]/g,""))||0;
 const check=()=>{$("save").disabled=!(amt()>0&&cat)};
 function renderEdit(){
-  [["exp","eExp"],["inc","eInc"],["hab","eHab"]].forEach(([k,id])=>{$(id).innerHTML=S.cfg[k].map((c,i)=>`<span class="chip">${esc(c)}<button class="x" type="button" data-rm="${k}" data-i="${i}" aria-label="${esc(c)} 빼기">×</button></span>`).join("")});
+  [["exp","eExp"],["inc","eInc"]].forEach(([k,id])=>{$(id).innerHTML=S.cfg[k].map((c,i)=>`<span class="chip">${esc(c)}<button class="x" type="button" data-rm="${k}" data-i="${i}" aria-label="${esc(c)} 빼기">×</button></span>`).join("")});
 }
-const saveCfg=()=>put("settings","main",{exp:S.cfg.exp,inc:S.cfg.inc,hab:S.cfg.hab});
+const saveCfg=()=>put("settings","main",{exp:S.cfg.exp,inc:S.cfg.inc});
 
 let tt;function toast(m,undo){$("tmsg").textContent=m;$("tbtn").hidden=!undo;$("tbtn").onclick=()=>{undo();$("toast").style.display="none"};$("toast").style.display="flex";clearTimeout(tt);tt=setTimeout(()=>$("toast").style.display="none",undo?5000:2500)}
 
@@ -302,10 +286,9 @@ document.addEventListener("click",ev=>{
   const b=ev.target.closest("button");if(!b)return;
   if(b.dataset.q!==undefined){const q=+b.dataset.q;$("amount").value=q?(amt()+q).toLocaleString("ko-KR"):"";check()}
   else if(b.dataset.cat!==undefined){cat=b.dataset.cat;renderForm()}
-  else if(b.dataset.hab!==undefined){const t=ymd(new Date()),cur=[...((S.hlog[t]||{}).done||[])],h=b.dataset.hab,i=cur.indexOf(h);i<0?cur.push(h):cur.splice(i,1);S.hlog[t]={done:cur};renderHabits();put("hlog",t,{done:cur})}
   else if(b.dataset.del!==undefined){const e=S.entries.find(x=>x.id===b.dataset.del);if(!e)return;S.entries=S.entries.filter(x=>x!==e);render();del("entries",e.id);toast("삭제했어요.",()=>{S.entries.push(e);render();put("entries",e.id,e)})}
   else if(b.dataset.rm!==undefined){const k=b.dataset.rm;S.cfg={...S.cfg,[k]:S.cfg[k].filter((_,i)=>i!==+b.dataset.i)};render();saveCfg()}
-  else if(b.dataset.add!==undefined){const k=b.dataset.add,inp=$({exp:"aExp",inc:"aInc",hab:"aHab"}[k]),v=inp.value.trim();if(!v||S.cfg[k].includes(v))return;S.cfg={...S.cfg,[k]:[...S.cfg[k],v]};inp.value="";render();saveCfg()}
+  else if(b.dataset.add!==undefined){const k=b.dataset.add,inp=$({exp:"aExp",inc:"aInc"}[k]),v=inp.value.trim();if(!v||S.cfg[k].includes(v))return;S.cfg={...S.cfg,[k]:[...S.cfg[k],v]};inp.value="";render();saveCfg()}
 });
 $("form").addEventListener("submit",ev=>{ev.preventDefault();if($("save").disabled)return;
   const e={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),type,cat,amount:amt(),memo:$("memo").value.trim(),date:$("date").value||ymd(new Date()),ts:Date.now()};
@@ -324,7 +307,6 @@ render();
   const fail=()=>$("where").textContent="불러오기에 문제가 있어요. 잠시 후 페이지를 다시 열어 주세요.";
   const docs=s=>(s.docs||[]).map(d=>({...d.data(),id:d.id??d.data().id}));
   db.collection("entries").onSnapshot(s=>{S.entries=docs(s);persist();render()},fail);
-  db.collection("hlog").onSnapshot(s=>{const o={};(s.docs||[]).forEach(d=>o[d.id]=d.data());S.hlog=o;persist();renderHabits()},fail);
   db.doc("settings/main").onSnapshot(s=>{if(s.exists){S.cfg={...DEF,...s.data()};persist();render()}},fail);
 })();
 }
