@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>버킷리스트</title>
+<meta name="claude:search" content="살면서 해 보고 싶은 일을 적어 두고 관리하는 버킷리스트 페이지예요. 항목마다 분류, 목표 연도, 세부 단계 체크리스트를 달 수 있고, 이루면 완료 날짜와 짧은 소감을 남겨요. 맨 위에 달성률 막대와 별표로 고정한 올해의 목표가 보이고, 분류별로 걸러 볼 수 있어요. 위시리스트, 꿈 목록, 목표 관리 앱과 비슷해요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* IDEA a horizon you walk toward: deep blue sky band with mountains, a sun-yellow path of progress
+   COLOUR deep ultramarine band, white cards on a cool white ground, sun yellow for achieved and stars
+   TYPE Do Hyeon for titles and big numbers, Noto Sans KR for everything else */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fc,#0b1022);--ink:light-dark(#14204a,#e8ecf8);--mut:light-dark(#5a6488,#a1aacb);--panel:light-dark(#fff,#151c36);--line:light-dark(#dbe1f0,#2a3358);--soft:light-dark(#eef1fa,#1d2546);--sky:light-dark(#1f3a93,#13245e);--sky2:light-dark(#2d4fb8,#1b3175);--sun:light-dark(#ffc53d,#ffcf5c);--sunink:#3a2a00;--prog:light-dark(#2d6cdf,#7aa7ff)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.band{background:linear-gradient(180deg,var(--sky),var(--sky2));color:#fff;position:relative;overflow:hidden}
+.band svg.hz{position:absolute;left:0;right:0;bottom:0;width:100%;height:80px;display:block}
+.sunc{position:absolute;right:18%;bottom:30px;width:64px;height:64px;border-radius:50%;background:var(--sun);opacity:.9}
+.in{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+.band .in{position:relative;padding-top:clamp(22px,4vw,40px);padding-bottom:96px}
+h1{font:400 clamp(36px,6vw,52px)/1.05 "Do Hyeon","Noto Sans KR",sans-serif;margin:0 0 14px}
+.sum{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px}
+.big{font:400 clamp(26px,4vw,34px)/1.2 "Do Hyeon",sans-serif}
+.big em{font-style:normal;color:var(--sun)}
+.sub{opacity:.85;font-size:15px}
+.pbar{height:14px;background:rgba(255,255,255,.18);border-radius:8px;overflow:hidden;margin-top:12px;max-width:640px}
+.pbar i{display:block;height:100%;background:var(--sun);border-radius:8px;transition:width .6s}
+.addb{min-height:48px;padding:0 22px;border-radius:12px;border:0;background:var(--sun);color:var(--sunink);font-weight:700;font-size:17px;white-space:nowrap}
+main.in{padding-top:22px;padding-bottom:64px}
+.demo{background:light-dark(#fff7df,#2b2610);border:1px solid var(--sun);border-radius:10px;padding:10px 14px;margin-bottom:18px;font-size:15px}
+section{margin-bottom:30px}
+h2{font:400 26px/1.2 "Do Hyeon",sans-serif;margin:0 0 4px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
+h2 small{font:400 14px "Noto Sans KR",sans-serif;color:var(--mut)}
+.hint{color:var(--mut);font-size:14px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.it{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.it.star{border:2px solid var(--sun)}
+.it .op{display:block;width:100%;text-align:left;background:none;border:0;padding:14px 56px 14px 16px;border-radius:16px;min-height:110px}
+.it .nm{display:block;font-size:18px;font-weight:700;line-height:1.35;margin:6px 0 8px;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.tag{background:var(--soft);border-radius:999px;padding:2px 10px;color:var(--mut);white-space:nowrap}
+.stt{font-size:14px;font-weight:500}
+.stt.dream{color:var(--mut)}
+.stt.prog{color:var(--prog)}
+.sbar{height:6px;background:var(--soft);border-radius:3px;margin-top:6px;overflow:hidden}
+.sbar i{display:block;height:100%;background:var(--prog)}
+.sb{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;font-size:24px;line-height:1;color:var(--line);border-radius:10px}
+.sb[aria-pressed=true]{color:var(--sun)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.fc{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:15px}
+.fc[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.empty{color:var(--mut);padding:10px 0;margin:0}
+.done{display:grid;gap:10px}
+.dn{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;text-align:left;width:100%;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--sun);border-radius:14px;padding:12px 16px}
+.dn .dt{font:400 20px/1.2 "Do Hyeon",sans-serif;color:var(--mut);white-space:nowrap}
+.dn b{font-size:17px;overflow-wrap:anywhere}
+.dn q{grid-column:2;color:var(--mut);font-size:15px;quotes:"“" "”";overflow-wrap:anywhere}
+details.ed{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 18px}
+details.ed summary{cursor:pointer;font-weight:700;min-height:28px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 14px;font-size:15px}
+.chip button{border:0;background:var(--soft);border-radius:999px;width:30px;height:30px}
+.row{display:flex;gap:6px;max-width:460px}
+input,select,textarea{font:16px "Noto Sans KR",sans-serif;border:1px solid var(--line);border-radius:10px;padding:0 12px;height:44px;background:var(--soft);color:var(--ink);width:100%}
+textarea{height:auto;min-height:76px;padding:10px 12px;resize:vertical}
+.row input{flex:1}
+.pb{min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--ink);color:var(--panel);font-weight:700;white-space:nowrap}
+.gb{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+dialog{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:18px;padding:0;background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgba(8,14,40,.55)}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:1}
+.dh h3{font:400 24px "Do Hyeon",sans-serif;margin:0}
+.x{width:44px;height:44px;border:0;background:var(--soft);border-radius:10px;font-size:20px}
+.db{padding:16px 18px 20px;display:grid;gap:14px}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.steps{display:grid;gap:6px}
+.stp{display:grid;grid-template-columns:44px minmax(0,1fr) 40px;align-items:center;gap:6px;background:var(--soft);border-radius:10px;padding:2px 4px}
+.ck{width:40px;height:40px;border:2px solid var(--line);border-radius:10px;background:var(--panel);font-weight:700;color:var(--panel)}
+.ck[aria-pressed=true]{background:var(--prog);border-color:var(--prog)}
+.stp span{overflow-wrap:anywhere}
+.stp.ok span{color:var(--mut);text-decoration:line-through}
+.stp .rm{width:40px;height:40px;border:0;background:none;color:var(--mut);font-size:18px}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px}
+.box h4{margin:0;font-size:16px}
+.cel{min-height:52px;border:0;border-radius:12px;background:var(--sun);color:var(--sunink);font-weight:700;font-size:17px}
+.del{justify-self:start;border:0;background:none;color:light-dark(#c0392b,#ff8a7a);min-height:44px;padding:0 4px;text-decoration:underline}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:12px;display:none;font-size:15px;z-index:20;max-width:calc(100vw - 32px)}
+.conf{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.conf i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.6}}
+@media(prefers-reduced-motion:reduce){.pbar i{transition:none}.conf{display:none}}
+</style>
+</head>
+<body>
+<header class="band">
+  <span class="sunc" aria-hidden="true"></span>
+  <svg class="hz" viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 90 L0 60 L120 28 L230 58 L330 18 L470 64 L560 40 L700 70 L820 30 L960 66 L1080 36 L1200 58 L1200 90 Z" fill="rgba(255,255,255,.12)"/>
+    <path d="M0 90 L0 74 L160 52 L300 78 L420 56 L600 82 L760 60 L900 80 L1050 62 L1200 76 L1200 90 Z" fill="var(--bg)"/>
+  </svg>
+  <div class="in">
+    <h1>나의 버킷리스트</h1>
+    <div class="sum">
+      <div style="flex:1 1 300px">
+        <div class="big" id="big">버킷리스트를 적어 볼까요?</div>
+        <div class="sub" id="sub"></div>
+        <div class="pbar" aria-hidden="true"><i id="pfill" style="width:0"></i></div>
+      </div>
+      <button class="addb" id="addBtn" type="button">+ 새 버킷리스트</button>
+    </div>
+  </div>
+</header>
+
+<main class="in">
+  <div class="demo" id="demo" hidden>지금 보이는 항목은 <b>예시</b>예요. 위의 [+ 새 버킷리스트]로 첫 항목을 적으면 내 목록으로 바뀌어요.</div>
+
+  <section aria-labelledby="h-star">
+    <h2 id="h-star">올해의 목표 <small id="yrLab"></small></h2>
+    <p class="hint">카드의 별(★)을 누르면 여기에 고정돼요.</p>
+    <div class="grid" id="starList"></div>
+  </section>
+
+  <section aria-labelledby="h-all">
+    <h2 id="h-all">이루고 싶은 것들 <small id="allCnt"></small></h2>
+    <div class="chips" id="flt"></div>
+    <div class="grid" id="allList"></div>
+  </section>
+
+  <section aria-labelledby="h-done">
+    <h2 id="h-done">이룬 것들 <small id="doneCnt"></small></h2>
+    <div class="done" id="doneList"></div>
+  </section>
+
+  <details class="ed">
+    <summary>분류 편집</summary>
+    <div style="margin-top:12px">
+      <div class="chips" id="eCat"></div>
+      <div class="row"><input id="aCat" placeholder="새 분류 (예: 가족)"><button type="button" class="pb" id="addCat">추가</button></div>
+      <p class="note">분류를 빼도 그 분류의 항목은 그대로 남아요.</p>
+    </div>
+  </details>
+  <p class="note" id="where">이 브라우저에만 임시로 저장 중이에요.</p>
+</main>
+
+<dialog id="dlg" aria-labelledby="dTitle">
+  <div class="dh"><h3 id="dTitle">버킷리스트</h3><button class="x" type="button" id="dClose" aria-label="닫기">×</button></div>
+  <div class="db" id="dBody"></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+<div class="conf" id="conf" aria-hidden="true"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const Y=()=>new Date().getFullYear();
+const DEFC=["여행","배우기","경험","건강","갖기","기타"];
+const LS="bucket-v1";
+let S={items:{},cats:[...DEFC]},db=null,flt="전체",cur=null,delArm=false,doneOpen=false;
+try{const o=JSON.parse(localStorage.getItem(LS)||"null");if(o){S.items=o.items||{};S.cats=o.cats||S.cats}}catch(e){}
+const persist=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",2400)}
+
+const SAMPLE=[
+  {id:"s1",name:"오로라 보러 가기",cat:"여행",year:Y()+1,star:true,steps:[{t:"여권 만들기",done:true},{t:"여행 경비 모으기",done:false},{t:"항공권 예매",done:false}]},
+  {id:"s2",name:"하프 마라톤 완주",cat:"건강",year:Y()+1,star:true,steps:[{t:"10km 대회 나가기",done:true},{t:"주 3회 달리기",done:true},{t:"하프 대회 신청",done:false}]},
+  {id:"s3",name:"기타로 한 곡 처음부터 끝까지 치기",cat:"배우기",year:"",steps:[]},
+  {id:"s4",name:"부모님과 제주도 한 달 살기",cat:"경험",year:Y()+3,steps:[{t:"숙소 알아보기",done:false}]},
+  {id:"s5",name:"스카이다이빙",cat:"경험",year:"",steps:[]},
+  {id:"s6",name:"혼자 영화관 가기",cat:"경험",year:Y(),steps:[],doneAt:Y()+"-03-14",note:"생각보다 너무 편했다. 다음엔 혼자 콘서트!"}
+];
+const real=()=>Object.keys(S.items).length>0;
+const list=()=>real()?Object.values(S.items):SAMPLE;
+const isSample=id=>!S.items[id];
+const steps=it=>Array.isArray(it.steps)?it.steps:[];
+function status(it){if(it.doneAt)return"done";const s=steps(it);return s.some(x=>x.done)?"prog":"dream"}
+const yrTxt=y=>y?y+"년":"언젠가";
+const yrKey=y=>y?+y:9999;
+
+function card(it){
+  const st=status(it),s=steps(it),n=s.filter(x=>x.done).length;
+  const stt=st==="prog"?`진행 중 · ${n}/${s.length}단계`:"꿈꾸는 중";
+  return `<div class="it${it.star?" star":""}">
+    <button class="op" type="button" data-open="${esc(it.id)}">
+      <span class="meta"><span class="tag">${esc(it.cat||"기타")}</span><span class="tag">${esc(yrTxt(it.year))}</span></span>
+      <span class="nm">${esc(it.name)}</span>
+      <span class="stt ${st}">${stt}</span>
+      ${s.length?`<span class="sbar"><i style="width:${Math.round(n/s.length*100)}%"></i></span>`:""}
+    </button>
+    <button class="sb" type="button" data-star="${esc(it.id)}" aria-pressed="${!!it.star}" aria-label="${esc(it.name)} 올해의 목표로 ${it.star?"고정 풀기":"고정"}">★</button>
+  </div>`;
+}
+const byYear=(a,b)=>yrKey(a.year)-yrKey(b.year)||(a.created||0)-(b.created||0);
+
+function render(){
+  const all=list(),done=all.filter(x=>x.doneAt),todo=all.filter(x=>!x.doneAt);
+  $("demo").hidden=real();
+  const tot=all.length,dn=done.length,pc=tot?Math.round(dn/tot*100):0;
+  $("big").innerHTML=tot?`${tot}개 중 <em>${dn}개</em> 이뤘어요 (${pc}%)`:"버킷리스트를 적어 볼까요?";
+  const yDone=done.filter(x=>String(x.doneAt).startsWith(Y()+"")).length,prog=todo.filter(x=>status(x)==="prog").length;
+  $("sub").textContent=tot?`올해 이룬 것 ${yDone}개 · 진행 중 ${prog}개 · 꿈꾸는 중 ${todo.length-prog}개`:"";
+  $("pfill").style.width=pc+"%";
+  $("yrLab").textContent=Y()+"년";
+  const st=todo.filter(x=>x.star).sort(byYear);
+  $("starList").innerHTML=st.map(card).join("")||'<p class="empty">아직 고정한 목표가 없어요.</p>';
+  const cats=["전체",...S.cats,...[...new Set(todo.map(x=>x.cat))].filter(c=>c&&!S.cats.includes(c))];
+  if(!cats.includes(flt))flt="전체";
+  $("flt").innerHTML=cats.map(c=>{const n=c==="전체"?todo.length:todo.filter(x=>x.cat===c).length;return `<button class="fc" type="button" data-f="${esc(c)}" aria-pressed="${c===flt}">${esc(c)} ${n}</button>`}).join("");
+  const shown=todo.filter(x=>flt==="전체"||x.cat===flt).sort(byYear);
+  $("allCnt").textContent=todo.length+"개";
+  $("allList").innerHTML=shown.map(card).join("")||`<p class="empty">${todo.length?"이 분류에는 아직 없어요.":"모두 이뤘어요! 새 버킷리스트를 적어 보세요."}</p>`;
+  const dl=done.sort((a,b)=>String(b.doneAt).localeCompare(String(a.doneAt)));
+  $("doneCnt").textContent=dl.length+"개";
+  $("doneList").innerHTML=dl.map(it=>`<button class="dn" type="button" data-open="${esc(it.id)}"><span class="dt">${esc(String(it.doneAt).replace(/-/g,"."))}</span><b>${esc(it.name)}</b>${it.note?`<q>${esc(it.note)}</q>`:""}</button>`).join("")||'<p class="empty">처음 이룬 버킷리스트가 여기에 쌓여요.</p>';
+  $("eCat").innerHTML=S.cats.map((c,i)=>`<span class="chip">${esc(c)}<button type="button" data-rmc="${i}" aria-label="${esc(c)} 빼기">×</button></span>`).join("");
+}
+
+async function save(it){S.items={...S.items,[it.id]:it};persist();render();if(db){try{await db.collection("items").doc(it.id).set(it)}catch(e){toast("저장하지 못했어요")}}}
+async function remove(id){const o={...S.items};delete o[id];S.items=o;persist();render();if(db){try{await db.collection("items").doc(id).delete()}catch(e){toast("지우지 못했어요")}}}
+async function saveCats(){persist();render();if(db){try{await db.doc("settings/main").set({cats:S.cats})}catch(e){toast("저장하지 못했어요")}}}
+
+const yrOpts=v=>{let h=`<option value=""${!v?" selected":""}>언젠가</option>`;const y0=Math.min(Y(),v?+v:Y());for(let y=y0;y<=Y()+10;y++)h+=`<option value="${y}"${+v===y?" selected":""}>${y}년</option>`;return h};
+const catOpts=v=>{const cs=S.cats.includes(v)||!v?S.cats:[...S.cats,v];return cs.map(c=>`<option${c===v?" selected":""}>${esc(c)}</option>`).join("")};
+
+function openNew(){cur=null;delArm=false;$("dTitle").textContent="새 버킷리스트";
+  $("dBody").innerHTML=`<label class="f">하고 싶은 일<input id="fName" maxlength="80" placeholder="예: 오로라 보러 가기"></label>
+  <div class="two"><label class="f">분류<select id="fCat">${catOpts(S.cats[0])}</select></label><label class="f">목표 시기<select id="fYear">${yrOpts("")}</select></label></div>
+  <button class="pb" type="button" id="fAdd">추가하기</button>
+  <p class="note">추가한 뒤에 세부 단계를 적을 수 있어요.</p>`;
+  showDlg();setTimeout(()=>$("fName").focus(),50);
+}
+function openItem(id){
+  if(isSample(id)){toast("예시 항목이에요. [+ 새 버킷리스트]로 내 항목을 적어 보세요.");return}
+  cur=id;delArm=false;doneOpen=false;drawItem();showDlg();
+}
+function drawItem(focus){
+  const it=S.items[cur];if(!it){closeDlg();return}
+  const s=steps(it),n=s.filter(x=>x.done).length;
+  $("dTitle").textContent=it.doneAt?"이룬 버킷리스트":"버킷리스트";
+  let h=`<label class="f">하고 싶은 일<input id="eName" maxlength="80" value="${esc(it.name)}"></label>
+  <div class="two"><label class="f">분류<select id="eCatS">${catOpts(it.cat)}</select></label><label class="f">목표 시기<select id="eYear">${yrOpts(it.year)}</select></label></div>
+  <div class="box"><h4>세부 단계 ${s.length?`<small style="color:var(--mut);font-weight:400">${n}/${s.length} 완료</small>`:""}</h4>
+  <div class="steps">${s.map((x,i)=>`<div class="stp${x.done?" ok":""}"><button class="ck" type="button" data-ck="${i}" aria-pressed="${!!x.done}" aria-label="${esc(x.t)} ${x.done?"체크 풀기":"체크"}">✓</button><span>${esc(x.t)}</span><button class="rm" type="button" data-rs="${i}" aria-label="${esc(x.t)} 지우기">×</button></div>`).join("")||'<p class="empty" style="padding:0">큰 목표를 작은 할 일로 쪼개 보세요.</p>'}</div>
+  <div class="row"><input id="aStep" maxlength="60" placeholder="예: 여권 만들기"><button class="pb" type="button" id="addStep">추가</button></div></div>`;
+  if(it.doneAt){
+    h+=`<div class="box"><h4>이룬 기록</h4><label class="f">이룬 날<input type="date" id="dDate" value="${esc(it.doneAt)}" max="${ymd(new Date())}"></label>
+    <label class="f">소감<textarea id="dNote" maxlength="300">${esc(it.note||"")}</textarea></label>
+    <button class="gb" type="button" id="undo">아직 안 이룬 걸로 되돌리기</button></div>`;
+  }else if(doneOpen){
+    h+=`<div class="box"><h4>축하해요! 기록을 남겨 볼까요?</h4><label class="f">이룬 날<input type="date" id="dDate" value="${ymd(new Date())}" max="${ymd(new Date())}"></label>
+    <label class="f">한두 줄 소감<textarea id="dNote" maxlength="300" placeholder="어땠나요?"></textarea></label>
+    <button class="cel" type="button" id="doneSave">완료 기록하기</button></div>`;
+  }else{
+    h+=`<button class="cel" type="button" id="doneBtn">이뤘어요!</button>`;
+  }
+  h+=`<button class="del" type="button" id="delBtn">${delArm?"정말 지울까요? 한 번 더 누르면 지워져요":"이 버킷리스트 지우기"}</button>`;
+  $("dBody").innerHTML=h;
+  if(focus&&$(focus))$(focus).focus();
+}
+function showDlg(){const d=$("dlg");if(!d.open){try{d.showModal()}catch(e){d.setAttribute("open","")}}}
+function closeDlg(){const d=$("dlg");try{d.close()}catch(e){d.removeAttribute("open")}cur=null}
+
+function upd(patch,focus){const it=S.items[cur];if(!it)return;save({...it,...patch});drawItem(focus)}
+function addItem(){
+  const name=$("fName").value.trim();if(!name){$("fName").focus();toast("하고 싶은 일을 적어 주세요");return}
+  const id="b"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const it={id,name,cat:$("fCat").value,year:$("fYear").value?+$("fYear").value:"",star:false,steps:[],doneAt:"",note:"",created:Date.now()};
+  save(it);cur=id;doneOpen=false;drawItem("aStep");toast("버킷리스트에 담았어요");
+}
+function confetti(){const c=$("conf"),col=["#ffc53d","#2d6cdf","#ff6b6b","#3ecf8e","#ffffff"];c.innerHTML=Array.from({length:60},(_,i)=>`<i style="left:${Math.random()*100}%;background:${col[i%5]};animation-delay:${Math.random()*.6}s"></i>`).join("");clearTimeout(c._t);c._t=setTimeout(()=>c.innerHTML="",2600)}
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.open!==undefined)openItem(d.open);
+  else if(d.star!==undefined){if(isSample(d.star)){toast("예시 항목이에요. 내 항목을 적으면 별을 붙일 수 있어요.");return}const it=S.items[d.star];save({...it,star:!it.star});toast(it.star?"고정을 풀었어요":"올해의 목표로 고정했어요")}
+  else if(d.f!==undefined){flt=d.f;render()}
+  else if(d.rmc!==undefined){S.cats=S.cats.filter((_,i)=>i!==+d.rmc);saveCats()}
+  else if(d.ck!==undefined){const s=steps(S.items[cur]).map((x,i)=>i===+d.ck?{...x,done:!x.done}:x);upd({steps:s})}
+  else if(d.rs!==undefined){upd({steps:steps(S.items[cur]).filter((_,i)=>i!==+d.rs)})}
+  else if(b.id==="addStep"){const v=$("aStep").value.trim();if(!v)return;upd({steps:[...steps(S.items[cur]),{t:v,done:false}]},"aStep")}
+  else if(b.id==="fAdd")addItem();
+  else if(b.id==="doneBtn"){doneOpen=true;drawItem("dNote")}
+  else if(b.id==="doneSave"){const dt=$("dDate").value||ymd(new Date()),it=S.items[cur];upd({doneAt:dt,note:$("dNote").value.trim(),star:false});confetti();toast(`"${it.name}" 이뤘어요! 축하해요`)}
+  else if(b.id==="undo"){doneOpen=false;upd({doneAt:"",note:""})}
+  else if(b.id==="delBtn"){if(!delArm){delArm=true;drawItem("delBtn")}else{const id=cur;closeDlg();remove(id);toast("지웠어요")}}
+  else if(b.id==="dClose")closeDlg();
+});
+document.addEventListener("change",e=>{
+  const t=e.target;if(!cur||!S.items[cur])return;
+  if(t.id==="eName"){const v=t.value.trim();if(v)upd({name:v});else t.value=S.items[cur].name}
+  else if(t.id==="eCatS")upd({cat:t.value});
+  else if(t.id==="eYear")upd({year:t.value?+t.value:""});
+  else if(t.id==="dDate"&&S.items[cur].doneAt&&t.value)upd({doneAt:t.value});
+  else if(t.id==="dNote"&&S.items[cur].doneAt)upd({note:t.value.trim()});
+});
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Enter")return;const id=e.target.id;
+  if(id==="aStep"){e.preventDefault();$("addStep").click()}
+  else if(id==="fName"){e.preventDefault();addItem()}
+  else if(id==="aCat"){e.preventDefault();$("addCat").click()}
+});
+$("dlg").addEventListener("close",()=>{cur=null});
+$("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))closeDlg()});
+$("addBtn").onclick=openNew;
+$("addCat").onclick=()=>{const v=$("aCat").value.trim();if(!v||S.cats.includes(v))return;S.cats=[...S.cats,v];$("aCat").value="";saveCats()};
+render();
+
+(async()=>{
+  try{db=await window.claude?.use?.("db")}catch(e){db=null}
+  if(!db)return;
+  $("where").textContent="내 계정에 저장돼요. 폰과 컴퓨터 어디서 열어도 같은 목록이 보여요.";
+  db.collection("items").onSnapshot(s=>{
+    if(s.metadata&&s.metadata.fromCache&&!(s.docs||[]).length)return;
+    const o={};(s.docs||[]).forEach(x=>o[x.id]={...x.data(),id:x.id});S.items=o;persist();render();
+    if(cur&&S.items[cur]&&!$("dlg").contains(document.activeElement)||cur&&!S.items[cur])drawItem();
+  },()=>{});
+  db.doc("settings/main").onSnapshot(s=>{if(s.exists&&Array.isArray(s.data().cats)){S.cats=[...s.data().cats];persist();render()}},()=>{});
+})();
+}
+</script>
+</body>
+</html>
