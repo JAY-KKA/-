@@ -1,0 +1,9 @@
+{
+  "style": "warm hand-drawn children's picture book illustration, colored pencil and crayon texture, soft cream background, clean dark outlines, small gold doodle stars, cozy friendly mood, soft glowing light-blue accents, no text, no letters",
+  "size": [1280, 768],
+  "scenes": [
+    {"id": "01_금리", "prompt": "a little stack of gold coins climbing up a staircase with a big upward arrow, a person at a bank counter looking at a loan paper with a thoughtful face"},
+    {"id": "02_코스피", "prompt": "a cheerful computer chip character surfing on a rising stock chart line over a small city skyline, confetti"},
+    {"id": "03_철도", "prompt": "a train waiting at a snowy station platform at dusk, two workers shaking hands, people in warm winter coats and scarves"}
+  ]
+}
