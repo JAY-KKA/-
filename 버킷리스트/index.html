@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>버킷리스트</title>
-<meta name="claude:search" content="살면서 해 보고 싶은 일을 적어 두고 관리하는 버킷리스트 페이지예요. 항목마다 분류, 목표 연도, 세부 단계 체크리스트를 달 수 있고, 이루면 완료 날짜와 짧은 소감을 남겨요. 맨 위에 달성률 막대와 별표로 고정한 올해의 목표가 보이고, 분류별로 걸러 볼 수 있어요. 위시리스트, 꿈 목록, 목표 관리 앱과 비슷해요.">
+<meta name="claude:search" content="하고 싶은 일이 떠오를 때 바로 적어 두고 하나씩 이뤄 가는 버킷리스트 페이지예요. 맨 위 칸에 이름만 적으면 바로 저장되고, 지금 도전 중인 하나를 크게 보여 주며 오래 잊고 있던 항목을 다시 꺼내 줘요. 항목마다 분류, 목표 연도, 세부 단계 체크리스트를 달 수 있고, 이루면 완료 날짜와 짧은 소감을 남겨요. 위시리스트, 꿈 목록, 목표 관리 앱과 비슷해요.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
@@ -94,6 +94,23 @@ label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:12px;display:none;font-size:15px;z-index:20;max-width:calc(100vw - 32px)}
 .conf{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
 .conf i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall 1.6s ease-in forwards}
+.qa{margin-top:20px;max-width:640px}
+.ql{display:block;font-size:15px;opacity:.9;margin-bottom:6px}
+.qrow{display:flex;gap:8px}
+.qrow input{flex:1;height:48px;background:#fff;color:#14204a;border:0;font-size:17px}
+.lk{border:0;background:none;color:#fff;opacity:.85;text-decoration:underline;min-height:44px;padding:0;font-size:14px}
+.fx{background:var(--panel);border:2px solid var(--prog);border-radius:18px;padding:clamp(16px,3vw,24px);display:grid;gap:12px}
+.fx h3{font:400 clamp(26px,4vw,34px)/1.2 "Do Hyeon",sans-serif;margin:0;overflow-wrap:anywhere}
+.fx .nx{background:var(--soft);border-radius:12px;padding:10px 14px;font-size:16px}
+.fx .nx b{color:var(--prog)}
+.fbtn{display:flex;flex-wrap:wrap;gap:8px}
+.fbtn .cel{padding:0 22px}
+.fg{background:var(--panel);border:1px dashed var(--mut);border-radius:16px;padding:16px;display:grid;gap:10px}
+.fg b{font-size:19px;overflow-wrap:anywhere}
+.fg p{margin:0;color:var(--mut);font-size:15px}
+.when{display:block;font-size:13px;color:var(--mut);margin-top:4px}
+.tag.on{background:var(--prog);color:#fff}
+.dn small{grid-column:2;font-size:13px;color:var(--prog)}
 @keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.6}}
 @media(prefers-reduced-motion:reduce){.pbar i{transition:none}.conf{display:none}}
 </style>
@@ -107,19 +124,29 @@ label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
   </svg>
   <div class="in">
     <h1>나의 버킷리스트</h1>
-    <div class="sum">
-      <div style="flex:1 1 300px">
-        <div class="big" id="big">버킷리스트를 적어 볼까요?</div>
-        <div class="sub" id="sub"></div>
-        <div class="pbar" aria-hidden="true"><i id="pfill" style="width:0"></i></div>
-      </div>
-      <button class="addb" id="addBtn" type="button">+ 새 버킷리스트</button>
-    </div>
+    <div class="big" id="big">버킷리스트를 적어 볼까요?</div>
+    <div class="sub" id="sub"></div>
+    <div class="pbar" aria-hidden="true"><i id="pfill" style="width:0"></i></div>
+    <form class="qa" id="qa" autocomplete="off">
+      <label for="qIn" class="ql">하고 싶은 일이 떠올랐나요? 일단 적어 두세요</label>
+      <div class="qrow"><input id="qIn" maxlength="80" placeholder="예: 바다 보며 캠핑하기"><button class="addb" type="submit">적기</button></div>
+      <button class="lk" id="addBtn" type="button">분류·목표 시기까지 자세히 적기</button>
+    </form>
   </div>
 </header>
 
 <main class="in">
-  <div class="demo" id="demo" hidden>지금 보이는 항목은 <b>예시</b>예요. 위의 [+ 새 버킷리스트]로 첫 항목을 적으면 내 목록으로 바뀌어요.</div>
+  <div class="demo" id="demo" hidden>지금 보이는 항목은 <b>예시</b>예요. 위 칸에 첫 버킷리스트를 적으면 내 목록으로 바뀌어요.</div>
+
+  <section aria-labelledby="h-fx">
+    <h2 id="h-fx">지금 도전 중</h2>
+    <div id="fx"></div>
+  </section>
+
+  <section aria-labelledby="h-fg" id="fgSec" hidden>
+    <h2 id="h-fg">잊고 있던 꿈</h2>
+    <div id="fg"></div>
+  </section>
 
   <section aria-labelledby="h-star">
     <h2 id="h-star">올해의 목표 <small id="yrLab"></small></h2>
@@ -163,43 +190,71 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const pad=n=>String(n).padStart(2,"0");
 const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const Y=()=>new Date().getFullYear();
+const DAY=864e5,ago=n=>Date.now()-n*DAY;
 const DEFC=["여행","배우기","경험","건강","갖기","기타"];
 const LS="bucket-v1";
-let S={items:{},cats:[...DEFC]},db=null,flt="전체",cur=null,delArm=false,doneOpen=false;
-try{const o=JSON.parse(localStorage.getItem(LS)||"null");if(o){S.items=o.items||{};S.cats=o.cats||S.cats}}catch(e){}
+let S={items:{},cats:[...DEFC],focus:""},db=null,flt="전체",cur=null,delArm=false,doneOpen=false;
+try{const o=JSON.parse(localStorage.getItem(LS)||"null");if(o){S.items=o.items||{};S.cats=o.cats||S.cats;S.focus=o.focus||""}}catch(e){}
 const persist=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",2400)}
 
 const SAMPLE=[
-  {id:"s1",name:"오로라 보러 가기",cat:"여행",year:Y()+1,star:true,steps:[{t:"여권 만들기",done:true},{t:"여행 경비 모으기",done:false},{t:"항공권 예매",done:false}]},
-  {id:"s2",name:"하프 마라톤 완주",cat:"건강",year:Y()+1,star:true,steps:[{t:"10km 대회 나가기",done:true},{t:"주 3회 달리기",done:true},{t:"하프 대회 신청",done:false}]},
-  {id:"s3",name:"기타로 한 곡 처음부터 끝까지 치기",cat:"배우기",year:"",steps:[]},
-  {id:"s4",name:"부모님과 제주도 한 달 살기",cat:"경험",year:Y()+3,steps:[{t:"숙소 알아보기",done:false}]},
-  {id:"s5",name:"스카이다이빙",cat:"경험",year:"",steps:[]},
-  {id:"s6",name:"혼자 영화관 가기",cat:"경험",year:Y(),steps:[],doneAt:Y()+"-03-14",note:"생각보다 너무 편했다. 다음엔 혼자 콘서트!"}
+  {id:"s1",name:"오로라 보러 가기",cat:"여행",year:Y()+1,star:true,created:ago(120),steps:[{t:"여권 만들기",done:true},{t:"여행 경비 모으기",done:false},{t:"항공권 예매",done:false}]},
+  {id:"s2",name:"하프 마라톤 완주",cat:"건강",year:Y()+1,star:true,created:ago(200),steps:[{t:"10km 대회 나가기",done:true},{t:"주 3회 달리기",done:true},{t:"하프 대회 신청",done:false}]},
+  {id:"s3",name:"기타로 한 곡 처음부터 끝까지 치기",cat:"배우기",year:"",created:ago(75),steps:[]},
+  {id:"s4",name:"부모님과 제주도 한 달 살기",cat:"경험",year:Y()+3,created:ago(20),steps:[{t:"숙소 알아보기",done:false}]},
+  {id:"s5",name:"스카이다이빙",cat:"경험",year:"",created:ago(3),steps:[]},
+  {id:"s6",name:"혼자 영화관 가기",cat:"경험",year:Y(),created:new Date(Y()-1,11,20).getTime(),steps:[],doneAt:Y()+"-03-14",note:"생각보다 너무 편했다. 다음엔 혼자 콘서트!"}
 ];
 const real=()=>Object.keys(S.items).length>0;
 const list=()=>real()?Object.values(S.items):SAMPLE;
 const isSample=id=>!S.items[id];
+const get=id=>S.items[id]||SAMPLE.find(x=>x.id===id);
+const focusId=()=>real()?(S.items[S.focus]&&!S.items[S.focus].doneAt?S.focus:""):"s2";
 const steps=it=>Array.isArray(it.steps)?it.steps:[];
 function status(it){if(it.doneAt)return"done";const s=steps(it);return s.some(x=>x.done)?"prog":"dream"}
 const yrTxt=y=>y?y+"년":"언젠가";
 const yrKey=y=>y?+y:9999;
+function wrote(ts){if(!ts)return"";const d=new Date(ts);return (d.getFullYear()===Y()?"":d.getFullYear()+"년 ")+(d.getMonth()+1)+"월 "+d.getDate()+"일에 적음"}
+function daysTo(ts,doneAt){if(!ts||!doneAt)return null;const a=new Date(ts);a.setHours(0,0,0,0);return Math.max(0,Math.round((new Date(doneAt+"T00:00:00")-a)/DAY))}
+const touched=it=>it.updated||it.created||0;
 
 function card(it){
-  const st=status(it),s=steps(it),n=s.filter(x=>x.done).length;
+  const st=status(it),s=steps(it),n=s.filter(x=>x.done).length,f=it.id===focusId();
   const stt=st==="prog"?`진행 중 · ${n}/${s.length}단계`:"꿈꾸는 중";
   return `<div class="it${it.star?" star":""}">
     <button class="op" type="button" data-open="${esc(it.id)}">
-      <span class="meta"><span class="tag">${esc(it.cat||"기타")}</span><span class="tag">${esc(yrTxt(it.year))}</span></span>
+      <span class="meta">${f?'<span class="tag on">도전 중</span>':""}<span class="tag">${esc(it.cat||"기타")}</span><span class="tag">${esc(yrTxt(it.year))}</span></span>
       <span class="nm">${esc(it.name)}</span>
       <span class="stt ${st}">${stt}</span>
       ${s.length?`<span class="sbar"><i style="width:${Math.round(n/s.length*100)}%"></i></span>`:""}
+      ${it.created?`<span class="when">${esc(wrote(it.created))}</span>`:""}
     </button>
     <button class="sb" type="button" data-star="${esc(it.id)}" aria-pressed="${!!it.star}" aria-label="${esc(it.name)} 올해의 목표로 ${it.star?"고정 풀기":"고정"}">★</button>
   </div>`;
 }
 const byYear=(a,b)=>yrKey(a.year)-yrKey(b.year)||(a.created||0)-(b.created||0);
+
+function drawFocus(todo){
+  const it=get(focusId());
+  if(!it){$("fx").innerHTML=`<p class="empty">아직 도전 중인 게 없어요. 아래 목록에서 하나를 열고 [지금 도전하기]를 눌러 보세요. 하나에 집중하면 이루기 쉬워져요.</p>`;return}
+  const s=steps(it),n=s.filter(x=>x.done).length,nx=s.find(x=>!x.done);
+  $("fx").innerHTML=`<div class="fx">
+    <span class="meta"><span class="tag">${esc(it.cat||"기타")}</span><span class="tag">${esc(yrTxt(it.year))}</span>${it.created?`<span class="tag">${esc(wrote(it.created))}</span>`:""}</span>
+    <h3>${esc(it.name)}</h3>
+    ${s.length?`<div class="sbar" style="height:10px;margin:0"><i style="width:${Math.round(n/s.length*100)}%"></i></div>`:""}
+    <div class="nx">${nx?`다음 단계: <b>${esc(nx.t)}</b>`:s.length?"단계를 모두 마쳤어요. 이제 이루기만 하면 돼요!":"세부 단계를 적어 두면 하나씩 해 나가기 쉬워요."}</div>
+    ${s.length?`<div class="steps">${s.map((x,i)=>`<div class="stp${x.done?" ok":""}"><button class="ck" type="button" data-fck="${i}" aria-pressed="${!!x.done}" aria-label="${esc(x.t)} ${x.done?"체크 풀기":"체크"}">✓</button><span>${esc(x.t)}</span><span></span></div>`).join("")}</div>`:""}
+    <div class="fbtn"><button class="cel" type="button" data-fdone="${esc(it.id)}">이뤘어요!</button><button class="gb" type="button" data-open="${esc(it.id)}">${s.length?"열어서 고치기":"세부 단계 적기"}</button></div>
+  </div>`;
+}
+function drawForgot(todo){
+  const fid=focusId(),c=todo.filter(x=>x.id!==fid&&touched(x)&&Date.now()-touched(x)>30*DAY).sort((a,b)=>touched(a)-touched(b))[0];
+  $("fgSec").hidden=!c;if(!c)return;
+  const d=Math.floor((Date.now()-(c.created||touched(c)))/DAY);
+  $("fg").innerHTML=`<div class="fg"><b>${esc(c.name)}</b><p>${d}일 전에 적어 둔 꿈이에요. 이건 어때요?</p>
+    <div class="fbtn"><button class="pb" type="button" data-fset="${esc(c.id)}">지금 도전하기</button><button class="gb" type="button" data-snooze="${esc(c.id)}">나중에</button></div></div>`;
+}
 
 function render(){
   const all=list(),done=all.filter(x=>x.doneAt),todo=all.filter(x=>!x.doneAt);
@@ -209,6 +264,7 @@ function render(){
   const yDone=done.filter(x=>String(x.doneAt).startsWith(Y()+"")).length,prog=todo.filter(x=>status(x)==="prog").length;
   $("sub").textContent=tot?`올해 이룬 것 ${yDone}개 · 진행 중 ${prog}개 · 꿈꾸는 중 ${todo.length-prog}개`:"";
   $("pfill").style.width=pc+"%";
+  drawFocus(todo);drawForgot(todo);
   $("yrLab").textContent=Y()+"년";
   const st=todo.filter(x=>x.star).sort(byYear);
   $("starList").innerHTML=st.map(card).join("")||'<p class="empty">아직 고정한 목표가 없어요.</p>';
@@ -220,47 +276,50 @@ function render(){
   $("allList").innerHTML=shown.map(card).join("")||`<p class="empty">${todo.length?"이 분류에는 아직 없어요.":"모두 이뤘어요! 새 버킷리스트를 적어 보세요."}</p>`;
   const dl=done.sort((a,b)=>String(b.doneAt).localeCompare(String(a.doneAt)));
   $("doneCnt").textContent=dl.length+"개";
-  $("doneList").innerHTML=dl.map(it=>`<button class="dn" type="button" data-open="${esc(it.id)}"><span class="dt">${esc(String(it.doneAt).replace(/-/g,"."))}</span><b>${esc(it.name)}</b>${it.note?`<q>${esc(it.note)}</q>`:""}</button>`).join("")||'<p class="empty">처음 이룬 버킷리스트가 여기에 쌓여요.</p>';
+  $("doneList").innerHTML=dl.map(it=>{const d=daysTo(it.created,it.doneAt);return `<button class="dn" type="button" data-open="${esc(it.id)}"><span class="dt">${esc(String(it.doneAt).replace(/-/g,"."))}</span><b>${esc(it.name)}</b>${d!==null?`<small>${d?`적은 지 ${d}일 만에 이뤘어요`:"적은 날 바로 이뤘어요"}</small>`:""}${it.note?`<q>${esc(it.note)}</q>`:""}</button>`}).join("")||'<p class="empty">처음 이룬 버킷리스트가 여기에 쌓여요.</p>';
   $("eCat").innerHTML=S.cats.map((c,i)=>`<span class="chip">${esc(c)}<button type="button" data-rmc="${i}" aria-label="${esc(c)} 빼기">×</button></span>`).join("");
 }
 
-async function save(it){S.items={...S.items,[it.id]:it};persist();render();if(db){try{await db.collection("items").doc(it.id).set(it)}catch(e){toast("저장하지 못했어요")}}}
+async function save(it){it={...it,updated:Date.now()};S.items={...S.items,[it.id]:it};persist();render();if(db){try{await db.collection("items").doc(it.id).set(it)}catch(e){toast("저장하지 못했어요")}}}
 async function remove(id){const o={...S.items};delete o[id];S.items=o;persist();render();if(db){try{await db.collection("items").doc(id).delete()}catch(e){toast("지우지 못했어요")}}}
-async function saveCats(){persist();render();if(db){try{await db.doc("settings/main").set({cats:S.cats})}catch(e){toast("저장하지 못했어요")}}}
+async function saveSet(){persist();render();if(db){try{await db.doc("settings/main").set({cats:S.cats,focus:S.focus||""})}catch(e){toast("저장하지 못했어요")}}}
+function setFocus(id){S.focus=id;saveSet()}
 
 const yrOpts=v=>{let h=`<option value=""${!v?" selected":""}>언젠가</option>`;const y0=Math.min(Y(),v?+v:Y());for(let y=y0;y<=Y()+10;y++)h+=`<option value="${y}"${+v===y?" selected":""}>${y}년</option>`;return h};
 const catOpts=v=>{const cs=S.cats.includes(v)||!v?S.cats:[...S.cats,v];return cs.map(c=>`<option${c===v?" selected":""}>${esc(c)}</option>`).join("")};
+const defCat=()=>S.cats.includes("기타")?"기타":(S.cats[S.cats.length-1]||"기타");
+const newId=()=>"b"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 function openNew(){cur=null;delArm=false;$("dTitle").textContent="새 버킷리스트";
-  $("dBody").innerHTML=`<label class="f">하고 싶은 일<input id="fName" maxlength="80" placeholder="예: 오로라 보러 가기"></label>
+  $("dBody").innerHTML=`<label class="f">하고 싶은 일<input id="fName" maxlength="80" placeholder="예: 오로라 보러 가기" value="${esc($("qIn").value.trim())}"></label>
   <div class="two"><label class="f">분류<select id="fCat">${catOpts(S.cats[0])}</select></label><label class="f">목표 시기<select id="fYear">${yrOpts("")}</select></label></div>
   <button class="pb" type="button" id="fAdd">추가하기</button>
   <p class="note">추가한 뒤에 세부 단계를 적을 수 있어요.</p>`;
   showDlg();setTimeout(()=>$("fName").focus(),50);
 }
-function openItem(id){
-  if(isSample(id)){toast("예시 항목이에요. [+ 새 버킷리스트]로 내 항목을 적어 보세요.");return}
-  cur=id;delArm=false;doneOpen=false;drawItem();showDlg();
+function openItem(id,done){
+  if(isSample(id)){toast("예시 항목이에요. 위 칸에 내 버킷리스트를 적어 보세요.");return}
+  cur=id;delArm=false;doneOpen=!!done;drawItem(done?"dNote":null);showDlg();
 }
 function drawItem(focus){
   const it=S.items[cur];if(!it){closeDlg();return}
-  const s=steps(it),n=s.filter(x=>x.done).length;
+  const s=steps(it),n=s.filter(x=>x.done).length,isF=S.focus===cur;
   $("dTitle").textContent=it.doneAt?"이룬 버킷리스트":"버킷리스트";
-  let h=`<label class="f">하고 싶은 일<input id="eName" maxlength="80" value="${esc(it.name)}"></label>
+  let h=`${it.created?`<p class="note" style="margin:0">${esc(wrote(it.created))}</p>`:""}<label class="f">하고 싶은 일<input id="eName" maxlength="80" value="${esc(it.name)}"></label>
   <div class="two"><label class="f">분류<select id="eCatS">${catOpts(it.cat)}</select></label><label class="f">목표 시기<select id="eYear">${yrOpts(it.year)}</select></label></div>
   <div class="box"><h4>세부 단계 ${s.length?`<small style="color:var(--mut);font-weight:400">${n}/${s.length} 완료</small>`:""}</h4>
   <div class="steps">${s.map((x,i)=>`<div class="stp${x.done?" ok":""}"><button class="ck" type="button" data-ck="${i}" aria-pressed="${!!x.done}" aria-label="${esc(x.t)} ${x.done?"체크 풀기":"체크"}">✓</button><span>${esc(x.t)}</span><button class="rm" type="button" data-rs="${i}" aria-label="${esc(x.t)} 지우기">×</button></div>`).join("")||'<p class="empty" style="padding:0">큰 목표를 작은 할 일로 쪼개 보세요.</p>'}</div>
   <div class="row"><input id="aStep" maxlength="60" placeholder="예: 여권 만들기"><button class="pb" type="button" id="addStep">추가</button></div></div>`;
   if(it.doneAt){
-    h+=`<div class="box"><h4>이룬 기록</h4><label class="f">이룬 날<input type="date" id="dDate" value="${esc(it.doneAt)}" max="${ymd(new Date())}"></label>
+    const d=daysTo(it.created,it.doneAt);
+    h+=`<div class="box"><h4>이룬 기록${d!==null?` <small style="color:var(--prog);font-weight:400">적은 지 ${d}일 만에</small>`:""}</h4><label class="f">이룬 날<input type="date" id="dDate" value="${esc(it.doneAt)}" max="${ymd(new Date())}"></label>
     <label class="f">소감<textarea id="dNote" maxlength="300">${esc(it.note||"")}</textarea></label>
     <button class="gb" type="button" id="undo">아직 안 이룬 걸로 되돌리기</button></div>`;
-  }else if(doneOpen){
-    h+=`<div class="box"><h4>축하해요! 기록을 남겨 볼까요?</h4><label class="f">이룬 날<input type="date" id="dDate" value="${ymd(new Date())}" max="${ymd(new Date())}"></label>
-    <label class="f">한두 줄 소감<textarea id="dNote" maxlength="300" placeholder="어땠나요?"></textarea></label>
-    <button class="cel" type="button" id="doneSave">완료 기록하기</button></div>`;
   }else{
-    h+=`<button class="cel" type="button" id="doneBtn">이뤘어요!</button>`;
+    h+=`<button class="gb" type="button" id="focBtn">${isF?"도전 그만두기 (목록으로 돌려놓기)":"지금 도전하기"}</button>`;
+    h+=doneOpen?`<div class="box"><h4>축하해요! 기록을 남겨 볼까요?</h4><label class="f">이룬 날<input type="date" id="dDate" value="${ymd(new Date())}" max="${ymd(new Date())}"></label>
+    <label class="f">한두 줄 소감<textarea id="dNote" maxlength="300" placeholder="어땠나요?"></textarea></label>
+    <button class="cel" type="button" id="doneSave">완료 기록하기</button></div>`:`<button class="cel" type="button" id="doneBtn">이뤘어요!</button>`;
   }
   h+=`<button class="del" type="button" id="delBtn">${delArm?"정말 지울까요? 한 번 더 누르면 지워져요":"이 버킷리스트 지우기"}</button>`;
   $("dBody").innerHTML=h;
@@ -270,28 +329,40 @@ function showDlg(){const d=$("dlg");if(!d.open){try{d.showModal()}catch(e){d.set
 function closeDlg(){const d=$("dlg");try{d.close()}catch(e){d.removeAttribute("open")}cur=null}
 
 function upd(patch,focus){const it=S.items[cur];if(!it)return;save({...it,...patch});drawItem(focus)}
+function mk(name,cat,year){const now=Date.now();return {id:newId(),name,cat,year,star:false,steps:[],doneAt:"",note:"",created:now}}
+function quickAdd(){const v=$("qIn").value.trim();if(!v){$("qIn").focus();return}
+  save(mk(v,defCat(),""));$("qIn").value="";$("qIn").focus();toast("적어 뒀어요. 나중에 눌러서 분류·시기를 정리해도 돼요");
+}
 function addItem(){
   const name=$("fName").value.trim();if(!name){$("fName").focus();toast("하고 싶은 일을 적어 주세요");return}
-  const id="b"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  const it={id,name,cat:$("fCat").value,year:$("fYear").value?+$("fYear").value:"",star:false,steps:[],doneAt:"",note:"",created:Date.now()};
-  save(it);cur=id;doneOpen=false;drawItem("aStep");toast("버킷리스트에 담았어요");
+  const it=mk(name,$("fCat").value,$("fYear").value?+$("fYear").value:"");
+  save(it);$("qIn").value="";cur=it.id;doneOpen=false;drawItem("aStep");toast("버킷리스트에 담았어요");
+}
+function finish(){const dt=$("dDate").value||ymd(new Date()),it=S.items[cur];
+  upd({doneAt:dt,note:$("dNote").value.trim(),star:false});if(S.focus===it.id)setFocus("");
+  confetti();toast(`"${it.name}" 이뤘어요! 축하해요`);
 }
 function confetti(){const c=$("conf"),col=["#ffc53d","#2d6cdf","#ff6b6b","#3ecf8e","#ffffff"];c.innerHTML=Array.from({length:60},(_,i)=>`<i style="left:${Math.random()*100}%;background:${col[i%5]};animation-delay:${Math.random()*.6}s"></i>`).join("");clearTimeout(c._t);c._t=setTimeout(()=>c.innerHTML="",2600)}
 
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.open!==undefined)openItem(d.open);
+  else if(d.fdone!==undefined)openItem(d.fdone,true);
+  else if(d.fck!==undefined){const id=focusId();if(isSample(id)){toast("예시 항목이에요. 내 항목으로 도전을 시작해 보세요.");return}const it=S.items[id];save({...it,steps:steps(it).map((x,i)=>i===+d.fck?{...x,done:!x.done}:x)})}
+  else if(d.fset!==undefined){if(isSample(d.fset)){toast("예시 항목이에요.");return}setFocus(d.fset);toast("좋아요! 지금 도전 중으로 올렸어요");scrollTo({top:$("h-fx").offsetTop-10,behavior:"smooth"})}
+  else if(d.snooze!==undefined){if(isSample(d.snooze)){toast("예시 항목이에요.");return}save({...S.items[d.snooze]});toast("나중에 다시 꺼내 드릴게요")}
   else if(d.star!==undefined){if(isSample(d.star)){toast("예시 항목이에요. 내 항목을 적으면 별을 붙일 수 있어요.");return}const it=S.items[d.star];save({...it,star:!it.star});toast(it.star?"고정을 풀었어요":"올해의 목표로 고정했어요")}
   else if(d.f!==undefined){flt=d.f;render()}
-  else if(d.rmc!==undefined){S.cats=S.cats.filter((_,i)=>i!==+d.rmc);saveCats()}
+  else if(d.rmc!==undefined){S.cats=S.cats.filter((_,i)=>i!==+d.rmc);saveSet()}
   else if(d.ck!==undefined){const s=steps(S.items[cur]).map((x,i)=>i===+d.ck?{...x,done:!x.done}:x);upd({steps:s})}
   else if(d.rs!==undefined){upd({steps:steps(S.items[cur]).filter((_,i)=>i!==+d.rs)})}
   else if(b.id==="addStep"){const v=$("aStep").value.trim();if(!v)return;upd({steps:[...steps(S.items[cur]),{t:v,done:false}]},"aStep")}
   else if(b.id==="fAdd")addItem();
+  else if(b.id==="focBtn"){const on=S.focus===cur;setFocus(on?"":cur);drawItem("focBtn");toast(on?"도전을 내려놓았어요. 목록에 그대로 있어요":"지금 도전 중으로 올렸어요")}
   else if(b.id==="doneBtn"){doneOpen=true;drawItem("dNote")}
-  else if(b.id==="doneSave"){const dt=$("dDate").value||ymd(new Date()),it=S.items[cur];upd({doneAt:dt,note:$("dNote").value.trim(),star:false});confetti();toast(`"${it.name}" 이뤘어요! 축하해요`)}
+  else if(b.id==="doneSave")finish();
   else if(b.id==="undo"){doneOpen=false;upd({doneAt:"",note:""})}
-  else if(b.id==="delBtn"){if(!delArm){delArm=true;drawItem("delBtn")}else{const id=cur;closeDlg();remove(id);toast("지웠어요")}}
+  else if(b.id==="delBtn"){if(!delArm){delArm=true;drawItem("delBtn")}else{const id=cur;closeDlg();if(S.focus===id)setFocus("");remove(id);toast("지웠어요")}}
   else if(b.id==="dClose")closeDlg();
 });
 document.addEventListener("change",e=>{
@@ -303,15 +374,16 @@ document.addEventListener("change",e=>{
   else if(t.id==="dNote"&&S.items[cur].doneAt)upd({note:t.value.trim()});
 });
 document.addEventListener("keydown",e=>{
-  if(e.key!=="Enter")return;const id=e.target.id;
+  if(e.key!=="Enter"||e.isComposing)return;const id=e.target.id;
   if(id==="aStep"){e.preventDefault();$("addStep").click()}
   else if(id==="fName"){e.preventDefault();addItem()}
   else if(id==="aCat"){e.preventDefault();$("addCat").click()}
 });
+$("qa").addEventListener("submit",e=>{e.preventDefault();quickAdd()});
 $("dlg").addEventListener("close",()=>{cur=null});
 $("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))closeDlg()});
 $("addBtn").onclick=openNew;
-$("addCat").onclick=()=>{const v=$("aCat").value.trim();if(!v||S.cats.includes(v))return;S.cats=[...S.cats,v];$("aCat").value="";saveCats()};
+$("addCat").onclick=()=>{const v=$("aCat").value.trim();if(!v||S.cats.includes(v))return;S.cats=[...S.cats,v];$("aCat").value="";saveSet()};
 render();
 
 (async()=>{
@@ -321,9 +393,9 @@ render();
   db.collection("items").onSnapshot(s=>{
     if(s.metadata&&s.metadata.fromCache&&!(s.docs||[]).length)return;
     const o={};(s.docs||[]).forEach(x=>o[x.id]={...x.data(),id:x.id});S.items=o;persist();render();
-    if(cur&&S.items[cur]&&!$("dlg").contains(document.activeElement)||cur&&!S.items[cur])drawItem();
+    if(cur&&(!S.items[cur]||!$("dlg").contains(document.activeElement)))drawItem();
   },()=>{});
-  db.doc("settings/main").onSnapshot(s=>{if(s.exists&&Array.isArray(s.data().cats)){S.cats=[...s.data().cats];persist();render()}},()=>{});
+  db.doc("settings/main").onSnapshot(s=>{if(s.exists){const v=s.data();if(Array.isArray(v.cats))S.cats=[...v.cats];S.focus=typeof v.focus==="string"?v.focus:"";persist();render()}},()=>{});
 })();
 }
 </script>
