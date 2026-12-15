@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>내 투자와 시장 보고서</title>
-<meta name="claude:search" content="개인 포트폴리오와 이번 주 증시 상황을 함께 정리한 보고서예요. 순자산과 금융자산 요약, 시장 지표, 오늘 밤 미국 물가 발표 시나리오별 예상 손익, 종목 판정, 자산 구성, 4년 뒤 금융자산 전망 그래프, 부업 소득 목표 경로와 다음 할 일이 한 페이지에 있어요. 투자 리포트, 자산 점검표와 비슷해요.">
+<meta name="claude:search" content="개인 포트폴리오와 이번 주 증시 상황을 함께 정리한 보고서예요. 순자산과 금융자산 요약, 시장 지표, 미국 물가 발표 결과와 미리 계산한 시나리오, 종목 판정, 자산 구성, 4년 뒤 금융자산 전망 그래프, 부업 소득 목표 경로와 다음 할 일이 한 페이지에 있어요. 투자 리포트, 자산 점검표와 비슷해요.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <style>
@@ -86,7 +86,7 @@ ol.todo li{margin:0 0 12px}
   <div class="fig1"><div class="l">주식 평가액</div><div class="v">1,297만원</div><div class="s neg">산 가격 대비 −111만원 (−7.9%)</div></div>
   <div class="fig1 key"><div class="l">비상금</div><div class="v">300만원</div><div class="s">생활비 약 0.8개월치</div></div>
 </div>
-<nav class="toc" aria-label="목차"><a href="#market">시장</a><a href="#tonight">오늘 밤 물가 발표</a><a href="#calls">종목 판정</a><a href="#wealth">자산 구성</a><a href="#future">4년 뒤</a><a href="#goal">부업 목표</a><a href="#todo">할 일</a></nav>
+<nav class="toc" aria-label="목차"><a href="#market">시장</a><a href="#tonight">물가 발표 결과</a><a href="#calls">종목 판정</a><a href="#wealth">자산 구성</a><a href="#future">4년 뒤</a><a href="#goal">부업 목표</a><a href="#todo">할 일</a></nav>
 
 <section id="market">
 <h2>시장은 겁을 먹은 편이고, 내 주식은 이번 주 3.4% 빠졌어요</h2>
@@ -112,10 +112,11 @@ ol.todo li{margin:0 0 12px}
 </section>
 
 <section id="tonight">
-<h2>오늘 밤 미국 물가 발표가 예상보다 높으면 약 33만원 빠질 수 있어요</h2>
-<p class="sub">오늘(12/15) 미국 생산자물가(PPI)가 발표돼요. 물가가 높게 나오면 금리를 오래 높게 둘 거라는 걱정에 주식이 눌려요. 아래는 경우별로 내 주식이 얼마나 움직일지 계산한 값이에요.</p>
+<h2>물가 발표 결과: 섞여서 나왔고, 내 주식은 약 2만원만 빠졌어요</h2>
+<p class="sub">12/15(미국 시간) 생산자물가(PPI)가 발표됐어요. 전체 물가는 0.1% 내려서 예상과 비슷했지만, 기름값과 음식값을 뺀 "근원 물가"는 0.4% 올라서 예상(0.2%)보다 높았어요(기사 기준). 그래서 금리를 올릴 수 있다는 걱정이 조금 커졌지만, 시장이 크게 흔들리지는 않았어요.</p>
+<p class="sub">미국 장이 끝난 뒤 내 미국 종목은 합쳐서 <b>−1.95만원(−0.16%)</b> 움직였어요. 미리 계산한 "높게 나오는 경우(−33만원)"보다 훨씬 작아요. 한국 주식(S&amp;P500 ETF, 삼성전자 등)은 오늘(12/16) 장에서 반응하니까 아직 반영 전이에요.</p>
 <div class="bars" id="scn"></div>
-<p class="note" style="margin-top:14px">가정: 시장 전체 움직임(주식 +0.5%, −2%)은 제가 정한 값이에요. 삼성전기, SK하이닉스, 삼성전자, 엔비디아, 코카콜라는 각자 시장보다 얼마나 더 움직이는지(베타)를 반영했고, 나머지 ETF는 시장과 똑같이 움직인다고(베타 1.0) 봤어요. 이더리움은 주식과 따로 움직인다고 봤어요. 금리만 0.2%p 오르는 경우에는 금리에 확실하게 반응하는 종목이 거의 없어서 영향을 계산할 수 있는 건 SPAC 펀드(전체의 4%)뿐이었어요. Opula는 예상과 비슷하게 나올 가능성을 60%, 높게 나올 가능성을 25%로 보고 있어요.</p>
+<p class="note" style="margin-top:14px">"미리 계산" 줄은 발표 전에 만든 값이에요. 가정: 시장 전체 움직임(주식 +0.5%, −2%)은 제가 정한 값이에요. 삼성전기, SK하이닉스, 삼성전자, 엔비디아, 코카콜라는 각자 시장보다 얼마나 더 움직이는지(베타)를 반영했고, 나머지 ETF는 시장과 똑같이 움직인다고(베타 1.0) 봤어요. 이더리움은 주식과 따로 움직인다고 봤어요. 금리만 0.2%p 오르는 경우에는 금리에 확실하게 반응하는 종목이 거의 없어서 영향을 계산할 수 있는 건 SPAC 펀드(전체의 4%)뿐이었어요. Opula는 예상과 비슷하게 나올 가능성을 60%, 높게 나올 가능성을 25%로 보고 있어요.</p>
 </section>
 
 <section id="calls">
@@ -188,7 +189,7 @@ ol.todo li{margin:0 0 12px}
 <li><b>12월 19일(토) 부업 대화.</b> 좋아하는 것, 쓸 수 있는 시간, 처음 넣을 수 있는 돈을 생각해 두세요.</li>
 <li><b>1월 1일 월초 자산 정리.</b> 알림이 가면 통장과 연금 잔액만 알려주세요.</li>
 </ol>
-<p class="src">자료: Opula 포트폴리오와 자산 계산, 시장 지표는 FRED(미국 연방준비은행 데이터). 반도체 하락 배경은 기사 기준: <a href="https://www.hl.co.uk/news/samsung-sk-hynix-slide-amid-nvidia-financing-worries-china-competition">Hargreaves Lansdown</a>, <a href="https://mbiz.heraldcorp.com/article/10949562">헤럴드경제</a>. 판정과 전망은 계산 결과이며 매매 권유가 아니에요.</p>
+<p class="src">자료: Opula 포트폴리오와 자산 계산, 시장 지표는 FRED(미국 연방준비은행 데이터). 반도체 하락 배경은 기사 기준: <a href="https://www.hl.co.uk/news/samsung-sk-hynix-slide-amid-nvidia-financing-worries-china-competition">Hargreaves Lansdown</a>, <a href="https://mbiz.heraldcorp.com/article/10949562">헤럴드경제</a>. 물가 발표 결과는 기사 기준: <a href="https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html">CNBC</a>. 판정과 전망은 계산 결과이며 매매 권유가 아니에요.</p>
 </section>
 </div>
 
@@ -196,7 +197,7 @@ ol.todo li{margin:0 0 12px}
 {
 const $=id=>document.getElementById(id);
 const man=v=>{const a=Math.abs(v)/1e4;return (v<0?"−":"+")+(a>=10?Math.round(a).toLocaleString("ko-KR"):a.toFixed(1))+"만"};
-const SC=[["예상과 비슷 (주식 +0.5%)",82061],["예상보다 높음 (주식 −2%)",-328246],["높음 + 반도체 추가 하락",-354409]];
+const SC=[["실제 결과 (미국 종목, 장 마감)",-19549],["미리 계산: 예상과 비슷",82061],["미리 계산: 예상보다 높음",-328246],["미리 계산: 높음 + 반도체 하락",-354409]];
 const mx=Math.max(...SC.map(s=>Math.abs(s[1])));
 $("scn").innerHTML=SC.map(([l,v])=>`<span>${l}</span><span class="t c"><i class="${v<0?"n":"p"}" style="${v<0?"right":"left"}:50%;width:${Math.abs(v)/mx*50}%"></i></span><span class="v ${v<0?"neg":"pos"}">${man(v)}원</span>`).join("");
 const AL=[["펜션 (부동산)",450000000],["차량",32000000],["연금",12000000],["주식",12535996],["통장 (비상금)",3000000],["이더리움",552070]];
