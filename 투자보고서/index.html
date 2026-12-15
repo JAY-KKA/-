@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 투자와 시장 보고서</title>
+<meta name="claude:search" content="개인 포트폴리오와 이번 주 증시 상황을 함께 정리한 보고서예요. 순자산과 금융자산 요약, 시장 지표, 오늘 밤 미국 물가 발표 시나리오별 예상 손익, 종목 판정, 자산 구성, 4년 뒤 금융자산 전망 그래프, 부업 소득 목표 경로와 다음 할 일이 한 페이지에 있어요. 투자 리포트, 자산 점검표와 비슷해요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* VOICE work: a calm household finance report, read once a month
+   IDEA an audit report: the finding first, the key figure on a yellow slab, evidence below
+   PICTURE the 4-year fan chart of financial assets, plus scenario bars for tonight's event
+   COLOUR white, ink #101418, warm yellow slab #ffd84a behind the key figure only, slate; night #101418
+   TYPE IBM Plex Sans KR throughout, four sizes
+   LAYOUT laptop: title + figures row, then two-column sections; phone: one column in reading order */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#eef1f4);--mut:light-dark(#56606b,#a3adb8);--line:light-dark(#e2e5e9,#2a3039);--soft:light-dark(#f4f6f8,#1a2029);--slab:#ffd84a;--slate:light-dark(#3b5266,#9fb6cc);--neg:light-dark(#b4361f,#ff8a73);--pos:light-dark(#1f5fa8,#7fb4ff)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1120px;margin:0 auto;padding:clamp(24px,4vw,56px) max(5vw,16px) 72px}
+.kick{font-size:14px;color:var(--mut);margin:0 0 10px}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.12;letter-spacing:-.02em;margin:0 0 14px;font-weight:700;text-wrap:balance}
+.lede{font-size:17px;max-width:62ch;margin:0 0 28px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+.fig1{padding:16px 18px 18px 0}
+.fig1+.fig1{padding-left:18px;border-left:1px solid var(--line)}
+.fig1 .l{font-size:14px;color:var(--mut)}
+.fig1 .v{font-size:clamp(26px,3vw,32px);font-weight:700;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fig1 .s{font-size:14px;color:var(--mut)}
+.fig1.key .v{background:var(--slab);color:#101418;padding:0 6px;margin-left:-6px;display:inline-block}
+.neg{color:var(--neg)}
+.pos{color:var(--pos)}
+.toc{display:flex;gap:8px;overflow-x:auto;margin:24px 0 0;padding-bottom:4px}
+.toc a{flex:none;font-size:14px;color:var(--slate);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+section{padding:40px 0 8px;border-bottom:1px solid var(--line)}
+h2{font-size:24px;line-height:1.3;margin:0 0 6px;font-weight:700;text-wrap:balance}
+.sub{color:var(--mut);margin:0 0 20px;max-width:70ch}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:500;color:var(--mut);font-size:13px;border-bottom:1px solid var(--ink);padding:8px 8px 6px 0}
+td{border-bottom:1px solid var(--line);padding:10px 8px 10px 0;vertical-align:top}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 12px;align-items:center;font-size:15px}
+.bars .t{height:16px;background:var(--soft);border-radius:3px;overflow:hidden;position:relative}
+.bars .t i{position:absolute;top:0;bottom:0;background:var(--ink);border-radius:3px}
+.bars .t i.n{background:var(--neg)}
+.bars .t i.p{background:var(--pos)}
+.bars .t.c::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--mut)}
+.bars .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:500}
+.call{border-left:4px solid var(--ink);padding:4px 0 4px 16px;margin:0 0 18px}
+.call b.tag{display:inline-block;font-size:13px;border:1px solid var(--ink);border-radius:4px;padding:0 6px;margin-right:6px}
+.note{font-size:14px;color:var(--mut)}
+.fig{position:relative;height:360px;margin:8px 0}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font-size:13px;fill:var(--mut);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.fig .lbl{fill:var(--ink);font-weight:700;font-size:14px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 10px;border-radius:6px;white-space:nowrap;display:none;transform:translate(-50%,-110%)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mut)}
+.legend span::before{content:"";display:inline-block;width:14px;height:10px;margin-right:6px;vertical-align:middle;background:var(--k)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:8px 0 12px;border-top:2px solid var(--ink)}
+.steps div{padding:12px 12px 12px 0}
+.steps div+div{padding-left:12px;border-left:1px solid var(--line)}
+.steps .y{font-size:14px;color:var(--mut)}
+.steps .a{font-size:22px;font-weight:700;white-space:nowrap}
+ol.todo{padding-left:22px;margin:0}
+ol.todo li{margin:0 0 12px}
+.src{font-size:13px;color:var(--mut);margin-top:28px}
+.src a{color:var(--slate)}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.steps div:nth-child(3){padding-left:0;border-left:0}.fig1+.fig1{border-left:0;padding-left:0}.fig1{border-bottom:1px solid var(--line)}}
+@media(max-width:600px){table{font-size:13px}.fig{height:300px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="kick">2026년 12월 15일 기준 보고서 (주가는 12월 10일 종가)</p>
+<h1>주식은 쉬어 가는 중이고, 지금 가장 급한 건 비상금이에요</h1>
+<p class="lede">이번 주 주식은 반도체 약세로 조금 더 빠졌지만 전체 자산에서 주식은 작은 부분이에요. 숫자로 보면 더 시급한 건 <b>생활비 한 달도 안 되는 비상금</b>이고, 목표인 부업 소득은 아직 0원에서 출발해요.</p>
+
+<div class="figs">
+  <div class="fig1"><div class="l">순자산 (장부 기준)</div><div class="v">6,009만원</div><div class="s">자산 5억 1,009만 − 대출 4억 5,000만</div></div>
+  <div class="fig1"><div class="l">금융자산 (주식, 연금, 통장)</div><div class="v">2,754만원</div><div class="s">매달 약 120만원씩 늘어나는 중</div></div>
+  <div class="fig1"><div class="l">주식 평가액</div><div class="v">1,297만원</div><div class="s neg">산 가격 대비 −111만원 (−7.9%)</div></div>
+  <div class="fig1 key"><div class="l">비상금</div><div class="v">300만원</div><div class="s">생활비 약 0.8개월치</div></div>
+</div>
+<nav class="toc" aria-label="목차"><a href="#market">시장</a><a href="#tonight">오늘 밤 물가 발표</a><a href="#calls">종목 판정</a><a href="#wealth">자산 구성</a><a href="#future">4년 뒤</a><a href="#goal">부업 목표</a><a href="#todo">할 일</a></nav>
+
+<section id="market">
+<h2>시장은 겁을 먹은 편이고, 내 주식은 이번 주 3.4% 빠졌어요</h2>
+<p class="sub">시장 분위기는 "조심 모드"예요. 앞으로 한 달 출렁임을 평소보다 크게 보고 있어요.</p>
+<div class="two">
+<div class="scroll"><table>
+<thead><tr><th>지표</th><th class="num">지금</th><th class="num">한 달 전</th><th class="num">5년 평균</th></tr></thead>
+<tbody>
+<tr><td>공포지수 (VIX)<br><span class="note">5년 중 높은 쪽 상위 20%</span></td><td class="num">23.3</td><td class="num">19.3</td><td class="num">19.1</td></tr>
+<tr><td>미국 10년 금리<br><span class="note">5년 중 상위 5%로 높아요</span></td><td class="num">4.88%</td><td class="num">5.15%</td><td class="num">3.97%</td></tr>
+<tr><td>원/달러 환율</td><td class="num">1,325원</td><td class="num">1,337원</td><td class="num">1,362원</td></tr>
+</tbody></table>
+<p class="note">시장 지표는 12월 11일 값이에요.</p></div>
+<div>
+<div class="bars">
+<span>12/5 이후 (7일)</span><span class="t c"><i class="n" style="right:50%;width:34%"></i></span><span class="v neg">−43.7만 (−3.4%)</span>
+<span>12/11 이후</span><span class="t c"><i class="n" style="right:50%;width:11.2%"></i></span><span class="v neg">−14.1만 (−1.1%)</span>
+<span>9/21 이후, S&amp;P500 대비</span><span class="t c"><i class="p" style="left:50%;width:32.7%"></i></span><span class="v pos">3.3%p 선방</span>
+</div>
+<p class="note" style="margin-top:14px">가장 크게 끌어내린 건 TIGER 미국S&amp;P500(비중 36%)과 삼성전자, SK하이닉스, 삼성전기예요. 반도체 약세 배경은 기사 기준으로 미국 AI주 하락과 내년 메모리 가격 하락 우려예요.</p>
+</div>
+</div>
+</section>
+
+<section id="tonight">
+<h2>오늘 밤 미국 물가 발표가 예상보다 높으면 약 33만원 빠질 수 있어요</h2>
+<p class="sub">오늘(12/15) 미국 생산자물가(PPI)가 발표돼요. 물가가 높게 나오면 금리를 오래 높게 둘 거라는 걱정에 주식이 눌려요. 아래는 경우별로 내 주식이 얼마나 움직일지 계산한 값이에요.</p>
+<div class="bars" id="scn"></div>
+<p class="note" style="margin-top:14px">가정: 시장 전체 움직임(주식 +0.5%, −2%)은 제가 정한 값이에요. 삼성전기, SK하이닉스, 삼성전자, 엔비디아, 코카콜라는 각자 시장보다 얼마나 더 움직이는지(베타)를 반영했고, 나머지 ETF는 시장과 똑같이 움직인다고(베타 1.0) 봤어요. 이더리움은 주식과 따로 움직인다고 봤어요. 금리만 0.2%p 오르는 경우에는 금리에 확실하게 반응하는 종목이 거의 없어서 영향을 계산할 수 있는 건 SPAC 펀드(전체의 4%)뿐이었어요. Opula는 예상과 비슷하게 나올 가능성을 60%, 높게 나올 가능성을 25%로 보고 있어요.</p>
+</section>
+
+<section id="calls">
+<h2>판정은 두 가지예요: S&amp;P500 ETF 조금 줄이기, 삼성전자 늘리기</h2>
+<p class="sub">Opula가 정해진 규칙으로 계산한 판정이에요. 둘 다 11월부터 바뀌지 않은 같은 판정이에요.</p>
+<div class="two">
+<div>
+<div class="call"><b class="tag">줄이기</b><b>TIGER 미국S&amp;P500</b> (확신 높음)<br>한 종목이 36.3%인데 한도가 30%예요. 보유분의 17%, 약 <b>80만원어치</b>를 팔면 30%로 맞춰져요. 그러면 실제로 나눠 담은 효과가 3.8종목에서 4.3종목으로 늘어나요.</div>
+<div class="call"><b class="tag">늘리기</b><b>삼성전자</b> (확신 중간)<br>비중 6.8%로 한도 15% 안이고, 이익 대비 가격이 싼 편(이익수익률 10.5%)이에요. 규칙상 최대 <b>125만원</b>까지 계산돼요.</div>
+</div>
+<div>
+<p style="margin-top:0"><b>다만 지금은 이렇게 해석하는 게 맞아요.</b> 삼성전자 125만원은 비상금 통장 300만원을 투자에 쓸 수 있는 돈으로 보고 계산한 거예요. 그런데 비상금이 생활비 한 달치도 안 되는 지금은 <b>종목은 살 만하지만, 이번 달 돈으로 살 때는 아니에요.</b></p>
+<p>대신 S&amp;P500 ETF를 줄여 생긴 80만원을 삼성전자로 옮기면 현금을 쓰지 않고 두 판정을 같이 맞출 수 있어요. 안 팔고 맞추고 싶다면 앞으로 새로 넣는 돈을 다른 종목에만 넣는 방법도 있어요.</p>
+<p class="note">나머지 12종목은 그대로 두는 판정이에요. SK하이닉스와 삼성전기는 판단할 자료가 부족해서 판정을 못 했어요.</p>
+</div>
+</div>
+</section>
+
+<section id="wealth">
+<h2>자산의 88%가 펜션이고, 바로 쓸 수 있는 돈은 0.6%예요</h2>
+<p class="sub">펜션 가치는 아직 몰라서 대출과 같은 4억 5천만원으로 낮게 잡았어요. 실제 가치가 더 높으면 순자산도 그만큼 늘어나요.</p>
+<div class="two">
+<div class="bars" id="alloc"></div>
+<div>
+<div class="scroll"><table>
+<thead><tr><th>점검</th><th class="num">지금</th><th class="num">기준</th><th>상태</th></tr></thead>
+<tbody>
+<tr><td>비상금 (생활비 몇 개월치)</td><td class="num">약 0.8개월</td><td class="num">3개월</td><td class="neg">부족</td></tr>
+<tr><td>자산 대비 빚</td><td class="num">88%</td><td class="num">40% 이하</td><td class="neg">넘음 *</td></tr>
+<tr><td>소득원</td><td class="num">급여 100%</td><td class="num">여러 곳</td><td class="neg">한 곳</td></tr>
+</tbody></table></div>
+<p class="note">* 펜션을 대출액만큼만 잡아서 생긴 숫자예요. 펜션 가치가 약 6억 1천만원 더 높게 확인되거나 대출이 약 2억 5천만원 줄면 기준 안으로 들어와요. 비상금 개월 수는 말씀하신 고정 지출 200만원과 장보기 등을 더한 월 약 380만원으로 계산했어요(펜션 수입은 빼고 계산).</p>
+</div>
+</div>
+</section>
+
+<section id="future">
+<h2>지금처럼 모으면 2030년 말 금융자산은 약 9,700만원이에요</h2>
+<p class="sub">시작 2,754만원(주식, 연금, 통장)에 매달 120만원(연금 50만 + 남는 돈 평균 70만)을 넣는다고 가정했어요. 넣는 돈만 합쳐도 8,514만원이고, 나머지는 투자에서 불어나는 몫이에요.</p>
+<div class="legend"><span style="--k:color-mix(in srgb,var(--slate) 22%,transparent)">10~90% 범위</span><span style="--k:color-mix(in srgb,var(--slate) 45%,transparent)">25~75% 범위</span><span style="--k:var(--ink)">가운데 값 (기본)</span></div>
+<div class="fig" id="fan"><svg id="fsvg" role="img" aria-label="2026년부터 2030년까지 금융자산 전망 그래프"></svg><div class="tip" id="ftip"></div></div>
+<div class="scroll"><table>
+<thead><tr><th>가정 (연 수익률, 출렁임)</th><th class="num">안 좋을 때 (하위 10%)</th><th class="num">가운데</th><th class="num">좋을 때 (상위 10%)</th></tr></thead>
+<tbody>
+<tr><td>보수적 (4%, 10%)</td><td class="num">7,847만</td><td class="num">9,336만</td><td class="num">1억 1,250만</td></tr>
+<tr><td><b>기본 (6%, 15%)</b></td><td class="num">7,475만</td><td class="num"><b>9,696만</b></td><td class="num">1억 2,859만</td></tr>
+<tr><td>낙관적 (8%, 18%)</td><td class="num">7,400만</td><td class="num">1억 107만</td><td class="num">1억 4,256만</td></tr>
+</tbody></table></div>
+<p class="note">수익률과 출렁임은 제가 정한 가정이고 Opula가 예측한 값이 아니에요. 1,000번 모의실험한 결과예요. 펜션, 차량, 대출은 빼고 계산했어요.</p>
+</section>
+
+<section id="goal">
+<h2>부업 목표: 48개월 안에 월 0원에서 450만원으로</h2>
+<p class="sub">지금 소득은 급여 하나(100%)예요. 목표는 회사와 펜션을 뺀 <b>나만의 추가 소득</b>을 2030년(한국 나이 40살)까지 회사 소득만큼 만드는 거예요. 아래는 해마다 끊어 본 예시 경로예요. 12월 19일 부업 대화에서 실제 계획으로 다시 짤게요.</p>
+<div class="steps">
+<div><div class="y">2027년 말</div><div class="a">월 50만</div><div class="note">첫 수익 만들기</div></div>
+<div><div class="y">2028년 말</div><div class="a">월 150만</div><div class="note">되는 것에 집중</div></div>
+<div><div class="y">2029년 말</div><div class="a">월 300만</div><div class="note">키우거나 자동화</div></div>
+<div><div class="y">2030년 말</div><div class="a">월 450만</div><div class="note">회사 소득과 같아짐</div></div>
+</div>
+<p class="note">예시 숫자는 계획을 세우기 위한 출발점이에요. 부업 수입이 생기면 매달 1일 자산 정리 때 Opula에 기록해서 이 경로와 비교할게요.</p>
+</section>
+
+<section id="todo" style="border-bottom:0">
+<h2>다음에 할 일</h2>
+<ol class="todo">
+<li><b>비상금 늘리기.</b> 생활비 3개월치 약 1,140만원이 기준이에요. 매달 남는 돈을 이 통장에 먼저 모으면 약 1년이 걸려요. 그때까지 새 투자는 연금 자동이체만 유지해도 괜찮아요.</li>
+<li><b>이번 달 생활비를 가계부에 실제로 기록하기.</b> 지금은 말씀해 주신 대략값으로 계산했어요. 실제 기록이 쌓이면 비상금 개월 수와 저축률이 정확해져요.</li>
+<li><b>펜션 감정가 확인하기.</b> 대출 서류의 감정가만 알아도 순자산과 빚 비율이 제대로 나와요.</li>
+<li><b>12월 19일(토) 부업 대화.</b> 좋아하는 것, 쓸 수 있는 시간, 처음 넣을 수 있는 돈을 생각해 두세요.</li>
+<li><b>1월 1일 월초 자산 정리.</b> 알림이 가면 통장과 연금 잔액만 알려주세요.</li>
+</ol>
+<p class="src">자료: Opula 포트폴리오와 자산 계산, 시장 지표는 FRED(미국 연방준비은행 데이터). 반도체 하락 배경은 기사 기준: <a href="https://www.hl.co.uk/news/samsung-sk-hynix-slide-amid-nvidia-financing-worries-china-competition">Hargreaves Lansdown</a>, <a href="https://mbiz.heraldcorp.com/article/10949562">헤럴드경제</a>. 판정과 전망은 계산 결과이며 매매 권유가 아니에요.</p>
+</section>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const man=v=>{const a=Math.abs(v)/1e4;return (v<0?"−":"+")+(a>=10?Math.round(a).toLocaleString("ko-KR"):a.toFixed(1))+"만"};
+const SC=[["예상과 비슷 (주식 +0.5%)",82061],["예상보다 높음 (주식 −2%)",-328246],["높음 + 반도체 추가 하락",-354409]];
+const mx=Math.max(...SC.map(s=>Math.abs(s[1])));
+$("scn").innerHTML=SC.map(([l,v])=>`<span>${l}</span><span class="t c"><i class="${v<0?"n":"p"}" style="${v<0?"right":"left"}:50%;width:${Math.abs(v)/mx*50}%"></i></span><span class="v ${v<0?"neg":"pos"}">${man(v)}원</span>`).join("");
+const AL=[["펜션 (부동산)",450000000],["차량",32000000],["연금",12000000],["주식",12535996],["통장 (비상금)",3000000],["이더리움",552070]];
+const tot=AL.reduce((a,b)=>a+b[1],0);
+$("alloc").innerHTML=AL.map(([l,v])=>`<span>${l}</span><span class="t"><i style="left:0;width:${Math.max(v/tot*100,.6)}%"></i></span><span class="v">${(v/tot*100).toFixed(1)}%</span>`).join("");
+const Y=["지금","2027","2028","2029","2030 말"];
+const P={p10:[27540000,37117953,49007550,61239984,74748304],p25:[27540000,39824019,54134371,68688406,84092342],p50:[27540000,43518465,60461759,78634640,96963409],p75:[27540000,47053122,67447645,89297296,111957613],p90:[27540000,50656794,73770312,98673234,128588938]};
+const CON=[27540000,41940000,56340000,70740000,85140000];
+const s=$("fsvg"),tip=$("ftip");
+const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const L=W<520?44:58,R=W<520?70:120,T=16,B=30,top=140000000;
+  const x=i=>L+i*(W-L-R)/4,y=v=>T+(1-v/top)*(H-T-B);
+  const band=(a,b,c)=>`<path d="M${a.map((v,i)=>x(i)+","+y(v)).join("L")}L${b.map((v,i)=>x(4-i)+","+y(b[4-i])).join("L")}Z" fill="color-mix(in srgb,var(--slate) ${c}%,transparent)"/>`;
+  let h="";[0,4e7,8e7,12e7].forEach(v=>{h+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${v?v/1e4/1e3+"천만":"0"}</text>`});
+  h+=band(P.p10,P.p90,22)+band(P.p25,P.p75,45);
+  h+=`<path d="M${CON.map((v,i)=>x(i)+","+y(v)).join("L")}" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="5 5"/>`;
+  h+=`<path d="M${P.p50.map((v,i)=>x(i)+","+y(v)).join("L")}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`;
+  P.p50.forEach((v,i)=>{h+=`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="var(--ink)"/>`});
+  Y.forEach((t,i)=>{if(W<520&&i%2)return;h+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${t}</text>`});
+  h+=`<text class="lbl" x="${x(4)+8}" y="${y(P.p50[4])+5}">${W<520?"9,696만":"가운데 9,696만"}</text>`;
+  h+=`<text x="${x(4)+8}" y="${y(CON[4])+16}">${W<520?"넣은 돈":"넣은 돈 8,514만"}</text>`;
+  for(let i=0;i<5;i++)h+=`<rect x="${x(i)-20}" y="${T}" width="40" height="${H-T-B}" fill="transparent" data-i="${i}"/>`;
+  s.innerHTML=h;
+  s.onpointermove=e=>{const r=e.target.closest("rect[data-i]");if(!r){tip.style.display="none";return}const i=+r.dataset.i,f=v=>(v/1e4).toLocaleString("ko-KR",{maximumFractionDigits:0})+"만";
+    tip.textContent=`${Y[i]}: 가운데 ${f(P.p50[i])}, 범위 ${f(P.p10[i])}~${f(P.p90[i])}`;tip.style.display="block";tip.style.left=Math.min(Math.max(x(i),110),W-110)+"px";tip.style.top=y(P.p90[i])+"px"};
+  s.onpointerleave=()=>tip.style.display="none";};
+const ro=new ResizeObserver(draw);ro.observe(s);
+}
+</script>
+</body>
+</html>
