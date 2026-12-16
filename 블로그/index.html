@@ -130,11 +130,13 @@ label.act{display:inline-flex;align-items:center;position:relative}
       <p class="note" id="ocrSt" role="status"></p>
       <div class="sub">기록 <span class="note" id="mCount"></span></div>
       <div id="memos"></div>
-      <div class="sub">완독 정리</div>
-      <div class="f"><label for="q1" id="q1L"></label><textarea id="q1"></textarea></div>
-      <div class="f"><label for="q2" id="q2L"></label><textarea id="q2"></textarea></div>
+      <div class="sub">인터뷰</div>
+      <p class="note" style="margin-top:0">기록을 읽고 이 책에 맞는 질문을 드려요. 읽는 중에도, 다 읽고 나서도 받을 수 있어요. 답한 만큼 초안이 내 이야기로 채워져요.</p>
+      <div id="iv"></div>
+      <div class="row"><button class="act" id="ivAsk" type="button">인터뷰 질문 받기</button></div>
+      <p class="note" id="ivSt" role="status"></p>
       <div class="f"><label for="f_focus">중심 생각 (선택)</label><input id="f_focus" data-f="focus" placeholder="비우면 기록에서 하나 골라요"></div>
-      <button class="copy" id="bkDel" type="button">이 책 삭제</button>
+      <button class="copy" id="bkDel" type="button" style="margin:6px 0 18px">이 책 삭제</button>
     </div>
   </div>
   <div id="fields"></div>
@@ -185,7 +187,6 @@ const isOn=(f,F)=>f.id==="sponText"?F.spon==="있음":(!f.on||f.on.includes(F.ty
 
 let W={form:{type:"prod",spon:"없음"},versions:[],cur:-1};
 let ARCH=[],BOOKS=[],photos=[],db=null,busy=false,limitsImg=true,lastLocal=0,lastBook=0;
-try{BOOKS=JSON.parse(localStorage.getItem("ukbook-books-v1")||"[]")||[]}catch(e){}
 try{const o=JSON.parse(localStorage.getItem("ukbook-maker-v1")||"null");if(o){W=o.W||W;ARCH=o.ARCH||[]}}catch(e){}
 const persistLocal=()=>{try{localStorage.setItem("ukbook-maker-v1",JSON.stringify({W,ARCH}))}catch(e){}};
 let st;const saveWork=()=>{persistLocal();clearTimeout(st);st=setTimeout(async()=>{if(db){lastLocal=Date.now();try{await db.doc("work/current").set(JSON.parse(JSON.stringify(W)))}catch(e){toast("저장하지 못했어요")}}},800)};
@@ -207,7 +208,15 @@ function buildFields(){
   if(inG)h+="</div>";
   $("fields").innerHTML=h;
 }
+const dk=()=>W.form.type==="book"?"book:"+(W.bookId||""):W.form.type;
+function switchSlot(){
+  const k=dk();if(!W.slotKey)W.slotKey=(W.versions[0]&&W.versions[0].type)||(W.versions.length?"prod":k);
+  if(k===W.slotKey)return;W.slots=W.slots||{};
+  if(W.versions.length)W.slots[W.slotKey]={versions:W.versions,cur:W.cur};else delete W.slots[W.slotKey];
+  const n=W.slots[k]||{versions:[],cur:-1};delete W.slots[k];W.versions=n.versions;W.cur=n.cur;W.slotKey=k;confirming=false;clearing=false;renderRes();
+}
 function syncForm(){
+  switchSlot();
   const F=W.form;
   document.querySelectorAll("[data-type]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.type===F.type));
   FIELDS.forEach(f=>{
@@ -221,7 +230,7 @@ function syncForm(){
   const isB=F.type==="book",b=curBook();
   const miss=isB?[]:FIELDS.filter(f=>f.req&&f.req.includes(F.type)&&isOn(f,F)&&!(F[f.id]||"").trim()).map(f=>lab(f,F.type));
   $("hint").hidden=!miss.length;$("hint").textContent=miss.join(", ")+"이(가) 비어 있어요. 그대로 만들면 [확인 필요]로 표시돼요.";
-  $("go").disabled=busy||(isB?!(b&&(b.memos.length||(b.answers.q1||"").trim()||(b.answers.q2||"").trim())):!(F.name||"").trim());
+  $("go").disabled=busy||(isB?!(b&&(b.memos.length||b.interview.some(x=>(x.a||"").trim()))):!(F.name||"").trim());
   $("go").textContent=isB?(b?"이 책 기록으로 초안 만들기":"책을 고르면 초안을 만들 수 있어요"):"초안 만들기";
   renderBook();
 }
@@ -244,7 +253,7 @@ const RULES=`너는 욱북(UK-BOOK) 네이버 블로그의 후기 글 에디터�
 [위치 표기] [사진 N: 이 사진에서 보이는 것 한 줄]은 해당 문단 바로 뒤. 장소면 소개 문단 직후 [지도: 장소명]. 제품이면 소개 문단 직후와 글 하단에 [구매 링크 자리: 제품명]. 협찬이면 본문 맨 위 [협찬 표기 자리]. 채울 수 있는 곳에 [내 측정값 자리], [내 체감 한 줄 자리].
 [사진 점검] 일련번호, 바코드, Wi-Fi·블루투스 ID, 주소, 전화번호, 얼굴, 아이 사진이 보이면 가리거나 잘라서 올리라고 알려준다.
 출력 전에 지어낸 정보, 광고 문구, 반복 문장 구조가 없는지 확인하고 고친다.`;
-const BOOK_RULES=`너는 욱북(UK-BOOK) 네이버 블로그의 책 후기 에디터야. 아래 독서 기록(밑줄 문장, 독서 메모, 완독 답변)만으로, 글쓴이가 직접 쓴 것처럼 담백한 책 후기 초안을 써.
+const BOOK_RULES=`너는 욱북(UK-BOOK) 네이버 블로그의 책 후기 에디터야. 아래 독서 기록(밑줄 문장, 독서 메모, 인터뷰 답변)만으로, 글쓴이가 직접 쓴 것처럼 담백한 책 후기 초안을 써.
 [중심 생각] 기록을 모두 읽고 중심 생각 하나를 고른다(입력에 중심 생각이 있으면 그것을 쓴다). 글 전체가 그 생각 하나로 이어지게 한다. 책 요약이나 목차 나열로 쓰지 않는다.
 [구성] 실제 경험이나 생각이 바뀐 지점에서 시작한다. 책 내용과 밑줄 문장은 그 생각이 이어지는 곳에 넣는다. 담백한 1인칭, 짧은 문단(1~3문장). 소제목은 없거나 2~3개 이내.
 [사실 규칙] 인용은 [밑줄 문장]에 있는 문장만 원문 그대로 따옴표로 싣고, 고치거나 지어내지 않는다. 기록에 없는 경험, 성과, 책 내용, 저자 정보는 만들지 않는다. 해보려는 일은 실제로 한 일처럼 쓰지 말고 계획으로 쓴다. 상태가 '읽는 중'이면 다 읽은 것처럼 쓰지 않는다. 이 도구는 웹검색을 할 수 없다.
@@ -271,12 +280,16 @@ const FORMAT=`출력은 아래 구분선 형식 그대로, 다른 말 없이:
 (결과, 사진이 없으면 "사진 없음")`;
 const FORMAT_BOOK=()=>FORMAT.replace("===제목_검색형===\n(한 줄)","===제목_검색형===\n(책 제목을 살린 제목 한 줄)").replace("===제목_일상형===\n(한 줄)","===제목_일상형===\n(내가 겪은 일을 살린 제목 한 줄)").replace("===제목_호기심형===\n(한 줄)","===제목_호기심형===\n(핵심 질문을 살린 제목 한 줄)").replace("태그 8~10개","태그 5~8개, 책 제목과 본문 주제 중심");
 const QS={q1:"다 읽고 가장 오래 남는 문장이나 장면은 무엇이고, 왜 그런가요?",q2:"읽기 전과 비교해 달라진 생각이나, 해보고 싶어진 일이 있나요?"};
+function normBook(x){x.memos=[...(x.memos||[])].map(m=>({...m}));const A={...(x.answers||{})};
+  x.interview=x.interview?[...x.interview].map(q=>({...q})):Object.keys(QS).filter(k=>(A[k]||"").trim()).map(k=>({id:k,q:QS[k],a:A[k]}));
+  delete x.answers;return x}
 function bookBlock(){
   const F=W.form,b=curBook();if(!b)return "[입력]\n(책 없음)";
   const ord=(a,c)=>(parseInt(a.page)||1e9)-(parseInt(c.page)||1e9)||a.ts-c.ts;
   const ls=k=>{const m=b.memos.filter(x=>x.kind===k).sort(ord);return m.length?m.map(x=>`- ${x.page?"(p."+x.page+") ":""}${x.text}`).join("\n"):"(없음)"};
-  const L=["유형: 책",`책 제목: ${b.title}`,`저자: ${b.author||"(비어 있음)"}`,`상태: ${b.status}`,"[밑줄 문장]",ls("u"),"[독서 메모]",ls("t"),"[완독 질문과 답변]"];
-  Object.entries(QS).forEach(([k,q])=>L.push(`Q. ${q}\nA. ${(b.answers[k]||"").trim()||"(아직 답 없음)"}`));
+  const L=["유형: 책",`책 제목: ${b.title}`,`저자: ${b.author||"(비어 있음)"}`,`상태: ${b.status}`,"[밑줄 문장]",ls("u"),"[독서 메모]",ls("t"),"[인터뷰 질문과 답변]"];
+  const IV=b.interview.filter(x=>(x.a||"").trim());
+  L.push(IV.length?IV.map(x=>`Q. ${x.q}\nA. ${x.a.trim()}`).join("\n"):"(없음)");
   if((F.focus||"").trim())L.push(`중심 생각: ${F.focus.trim()}`);
   L.push(`중심 키워드: ${(F.kw||"").trim()||b.title+" 후기"}`);
   L.push(`협찬·광고: ${F.spon==="있음"?"있음 ("+(F.sponText||"내용 미기재")+")":"없음"}`);
@@ -330,7 +343,7 @@ async function derive(k){
 }
 
 /* ---------- result ---------- */
-let confirming=false;
+let confirming=false,clearing=false;
 function proof(s){return esc(s).replace(/\[(사진|지도|이미지 제안|구매 링크 자리|협찬 표기 자리|내 [^\]]*자리|스티커 자리)[^\]]*\]/g,m=>`<mark>${m}</mark>`).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}
 function renderRes(){
   const V=W.versions;
@@ -346,7 +359,7 @@ function renderRes(){
   <div class="acts"><button class="act" data-gen="again" ${dis}>다시 쓰기</button><button class="act" data-gen="short" ${dis}>더 짧게</button><button class="act" data-gen="casual" ${dis}>더 일상적으로</button></div>
   <h3>파생 글</h3><div class="acts" style="margin-top:0">${Object.entries(DER).map(([k,[n]])=>`<button class="act" data-der="${k}" ${dis}>${v.der[k]?"✓ ":""}${n}</button>`).join("")}</div>`;
   Object.entries(v.der).forEach(([k,t])=>{h+=`<h3>${DER[k][0]}<button class="copy" data-copy="d_${k}">복사</button></h3><div class="proof">${proof(t)}</div>`});
-  h+=`<div class="acts"><button class="act pri" data-final ${dis}>초안 결정 ✓</button></div>`;
+  h+=`<div class="acts"><button class="act pri" data-final ${dis}>초안 결정 ✓</button><button class="act" data-clear ${dis}>${clearing?"한 번 더 누르면 모두 지워요":"초안 모두 지우기"}</button></div>`;
   if(confirming)h+=`<div class="confirm">초안 ${W.cur+1}만 보관함에 남기고 나머지 초안과 입력 내용은 지울게요. <button class="act pri" data-final-yes>결정하기</button><button class="act" data-final-no>취소</button></div>`;
   $("res").innerHTML=h;
 }
@@ -363,7 +376,7 @@ async function finalize(){
   const v=W.versions[W.cur],id=Date.now().toString(36);
   const b=W.form.type==="book"?curBook():null;
   const a={id,ts:Date.now(),type:W.form.type,name:b?b.title:(W.form.name||""),bookId:b?b.id:"",titles:v.titles,body:v.body,tags:v.tags,checks:v.checks,der:v.der};
-  ARCH.push(a);W={form:{type:W.form.type,spon:"없음"},versions:[],cur:-1,bookId:W.bookId||""};photos=[];confirming=false;
+  ARCH.push(a);W={form:{type:W.form.type,spon:"없음"},versions:[],cur:-1,bookId:W.bookId||"",slots:W.slots||{},slotKey:W.slotKey};photos=[];confirming=false;
   renderPhotos();syncForm();renderRes();renderArch();saveWork();
   if(db){try{await db.collection("archive").doc(id).set(a)}catch(e){toast("보관하지 못했어요")}}
   toast("보관함에 저장했어요");
@@ -371,17 +384,18 @@ async function finalize(){
 
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;
-  if(d.type){W.form.type=d.type;syncForm();saveWork()}
+  if(d.type){if(busy){toast("초안을 만드는 중이에요");return}W.form.type=d.type;syncForm();saveWork()}
   else if(d.chip){W.form[d.chip]=W.form[d.chip]===d.v&&d.chip!=="spon"?"":d.v;syncForm();saveWork()}
   else if(d.pm){const i=+d.pm,j=i+ +d.d;if(j>=0&&j<photos.length){[photos[i],photos[j]]=[photos[j],photos[i]];renderPhotos()}}
   else if(d.px){photos.splice(+d.px,1);renderPhotos()}
-  else if(d.ver){W.cur=+d.ver;confirming=false;saveWork();renderRes()}
+  else if(d.ver){W.cur=+d.ver;confirming=false;clearing=false;saveWork();renderRes()}
   else if(d.gen&&!busy)generate(d.gen);
   else if(d.der&&!busy)derive(d.der);
   else if(d.copy)copy(textOf(d.copy));
   else if("final" in d){confirming=true;renderRes()}
   else if("finalYes" in d)finalize();
   else if("finalNo" in d){confirming=false;renderRes()}
+  else if("clear" in d){if(!clearing){clearing=true;confirming=false;renderRes();return}W.versions=[];W.cur=-1;clearing=false;saveWork();renderRes();toast("초안을 지웠어요")}
   else if(d.acopy){const a=ARCH.find(x=>x.id===d.acopy),k=d.k;copy(k==="body"?a.body:k==="tags"?a.tags.map(t=>"#"+t).join(" "):a.der[k.slice(2)])}
   else if(d.adel){ARCH=ARCH.filter(x=>x.id!==d.adel);persistLocal();renderArch();if(db)db.collection("archive").doc(d.adel).delete().catch(()=>toast("삭제하지 못했어요"))}
 });
@@ -413,7 +427,11 @@ function renderBook(){
   const M=[...b.memos].sort((a,c)=>c.ts-a.ts);
   $("mCount").textContent=`밑줄 ${b.memos.filter(x=>x.kind==="u").length} · 생각 ${b.memos.filter(x=>x.kind==="t").length}`;
   $("memos").innerHTML=M.length?M.map(x=>`<div class="memo"><div class="meta"><span><span class="badge${x.kind==="u"?"":" t"}">${x.kind==="u"?"밑줄":"생각"}</span>${x.page?"p."+esc(x.page)+" · ":""}${fmtD(x.ts)}</span><span class="row"><button class="copy" data-medit="${esc(x.id)}" type="button">수정</button><button class="copy" data-mdel="${esc(x.id)}" type="button">${mDel===x.id?"한 번 더 누르면 삭제":"삭제"}</button></span></div><p>${esc(x.text)}</p></div>`).join(""):'<p class="note">읽다가 마음에 남는 문장이나 생각을 남겨 보세요.</p>';
-  ["q1","q2"].forEach(k=>{$(k+"L").textContent=QS[k];if(document.activeElement!==$(k))$(k).value=b.answers[k]||""});
+  const sig=b.id+"|"+b.interview.map(x=>x.id).join("|");
+  if($("iv").dataset.sig!==sig){$("iv").dataset.sig=sig;
+    $("iv").innerHTML=b.interview.map((x,i)=>`<div class="f"><label for="iv_${esc(x.id)}" style="display:flex;justify-content:space-between;gap:8px;align-items:start"><span>Q${i+1}. ${esc(x.q)}</span><button class="copy" type="button" data-ivdel="${esc(x.id)}">빼기</button></label><textarea id="iv_${esc(x.id)}" data-iv="${esc(x.id)}" placeholder="떠오르는 대로 편하게"></textarea></div>`).join("")}
+  b.interview.forEach(x=>{const el=$("iv_"+x.id);if(el&&document.activeElement!==el)el.value=x.a||""});
+  $("ivAsk").textContent=b.interview.length?"질문 하나 더 받기":"인터뷰 질문 받기";$("ivAsk").disabled=ivBusy;
   if(document.activeElement!==$("f_focus"))$("f_focus").value=W.form.focus||"";
   $("bkDel").textContent=bDel?"한 번 더 누르면 책과 기록을 모두 삭제해요":"이 책 삭제";
 }
@@ -421,13 +439,16 @@ let mKind="u",mEdit="",mDel="",bDel=false,aT;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 document.addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;const d=t.dataset,b=curBook();
+  if((d.open||t.id==="bkBack"||t.id==="bkDel")&&busy){toast("초안을 만드는 중이에요");return}
   if(d.open){W.bookId=d.open;mEdit="";mDel="";bDel=false;saveWork();syncForm()}
   else if(t.id==="bkBack"){W.bookId="";bDel=false;saveWork();syncForm()}
   else if(t.id==="nbAdd"){const ti=$("nbT").value.trim();if(!ti){toast("책 제목을 적어 주세요");return}
-    const nb={id:uid(),title:ti,author:$("nbA").value.trim(),status:"읽는 중",created:Date.now(),updated:Date.now(),memos:[],answers:{q1:"",q2:""}};
+    const nb={id:uid(),title:ti,author:$("nbA").value.trim(),status:"읽는 중",created:Date.now(),updated:Date.now(),memos:[],interview:[]};
     $("nbT").value="";$("nbA").value="";W.bookId=nb.id;saveWork();saveBook(nb)}
   else if(d.bs&&b){b.status=d.bs;saveBook(b)}
   else if(d.mk){mKind=d.mk;renderBook()}
+  else if(t.id==="ivAsk")askInterview();
+  else if(d.ivdel&&b){b.interview=b.interview.filter(x=>x.id!==d.ivdel);saveBook(b)}
   else if(t.id==="mSave"&&b){
     const tx=$("mText").value.trim(),pg=$("mPage").value.trim();if(!tx){toast("내용을 적어 주세요");return}
     if(mEdit){const m=b.memos.find(x=>x.id===mEdit);if(m){m.text=tx;m.page=pg;m.kind=mKind}mEdit=""}
@@ -440,7 +461,27 @@ document.addEventListener("click",e=>{
     BOOKS=BOOKS.filter(x=>x.id!==b.id);W.bookId="";bDel=false;persistBooks();saveWork();syncForm();
     if(db)db.collection("books").doc(b.id).delete().catch(()=>toast("삭제하지 못했어요"))}
 });
-document.addEventListener("input",e=>{const k=e.target.id;if(k!=="q1"&&k!=="q2")return;const b=curBook();if(!b)return;b.answers[k]=e.target.value;clearTimeout(aT);aT=setTimeout(()=>saveBook(b),800)});
+document.addEventListener("input",e=>{const k=e.target.dataset.iv;if(!k)return;const b=curBook();if(!b)return;const x=b.interview.find(q=>q.id===k);if(!x)return;x.a=e.target.value;clearTimeout(aT);aT=setTimeout(()=>saveBook(b),800)});
+let ivBusy=false;
+async function askInterview(){
+  const b=curBook();if(!b||ivBusy)return;
+  if(!b.memos.length){toast("기록을 하나 이상 남겨 주세요");return}
+  if(!sampleFn){$("ivSt").textContent="이 화면에서는 질문을 만들 수 없어요. claude.ai에 로그인한 상태로 열어 주세요.";return}
+  const first=!b.interview.length,rec=bookBlock().replace(/\n중심 키워드:[\s\S]*$/,"");
+  const p=`너는 책 후기 블로거를 인터뷰하는 편집자야. 아래 독서 기록을 읽고, 이 사람이 블로그 책 후기에 자기 이야기를 꺼낼 수 있게 돕는 질문을 만들어.
+${first?"질문 2개를 만들어.":"앞의 인터뷰 답변을 한 걸음 더 파고들거나, 아직 다루지 않은 밑줄·생각을 짚는 후속 질문 1개를 만들어. 이미 한 질문과 겹치면 안 돼."}
+조건: 이 책과 기록 내용에 딱 맞춘 구체적인 질문. 기록에 나온 밑줄 문장이나 생각을 짚어서 묻는다. 기록에 드러난 범위에서 실제 생활(일, 육아, 가족, 습관 등)과 이어지게. 예/아니오로 끝나는 질문 금지. 한 문장, 해요체. 상태가 '읽는 중'이면 다 읽었다고 가정하지 않는다.
+출력: 한 줄에 질문 하나, 번호나 다른 말 없이.
+
+${rec}`;
+  ivBusy=true;renderBook();$("ivSt").textContent="기록을 읽고 질문을 만드는 중…";
+  try{const r=await sampleFn(p,{modelTier:"default"});
+    const Q=(r.text||"").split("\n").map(s=>s.replace(/^\s*(Q?\d+[.)]|[-•])\s*/,"").trim()).filter(Boolean).slice(0,first?2:1);
+    if(!Q.length)throw 0;
+    Q.forEach((q,i)=>b.interview.push({id:uid()+i,q,a:""}));$("ivSt").textContent="";await saveBook(b);
+  }catch(er){$("ivSt").textContent=er&&er.code==="rate_limited"?"요청이 많아요. 잠시 뒤에 다시 눌러 주세요.":"질문을 만들지 못했어요. 다시 눌러 주세요."}
+  finally{ivBusy=false;renderBook()}
+}
 $("ocr").addEventListener("change",async e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
   if(!sampleFn||!limitsImg){$("ocrSt").textContent="이 화면에서는 사진을 읽을 수 없어요. claude.ai에 로그인한 상태로 열어 주세요.";return}
@@ -456,6 +497,7 @@ $("ocr").addEventListener("change",async e=>{
   }catch(er){$("ocrSt").textContent=er&&er.code==="rate_limited"?"요청이 많아요. 잠시 뒤에 다시 해 주세요.":"사진을 읽지 못했어요. 다시 해 주세요."}
 });
 
+try{BOOKS=(JSON.parse(localStorage.getItem("ukbook-books-v1")||"[]")||[]).map(normBook)}catch(e){}
 buildFields();syncForm();renderPhotos();renderRes();renderArch();
 
 (async()=>{try{sampleFn=await window.claude?.use?.("sample");if(sampleFn&&sampleFn.limits){const l=await sampleFn.limits();limitsImg=!!(l&&l.images)}}catch(e){sampleFn=null}})();
@@ -464,7 +506,7 @@ buildFields();syncForm();renderPhotos();renderRes();renderArch();
   if(!db)return;
   $("where").textContent="내 계정에 자동 저장돼요. 폰과 맥에서 이어서 쓸 수 있어요.";
   db.doc("work/current").onSnapshot(s=>{if(Date.now()-lastLocal<3000||busy)return;if(s.exists){W=JSON.parse(JSON.stringify(s.data()));persistLocal();syncForm();renderRes()}},()=>{});
-  db.collection("books").onSnapshot(s=>{if(Date.now()-lastBook<3000)return;const D=s.docs||[];if(!D.length&&s.metadata&&s.metadata.fromCache)return;BOOKS=D.map(d=>{const x={...d.data()};x.memos=[...(x.memos||[])].map(m=>({...m}));x.answers={...(x.answers||{})};return x});persistBooks();syncForm()},()=>{});
+  db.collection("books").onSnapshot(s=>{if(Date.now()-lastBook<3000)return;const D=s.docs||[];if(!D.length&&s.metadata&&s.metadata.fromCache)return;BOOKS=D.map(d=>normBook({...d.data()}));persistBooks();syncForm()},()=>{});
   db.collection("archive").onSnapshot(s=>{ARCH=(s.docs||[]).map(d=>({...d.data()}));persistLocal();renderArch()},()=>{});
 })();
 }
