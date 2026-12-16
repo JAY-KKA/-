@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>욱북 초안 메이커</title>
-<meta name="claude:search" content="블로그 후기 초안을 만드는 작성 도구예요. 유형을 고르고 사진과 메모 빈칸을 채운 뒤 초안 만들기를 누르면 제목 3안, 본문, 태그, 확인할 점이 나오고, 다시 쓰기와 짧게 고치기, 스레드·인스타·쇼츠·카드뉴스 파생 글 버튼이 있어요. 마음에 드는 초안을 결정하면 보관함에 남아요. 블로그 글쓰기 도우미, 리뷰 작성기와 비슷해요.">
+<meta name="claude:search" content="블로그 후기 초안을 만드는 작성 도구예요. 책 유형에서는 읽는 동안 밑줄 문장과 생각을 책별로 기록하고, 그 기록으로 책 후기 초안을 만들어요. 유형을 고르고 사진과 메모 빈칸을 채운 뒤 초안 만들기를 누르면 제목 3안, 본문, 태그, 확인할 점이 나오고, 다시 쓰기와 짧게 고치기, 스레드·인스타·쇼츠·카드뉴스 파생 글 버튼이 있어요. 마음에 드는 초안을 결정하면 보관함에 남아요. 블로그 글쓰기 도우미, 리뷰 작성기와 비슷해요.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
@@ -81,6 +81,22 @@ ul.chk li{margin:2px 0}
 .arch summary small{color:var(--mut);margin-left:6px;font-weight:400}
 .full{margin-top:16px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:12px;display:none;font-size:15px;z-index:5}
+.shelf{display:grid;gap:8px}
+.bk{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:start;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:10px 12px;min-height:52px}
+.bk small{display:block;color:var(--mut);font-size:13px}
+.bhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.bhead b{font-size:18px}
+.back{border:0;background:transparent;color:var(--acc);font-weight:700;min-height:44px;padding:0 4px}
+.sub{font-size:15px;font-weight:700;margin:18px 0 8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.memo{background:var(--soft);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.memo .meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);align-items:center;flex-wrap:wrap}
+.memo p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:5px;padding:0 6px;background:var(--mark);color:var(--ink);margin-right:6px}
+.badge.t{background:var(--line)}
+.ck{display:flex;align-items:center;gap:6px;font-size:14px;min-height:44px}
+.ck input{width:20px;height:20px}
+label.act{display:inline-flex;align-items:center;position:relative}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}#out{position:static;max-height:none}}
 </style>
 </head>
@@ -94,6 +110,32 @@ ul.chk li{margin:2px 0}
   <div class="f"><label>사진 <span class="note">(초안 만들 때만 쓰고 저장하지 않아요)</span></label>
     <div class="photos" id="photos"></div>
     <label class="up">＋ 사진 고르기 (여러 장 가능)<input type="file" id="file" accept="image/*" multiple></label>
+  </div>
+  <div id="book" hidden>
+    <div id="shelfV">
+      <div class="sub" style="margin-top:0">내 책장</div>
+      <div class="shelf" id="shelf"></div>
+      <div class="sub">새 책 추가</div>
+      <div class="two"><div class="f"><label for="nbT">책 제목</label><input id="nbT"></div><div class="f"><label for="nbA">저자</label><input id="nbA"></div></div>
+      <button class="act pri" id="nbAdd" type="button">책장에 추가</button>
+    </div>
+    <div id="bookV" hidden>
+      <div class="bhead"><button class="back" id="bkBack" type="button">‹ 책장</button><b id="bkTitle"></b><span class="note" id="bkSub"></span></div>
+      <div class="chips" id="bkStat"><button type="button" class="chip" data-bs="읽는 중">읽는 중</button><button type="button" class="chip" data-bs="완독">완독</button></div>
+      <div class="sub">기록 남기기</div>
+      <div class="chips" style="margin-bottom:10px"><button type="button" class="chip" data-mk="u">밑줄 문장</button><button type="button" class="chip" data-mk="t">내 생각</button></div>
+      <div class="f"><label for="mText" id="mLab">밑줄 문장</label><textarea id="mText" placeholder="책 속 문장을 그대로, 또는 사진에서 읽어 오기"></textarea></div>
+      <div class="row"><div class="f" style="width:8em;margin:0"><label for="mPage">쪽 (선택)</label><input id="mPage" inputmode="numeric"></div><label class="ck"><input type="checkbox" id="mSplit">줄마다 따로 저장</label></div>
+      <div class="row" style="margin-top:8px"><label class="act">사진에서 문장 읽기<input type="file" id="ocr" accept="image/*" class="up" style="position:absolute;opacity:0;width:1px;height:1px"></label><button class="act pri" id="mSave" type="button">기록 저장</button><button class="act" id="mCancel" type="button" hidden>수정 취소</button></div>
+      <p class="note" id="ocrSt" role="status"></p>
+      <div class="sub">기록 <span class="note" id="mCount"></span></div>
+      <div id="memos"></div>
+      <div class="sub">완독 정리</div>
+      <div class="f"><label for="q1" id="q1L"></label><textarea id="q1"></textarea></div>
+      <div class="f"><label for="q2" id="q2L"></label><textarea id="q2"></textarea></div>
+      <div class="f"><label for="f_focus">중심 생각 (선택)</label><input id="f_focus" data-f="focus" placeholder="비우면 기록에서 하나 골라요"></div>
+      <button class="copy" id="bkDel" type="button">이 책 삭제</button>
+    </div>
   </div>
   <div id="fields"></div>
   <div class="hint" id="hint" hidden></div>
@@ -142,7 +184,8 @@ const lab=(f,t)=>typeof f.label==="string"?f.label:f.label[t];
 const isOn=(f,F)=>f.id==="sponText"?F.spon==="있음":(!f.on||f.on.includes(F.type));
 
 let W={form:{type:"prod",spon:"없음"},versions:[],cur:-1};
-let ARCH=[],photos=[],db=null,busy=false,limitsImg=true,lastLocal=0;
+let ARCH=[],BOOKS=[],photos=[],db=null,busy=false,limitsImg=true,lastLocal=0,lastBook=0;
+try{BOOKS=JSON.parse(localStorage.getItem("ukbook-books-v1")||"[]")||[]}catch(e){}
 try{const o=JSON.parse(localStorage.getItem("ukbook-maker-v1")||"null");if(o){W=o.W||W;ARCH=o.ARCH||[]}}catch(e){}
 const persistLocal=()=>{try{localStorage.setItem("ukbook-maker-v1",JSON.stringify({W,ARCH}))}catch(e){}};
 let st;const saveWork=()=>{persistLocal();clearTimeout(st);st=setTimeout(async()=>{if(db){lastLocal=Date.now();try{await db.doc("work/current").set(JSON.parse(JSON.stringify(W)))}catch(e){toast("저장하지 못했어요")}}},800)};
@@ -170,20 +213,24 @@ function syncForm(){
   FIELDS.forEach(f=>{
     const on=isOn(f,F),w=$("w_"+f.id),el=$("f_"+f.id);
     w.classList.toggle("off",!on);
+    w.hidden=F.type==="book"&&!["spon","sponText","kw"].includes(f.id);
     $("l_"+f.id).innerHTML=esc(lab(f,F.type))+(f.req&&f.req.includes(F.type)&&on?"<small>필수</small>":"");
     if(el){el.disabled=!on;if(document.activeElement!==el)el.value=F[f.id]||""}
     w.querySelectorAll("[data-chip]").forEach(c=>{c.disabled=!on;c.setAttribute("aria-pressed",(F[f.id]||"")===c.dataset.v)});
   });
-  const miss=FIELDS.filter(f=>f.req&&f.req.includes(F.type)&&isOn(f,F)&&!(F[f.id]||"").trim()).map(f=>lab(f,F.type));
+  const isB=F.type==="book",b=curBook();
+  const miss=isB?[]:FIELDS.filter(f=>f.req&&f.req.includes(F.type)&&isOn(f,F)&&!(F[f.id]||"").trim()).map(f=>lab(f,F.type));
   $("hint").hidden=!miss.length;$("hint").textContent=miss.join(", ")+"이(가) 비어 있어요. 그대로 만들면 [확인 필요]로 표시돼요.";
-  $("go").disabled=busy||!(F.name||"").trim();
+  $("go").disabled=busy||(isB?!(b&&(b.memos.length||(b.answers.q1||"").trim()||(b.answers.q2||"").trim())):!(F.name||"").trim());
+  $("go").textContent=isB?(b?"이 책 기록으로 초안 만들기":"책을 고르면 초안을 만들 수 있어요"):"초안 만들기";
+  renderBook();
 }
 document.addEventListener("input",e=>{const k=e.target.dataset.f;if(!k)return;W.form[k]=e.target.value;syncForm();saveWork()});
 
 function renderPhotos(){
   $("photos").innerHTML=photos.map((p,i)=>`<div class="ph"><img src="${p.url}" alt="사진 ${i+1}"><b>${i+1}</b><div class="ctl"><button type="button" data-pm="${i}" data-d="-1" aria-label="앞으로">‹</button><button type="button" data-px="${i}" aria-label="빼기">×</button><button type="button" data-pm="${i}" data-d="1" aria-label="뒤로">›</button></div></div>`).join("");
 }
-function shrink(file){return new Promise(res=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const m=1024,s=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);c.toBlob(b=>res({blob:b,url:u}),"image/jpeg",.82)};img.onerror=()=>res(null);img.src=u})}
+function shrink(file,m=1024){return new Promise(res=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{s=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);c.toBlob(b=>res({blob:b,url:u}),"image/jpeg",.82)};img.onerror=()=>res(null);img.src=u})}
 $("file").addEventListener("change",async e=>{for(const f of e.target.files){const p=await shrink(f);if(p)photos.push(p)}e.target.value="";renderPhotos()});
 
 /* ---------- prompts ---------- */
@@ -197,6 +244,16 @@ const RULES=`너는 욱북(UK-BOOK) 네이버 블로그의 후기 글 에디터�
 [위치 표기] [사진 N: 이 사진에서 보이는 것 한 줄]은 해당 문단 바로 뒤. 장소면 소개 문단 직후 [지도: 장소명]. 제품이면 소개 문단 직후와 글 하단에 [구매 링크 자리: 제품명]. 협찬이면 본문 맨 위 [협찬 표기 자리]. 채울 수 있는 곳에 [내 측정값 자리], [내 체감 한 줄 자리].
 [사진 점검] 일련번호, 바코드, Wi-Fi·블루투스 ID, 주소, 전화번호, 얼굴, 아이 사진이 보이면 가리거나 잘라서 올리라고 알려준다.
 출력 전에 지어낸 정보, 광고 문구, 반복 문장 구조가 없는지 확인하고 고친다.`;
+const BOOK_RULES=`너는 욱북(UK-BOOK) 네이버 블로그의 책 후기 에디터야. 아래 독서 기록(밑줄 문장, 독서 메모, 완독 답변)만으로, 글쓴이가 직접 쓴 것처럼 담백한 책 후기 초안을 써.
+[중심 생각] 기록을 모두 읽고 중심 생각 하나를 고른다(입력에 중심 생각이 있으면 그것을 쓴다). 글 전체가 그 생각 하나로 이어지게 한다. 책 요약이나 목차 나열로 쓰지 않는다.
+[구성] 실제 경험이나 생각이 바뀐 지점에서 시작한다. 책 내용과 밑줄 문장은 그 생각이 이어지는 곳에 넣는다. 담백한 1인칭, 짧은 문단(1~3문장). 소제목은 없거나 2~3개 이내.
+[사실 규칙] 인용은 [밑줄 문장]에 있는 문장만 원문 그대로 따옴표로 싣고, 고치거나 지어내지 않는다. 기록에 없는 경험, 성과, 책 내용, 저자 정보는 만들지 않는다. 해보려는 일은 실제로 한 일처럼 쓰지 말고 계획으로 쓴다. 상태가 '읽는 중'이면 다 읽은 것처럼 쓰지 않는다. 이 도구는 웹검색을 할 수 없다.
+[말투] 해요체와 습니다체를 자연스럽게 섞는다. 감탄 표현과 이모지는 거의 쓰지 않는다. "강력 추천", "인생 책", "꼭 읽어보세요" 같은 광고·과장 금지. 같은 문장 구조 반복 금지.
+[길이] 본문은 공백 포함·줄바꿈 제외 1,500~2,000자. 기록이 적어 채우기 어려우면 지어내지 말고 짧게 쓰고, 필요한 곳에 [내 한 줄 자리]를 두고, 확인필요에 "기록이 적어 본문이 짧아요"라고 적는다.
+[제목] 서로 다른 3개: 책 제목을 살린 것, 글쓴이가 겪은 일을 살린 것, 글의 핵심 질문을 살린 것.
+[이미지] 첨부 사진이 있으면 [사진 N: 이 사진에서 보이는 것 한 줄]을 어울리는 문단 뒤에 둔다. 사진이 없거나 부족하면 흐름에 맞는 곳 2~3군데에 [이미지 제안: 소재 한 줄](예: 책 표지, 밑줄 친 페이지). 협찬이면 본문 맨 위 [협찬 표기 자리].
+[사진 점검] 얼굴, 아이 사진, 주소가 보이면 가리고 올리라고 알려준다.
+출력 전에 지어낸 인용·경험, 광고 문구, 반복 문장 구조가 없는지 확인하고 고친다.`;
 const FORMAT=`출력은 아래 구분선 형식 그대로, 다른 말 없이:
 ===제목_검색형===
 (한 줄)
@@ -212,17 +269,33 @@ const FORMAT=`출력은 아래 구분선 형식 그대로, 다른 말 없이:
 (한 줄에 하나씩, 없으면 "없음")
 ===사진점검===
 (결과, 사진이 없으면 "사진 없음")`;
+const FORMAT_BOOK=()=>FORMAT.replace("===제목_검색형===\n(한 줄)","===제목_검색형===\n(책 제목을 살린 제목 한 줄)").replace("===제목_일상형===\n(한 줄)","===제목_일상형===\n(내가 겪은 일을 살린 제목 한 줄)").replace("===제목_호기심형===\n(한 줄)","===제목_호기심형===\n(핵심 질문을 살린 제목 한 줄)").replace("태그 8~10개","태그 5~8개, 책 제목과 본문 주제 중심");
+const QS={q1:"다 읽고 가장 오래 남는 문장이나 장면은 무엇이고, 왜 그런가요?",q2:"읽기 전과 비교해 달라진 생각이나, 해보고 싶어진 일이 있나요?"};
+function bookBlock(){
+  const F=W.form,b=curBook();if(!b)return "[입력]\n(책 없음)";
+  const ord=(a,c)=>(parseInt(a.page)||1e9)-(parseInt(c.page)||1e9)||a.ts-c.ts;
+  const ls=k=>{const m=b.memos.filter(x=>x.kind===k).sort(ord);return m.length?m.map(x=>`- ${x.page?"(p."+x.page+") ":""}${x.text}`).join("\n"):"(없음)"};
+  const L=["유형: 책",`책 제목: ${b.title}`,`저자: ${b.author||"(비어 있음)"}`,`상태: ${b.status}`,"[밑줄 문장]",ls("u"),"[독서 메모]",ls("t"),"[완독 질문과 답변]"];
+  Object.entries(QS).forEach(([k,q])=>L.push(`Q. ${q}\nA. ${(b.answers[k]||"").trim()||"(아직 답 없음)"}`));
+  if((F.focus||"").trim())L.push(`중심 생각: ${F.focus.trim()}`);
+  L.push(`중심 키워드: ${(F.kw||"").trim()||b.title+" 후기"}`);
+  L.push(`협찬·광고: ${F.spon==="있음"?"있음 ("+(F.sponText||"내용 미기재")+")":"없음"}`);
+  L.push(`사진: ${photos.length?photos.length+"장 첨부 (첨부 순서대로 1번부터)":"첨부 안 함"}`);
+  return "[입력]\n"+L.join("\n");
+}
 function inputBlock(){
   const F=W.form,t=F.type,L=[`유형: ${TN[t]}`];
+  if(t==="book")return bookBlock();
   FIELDS.forEach(f=>{if(f.id==="spon"||f.id==="sponText"||!isOn(f,F))return;L.push(`${lab(f,t)}: ${(F[f.id]||"").trim()||"(비어 있음)"}`)});
   L.push(`협찬·광고: ${F.spon==="있음"?"있음 ("+(F.sponText||"내용 미기재")+")":"없음"}`);
   if(!(F.kw||"").trim())L.push(`중심 키워드: ${(F.name||"").trim()} 후기`);
   L.push(`사진: ${photos.length?photos.length+"장 첨부 (첨부 순서대로 1번부터)":"첨부 안 함 (본문의 사진 자리는 순서만 표기)"}`);
   return "[입력]\n"+L.join("\n");
 }
-function parse(txt){
+function parse(txt,type){
   const get=k=>{const m=txt.match(new RegExp("==="+k+"===\\s*([\\s\\S]*?)(?=\\n===|$)"));return m?m[1].trim():""};
-  return {titles:[["검색형",get("제목_검색형")],["일상형",get("제목_일상형")],["호기심형",get("제목_호기심형")]],body:get("본문"),
+  const n=type==="book"?["책 제목","내 경험","핵심 질문"]:["검색형","일상형","호기심형"];
+  return {titles:[[n[0],get("제목_검색형")],[n[1],get("제목_일상형")],[n[2],get("제목_호기심형")]],body:get("본문"),
     tags:get("태그").split(/[,\n]/).map(s=>s.replace(/^#/,"").trim()).filter(Boolean),checks:get("확인필요").split("\n").map(s=>s.replace(/^[-•\d.\s]+/,"").trim()).filter(s=>s&&s!=="없음"),photo:get("사진점검")};
 }
 
@@ -237,15 +310,16 @@ async function ask(prompt,useImgs){
   finally{busy=false;syncForm();renderRes()}
 }
 async function generate(kind){
-  const v=W.versions[W.cur],guide={new:"",again:"같은 사실로 구성과 문장을 새로 바꿔서 처음부터 다시 써.",short:"아래 이전 본문을 지금 길이의 약 70%로 줄여. 사실은 빼지 말고 군더더기만 덜어내.",casual:"아래 이전 본문을 더 일상적이고 편한 말투로 고쳐. 친구에게 말하듯, 줄바꿈을 조금 더 자주. 규칙은 그대로 지켜."}[kind];
-  let p=RULES+"\n\n"+inputBlock();
+  const isB=W.form.type==="book";
+  const v=W.versions[W.cur],guide={new:"",again:"같은 사실로 구성과 문장을 새로 바꿔서 처음부터 다시 써.",short:isB?"아래 이전 본문의 군더더기를 덜어 더 간결하게 고쳐. 단, 줄바꿈 제외 1,500자 아래로는 줄이지 마.":"아래 이전 본문을 지금 길이의 약 70%로 줄여. 사실은 빼지 말고 군더더기만 덜어내.",casual:"아래 이전 본문을 더 일상적이고 편한 말투로 고쳐. 친구에게 말하듯, 줄바꿈을 조금 더 자주. 규칙은 그대로 지켜."}[kind];
+  let p=(isB?BOOK_RULES:RULES)+"\n\n"+inputBlock();
   if(kind!=="new"&&v)p+=`\n\n[요청] ${guide}\n\n[이전 본문]\n${v.body}`;
-  p+="\n\n"+FORMAT;
+  p+="\n\n"+(isB?FORMAT_BOOK():FORMAT);
   const txt=await ask(p,true);if(!txt)return;
-  const r=parse(txt);if(!r.body){$("status").innerHTML='<span class="err">형식이 어긋났어요. 다시 눌러 주세요.</span>';return}
+  const r=parse(txt,W.form.type);if(!r.body){$("status").innerHTML='<span class="err">형식이 어긋났어요. 다시 눌러 주세요.</span>';return}
   if(!photos.length&&v&&v.photo&&v.photo!=="사진 없음")r.photo=v.photo;
   const label={new:"새 초안",again:"다시 쓰기",short:"더 짧게",casual:"더 일상적으로"}[kind];
-  W.versions.push({...r,label,ts:Date.now(),der:{}});W.cur=W.versions.length-1;saveWork();renderRes();
+  W.versions.push({...r,label,type:W.form.type,ts:Date.now(),der:{}});W.cur=W.versions.length-1;saveWork();renderRes();
   if(innerWidth<900)$("out").scrollIntoView({behavior:"smooth"});
 }
 const DER={threads:["스레드","500자 이내, 한 가지 포인트만. 해시태그 없이 또는 1~2개."],insta:["인스타그램","캡션 + 해시태그 + 사진 순서(사진 N 형식)."],shorts:["쇼츠 대본","30~45초 유튜브 쇼츠 대본. 첫 3초 문장을 맨 위에 따로 표시하고, 장면별로 [화면] / 대사 형식."],cards:["카드뉴스","6~8장 캐러셀. 장마다 '1장 제목: … / 내용: 한두 줄' 형식."]};
@@ -257,15 +331,15 @@ async function derive(k){
 
 /* ---------- result ---------- */
 let confirming=false;
-function proof(s){return esc(s).replace(/\[(사진|지도|구매 링크 자리|협찬 표기 자리|내 [^\]]*자리|스티커 자리)[^\]]*\]/g,m=>`<mark>${m}</mark>`).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}
+function proof(s){return esc(s).replace(/\[(사진|지도|이미지 제안|구매 링크 자리|협찬 표기 자리|내 [^\]]*자리|스티커 자리)[^\]]*\]/g,m=>`<mark>${m}</mark>`).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}
 function renderRes(){
   const V=W.versions;
   $("vers").innerHTML=V.map((v,i)=>`<button type="button" class="chip" data-ver="${i}" aria-pressed="${i===W.cur}">초안 ${i+1}<span class="note"> · ${esc(v.label)}</span></button>`).join("");
   const v=V[W.cur];
   if(!v){$("res").innerHTML=busy?"":'<p class="empty">왼쪽 빈칸을 채우고 <b>초안 만들기</b>를 누르면 여기에 초안이 나와요.</p>';return}
-  const len=v.body.length,pc=(v.body.match(/\[사진\s*\d+/g)||[]).length,dis=busy?"disabled":"";
+  const bk=v.type==="book",len=bk?v.body.replace(/\n/g,"").length:v.body.length,pc=(v.body.match(/\[사진\s*\d+/g)||[]).length,dis=busy?"disabled":"";
   let h=`<h3>제목 3안</h3><ul class="titles">${v.titles.map(([k,t],i)=>`<li><span><small>${k}</small>${esc(t)}</span><button class="copy" data-copy="t${i}">복사</button></li>`).join("")}</ul>
-  <h3>본문 <span class="note">${len.toLocaleString()}자 · 사진 자리 ${pc}곳</span><button class="copy" data-copy="body">복사</button></h3><div class="proof">${proof(v.body)}</div>
+  <h3>본문 <span class="note">${len.toLocaleString()}자${bk?" (줄바꿈 제외)":""} · 사진 자리 ${pc}곳</span><button class="copy" data-copy="body">복사</button></h3><div class="proof">${proof(v.body)}</div>
   <h3>태그<button class="copy" data-copy="tags">복사</button></h3><div class="tags">${v.tags.map(t=>"#"+esc(t)).join(" ")}</div>
   <h3>확인 필요</h3>${v.checks.length?`<ul class="chk">${v.checks.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>`:'<p class="note">없음</p>'}
   <h3>사진 점검</h3><p style="margin:0;white-space:pre-wrap">${esc(v.photo||"-")}</p>
@@ -287,8 +361,9 @@ function renderArch(){
 }
 async function finalize(){
   const v=W.versions[W.cur],id=Date.now().toString(36);
-  const a={id,ts:Date.now(),type:W.form.type,name:W.form.name||"",titles:v.titles,body:v.body,tags:v.tags,checks:v.checks,der:v.der};
-  ARCH.push(a);W={form:{type:W.form.type,spon:"없음"},versions:[],cur:-1};photos=[];confirming=false;
+  const b=W.form.type==="book"?curBook():null;
+  const a={id,ts:Date.now(),type:W.form.type,name:b?b.title:(W.form.name||""),bookId:b?b.id:"",titles:v.titles,body:v.body,tags:v.tags,checks:v.checks,der:v.der};
+  ARCH.push(a);W={form:{type:W.form.type,spon:"없음"},versions:[],cur:-1,bookId:W.bookId||""};photos=[];confirming=false;
   renderPhotos();syncForm();renderRes();renderArch();saveWork();
   if(db){try{await db.collection("archive").doc(id).set(a)}catch(e){toast("보관하지 못했어요")}}
   toast("보관함에 저장했어요");
@@ -312,6 +387,75 @@ document.addEventListener("click",e=>{
 });
 $("go").onclick=()=>{if(!busy)generate("new")};
 
+/* ---------- reading notebook ---------- */
+function curBook(){return BOOKS.find(x=>x.id===W.bookId)||null}
+const persistBooks=()=>{try{localStorage.setItem("ukbook-books-v1",JSON.stringify(BOOKS))}catch(e){}};
+async function saveBook(b){
+  b.updated=Date.now();const i=BOOKS.findIndex(x=>x.id===b.id);if(i<0)BOOKS.push(b);else BOOKS[i]=b;
+  persistBooks();syncForm();
+  if(db){lastBook=Date.now();try{await db.collection("books").doc(b.id).set(JSON.parse(JSON.stringify(b)))}catch(e){toast("저장하지 못했어요")}}
+}
+const fmtD=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()}`};
+function renderBook(){
+  const isB=W.form.type==="book";$("book").hidden=!isB;if(!isB)return;
+  const b=curBook();$("shelfV").hidden=!!b;$("bookV").hidden=!b;
+  if(!b){
+    const S=[...BOOKS].sort((a,c)=>c.updated-a.updated);
+    $("shelf").innerHTML=S.length?S.map(x=>`<button type="button" class="bk" data-open="${esc(x.id)}"><span>${esc(x.title)}<small>${esc(x.author||"저자 미입력")} · 기록 ${x.memos.length}개</small></span><span class="badge${x.status==="완독"?"":" t"}">${esc(x.status)}</span></button>`).join(""):'<p class="note">아직 책이 없어요. 아래에서 읽고 있는 책을 추가해 주세요.</p>';
+    return;
+  }
+  $("bkTitle").textContent=b.title;$("bkSub").textContent=b.author||"";
+  document.querySelectorAll("[data-bs]").forEach(c=>c.setAttribute("aria-pressed",c.dataset.bs===b.status));
+  document.querySelectorAll("[data-mk]").forEach(c=>c.setAttribute("aria-pressed",c.dataset.mk===mKind));
+  $("mLab").textContent=mKind==="u"?"밑줄 문장":"내 생각";
+  $("mText").placeholder=mKind==="u"?"책 속 문장을 그대로, 또는 사진에서 읽어 오기":"읽으면서 든 생각, 떠오른 내 경험";
+  $("mSave").textContent=mEdit?"수정 저장":"기록 저장";$("mCancel").hidden=!mEdit;
+  const M=[...b.memos].sort((a,c)=>c.ts-a.ts);
+  $("mCount").textContent=`밑줄 ${b.memos.filter(x=>x.kind==="u").length} · 생각 ${b.memos.filter(x=>x.kind==="t").length}`;
+  $("memos").innerHTML=M.length?M.map(x=>`<div class="memo"><div class="meta"><span><span class="badge${x.kind==="u"?"":" t"}">${x.kind==="u"?"밑줄":"생각"}</span>${x.page?"p."+esc(x.page)+" · ":""}${fmtD(x.ts)}</span><span class="row"><button class="copy" data-medit="${esc(x.id)}" type="button">수정</button><button class="copy" data-mdel="${esc(x.id)}" type="button">${mDel===x.id?"한 번 더 누르면 삭제":"삭제"}</button></span></div><p>${esc(x.text)}</p></div>`).join(""):'<p class="note">읽다가 마음에 남는 문장이나 생각을 남겨 보세요.</p>';
+  ["q1","q2"].forEach(k=>{$(k+"L").textContent=QS[k];if(document.activeElement!==$(k))$(k).value=b.answers[k]||""});
+  if(document.activeElement!==$("f_focus"))$("f_focus").value=W.form.focus||"";
+  $("bkDel").textContent=bDel?"한 번 더 누르면 책과 기록을 모두 삭제해요":"이 책 삭제";
+}
+let mKind="u",mEdit="",mDel="",bDel=false,aT;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;const d=t.dataset,b=curBook();
+  if(d.open){W.bookId=d.open;mEdit="";mDel="";bDel=false;saveWork();syncForm()}
+  else if(t.id==="bkBack"){W.bookId="";bDel=false;saveWork();syncForm()}
+  else if(t.id==="nbAdd"){const ti=$("nbT").value.trim();if(!ti){toast("책 제목을 적어 주세요");return}
+    const nb={id:uid(),title:ti,author:$("nbA").value.trim(),status:"읽는 중",created:Date.now(),updated:Date.now(),memos:[],answers:{q1:"",q2:""}};
+    $("nbT").value="";$("nbA").value="";W.bookId=nb.id;saveWork();saveBook(nb)}
+  else if(d.bs&&b){b.status=d.bs;saveBook(b)}
+  else if(d.mk){mKind=d.mk;renderBook()}
+  else if(t.id==="mSave"&&b){
+    const tx=$("mText").value.trim(),pg=$("mPage").value.trim();if(!tx){toast("내용을 적어 주세요");return}
+    if(mEdit){const m=b.memos.find(x=>x.id===mEdit);if(m){m.text=tx;m.page=pg;m.kind=mKind}mEdit=""}
+    else{const parts=$("mSplit").checked?tx.split("\n").map(s=>s.trim()).filter(Boolean):[tx];parts.forEach((s,i)=>b.memos.push({id:uid()+i,kind:mKind,page:pg,text:s,ts:Date.now()+i}))}
+    $("mText").value="";$("mPage").value="";$("mSplit").checked=false;$("ocrSt").textContent="";saveBook(b);toast("기록했어요")}
+  else if(t.id==="mCancel"){mEdit="";$("mText").value="";$("mPage").value="";renderBook()}
+  else if(d.medit&&b){const m=b.memos.find(x=>x.id===d.medit);if(!m)return;mEdit=m.id;mKind=m.kind;$("mText").value=m.text;$("mPage").value=m.page||"";renderBook();$("mText").focus()}
+  else if(d.mdel&&b){if(mDel!==d.mdel){mDel=d.mdel;renderBook();return}b.memos=b.memos.filter(x=>x.id!==d.mdel);mDel="";saveBook(b)}
+  else if(t.id==="bkDel"&&b){if(!bDel){bDel=true;renderBook();return}
+    BOOKS=BOOKS.filter(x=>x.id!==b.id);W.bookId="";bDel=false;persistBooks();saveWork();syncForm();
+    if(db)db.collection("books").doc(b.id).delete().catch(()=>toast("삭제하지 못했어요"))}
+});
+document.addEventListener("input",e=>{const k=e.target.id;if(k!=="q1"&&k!=="q2")return;const b=curBook();if(!b)return;b.answers[k]=e.target.value;clearTimeout(aT);aT=setTimeout(()=>saveBook(b),800)});
+$("ocr").addEventListener("change",async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  if(!sampleFn||!limitsImg){$("ocrSt").textContent="이 화면에서는 사진을 읽을 수 없어요. claude.ai에 로그인한 상태로 열어 주세요.";return}
+  const p=await shrink(f,1600);if(!p){$("ocrSt").textContent="사진을 열지 못했어요.";return}
+  $("ocrSt").textContent="사진에서 밑줄 문장을 읽는 중…";
+  try{
+    const r=await sampleFn("사진은 종이책이나 전자책 화면의 한 페이지야. 밑줄, 형광펜, 펜 표시가 된 문장만 원문 그대로 옮겨 적어. 맞춤법과 띄어쓰기도 고치지 말고 보이는 대로. 표시된 문장이 여러 개면 한 줄에 하나씩. 흐려서 못 읽는 글자는 [?]. 표시된 문장이 없으면 정확히 \"없음\"이라고만 써. 다른 말은 붙이지 마.",{images:[p.blob],modelTier:"default"});
+    const tx=(r.text||"").trim();
+    if(!tx||tx==="없음"){$("ocrSt").textContent="표시된 문장을 찾지 못했어요. 밑줄이 잘 보이게 다시 찍어 주세요.";return}
+    mKind="u";$("mText").value=($("mText").value.trim()?$("mText").value.trim()+"\n":"")+tx;
+    if(tx.includes("\n"))$("mSplit").checked=true;
+    $("ocrSt").textContent="읽어 왔어요. 틀린 글자를 고친 뒤 [기록 저장]을 눌러 주세요. (사진은 저장하지 않아요)";renderBook();
+  }catch(er){$("ocrSt").textContent=er&&er.code==="rate_limited"?"요청이 많아요. 잠시 뒤에 다시 해 주세요.":"사진을 읽지 못했어요. 다시 해 주세요."}
+});
+
 buildFields();syncForm();renderPhotos();renderRes();renderArch();
 
 (async()=>{try{sampleFn=await window.claude?.use?.("sample");if(sampleFn&&sampleFn.limits){const l=await sampleFn.limits();limitsImg=!!(l&&l.images)}}catch(e){sampleFn=null}})();
@@ -320,6 +464,7 @@ buildFields();syncForm();renderPhotos();renderRes();renderArch();
   if(!db)return;
   $("where").textContent="내 계정에 자동 저장돼요. 폰과 맥에서 이어서 쓸 수 있어요.";
   db.doc("work/current").onSnapshot(s=>{if(Date.now()-lastLocal<3000||busy)return;if(s.exists){W=JSON.parse(JSON.stringify(s.data()));persistLocal();syncForm();renderRes()}},()=>{});
+  db.collection("books").onSnapshot(s=>{if(Date.now()-lastBook<3000)return;const D=s.docs||[];if(!D.length&&s.metadata&&s.metadata.fromCache)return;BOOKS=D.map(d=>{const x={...d.data()};x.memos=[...(x.memos||[])].map(m=>({...m}));x.answers={...(x.answers||{})};return x});persistBooks();syncForm()},()=>{});
   db.collection("archive").onSnapshot(s=>{ARCH=(s.docs||[]).map(d=>({...d.data()}));persistLocal();renderArch()},()=>{});
 })();
 }
