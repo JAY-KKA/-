@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- 맥북이 2분마다 mac_draw.py 를 실행해요. 점심 시간이 아니면 바로 끝나요. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.jay.cardnews</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/python3</string>
+    <string>/Users/jay/cardnews/mac_draw.py</string>
+  </array>
+  <key>StartInterval</key><integer>120</integer>
+  <key>StandardErrorPath</key><string>/Users/jay/Library/Logs/cardnews.err.log</string>
+</dict>
+</plist>

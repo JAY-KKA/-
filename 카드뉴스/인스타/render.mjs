@@ -20,7 +20,9 @@ const tones = { e: '#ffd23f', n: '#ff9a76', k: '#7fd0ff', b: '#9be3a6' };
 const pic = (c, i) => {
   const p = c.pic || {};
   const cut = `<span class="cut">CUT ${String(i + 1).padStart(2, '0')}</span>`;
-  const imgPath = p.img && path.resolve(srcDir, p.img);
+  // 그림 파일: pic.img 로 적었거나, json 옆에 카드 번호 이름(02.jpg 등)으로 있으면 써요 (맥북 Draw Things가 만든 그림)
+  const auto = path.join(srcDir, String(i + 1).padStart(2, '0') + '.jpg');
+  const imgPath = p.img ? path.resolve(srcDir, p.img) : auto;
   if (imgPath && fs.existsSync(imgPath)) {
     const b64 = fs.readFileSync(imgPath).toString('base64');
     const type = imgPath.endsWith('.png') ? 'png' : 'jpeg';
