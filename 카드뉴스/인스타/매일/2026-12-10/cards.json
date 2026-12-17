@@ -1,0 +1,383 @@
+{
+ "date": "2026-12-10",
+ "dow": "목",
+ "brand": "",
+ "cards": [
+  {
+   "kind": "cover",
+   "tone": "e",
+   "tag": "오늘",
+   "title": "미국은 금리를 올렸고, 코스피는 반도체로 올랐어요",
+   "sub": "12월 10일 점심, 10장으로 보는 오늘",
+   "toc": [
+    [
+     "경제·재테크",
+     "2장",
+     "e"
+    ],
+    [
+     "오늘의 뉴스",
+     "3장",
+     "n"
+    ],
+    [
+     "지식·영어",
+     "2장",
+     "k"
+    ],
+    [
+     "블로그 글감",
+     "1장",
+     "b"
+    ]
+   ],
+   "pic": {
+    "word": "12.10",
+    "small": "DEC · THU",
+    "scene": "a cozy night window with a child and a small friendly robot looking at a glowing calendar page and a rising chart made of light"
+   }
+  },
+  {
+   "kind": "points",
+   "tone": "e",
+   "tag": "경제",
+   "title": "미국 기준금리 0.25%p 인상",
+   "points": [
+    "연준(미국 중앙은행)이 금리를 4.00~4.25%로 올렸어요. 올해 두 번째예요.",
+    "물가가 아직 안 잡혀서예요. 내년에도 두 번쯤 더 올릴 수 있대요."
+   ],
+   "note": [
+    "내 생활엔?",
+    "한국 대출 금리도 따라 오르기 쉬워요. 변동금리 대출 이자를 확인해요."
+   ],
+   "pic": {
+    "word": "4.25%",
+    "small": "미국 기준금리",
+    "scene": "a little stack of gold coins climbing up a staircase with a big upward arrow, a worried family at a kitchen table looking at a paper bill"
+   }
+  },
+  {
+   "kind": "points",
+   "tone": "e",
+   "tag": "경제",
+   "title": "코스피 5,351, 반도체가 끌어올렸어요",
+   "points": [
+    "브로드컴이 AI 칩으로 한 분기 약 29조 원을 벌었다고 발표했어요.",
+    "삼성전자 +2.5%, SK하이닉스 +3.2%. 코스피는 1.71% 올랐어요."
+   ],
+   "note": [
+    "한 줄 정리",
+    "요즘 증시는 \"AI 반도체가 잘 팔리나?\"에 크게 흔들려요."
+   ],
+   "pic": {
+    "word": "+1.71%",
+    "small": "코스피 5,351",
+    "scene": "a cheerful computer chip character surfing on a rising wave over a small city skyline, confetti"
+   }
+  },
+  {
+   "kind": "points",
+   "tone": "n",
+   "tag": "정치",
+   "title": "대법원장 탄핵소추안 국회 통과",
+   "points": [
+    {
+     "k": "국회",
+     "h": "찬성 169표로 가결",
+     "t": "헌법재판소 결론까지 직무가 멈춰요."
+    },
+    {
+     "k": "안보",
+     "h": "북한, 이틀 연속 미사일",
+     "t": "동해 쪽으로 900km 넘게 날아갔어요."
+    }
+   ],
+   "pic": {
+    "word": "169",
+    "small": "찬성 / 재적 180",
+    "scene": "a wooden judge gavel on a desk inside a grand hall with many empty chairs, warm light"
+   }
+  },
+  {
+   "kind": "points",
+   "tone": "n",
+   "tag": "사회",
+   "title": "철도 파업은 멈췄고, 추위가 와요",
+   "points": [
+    {
+     "k": "교통",
+     "h": "철도노조 파업 유보",
+     "t": "코레일과 잠정 합의로 운행 차질을 피했어요."
+    },
+    {
+     "k": "날씨",
+     "h": "14~15일 영하권",
+     "t": "보일러·수도 동파 점검을 미리 해 두세요."
+    }
+   ],
+   "pic": {
+    "word": "0℃",
+    "small": "다음 주 초 영하권",
+    "scene": "a train waiting at a snowy platform at dusk, two workers shaking hands, people in warm winter coats and scarves"
+   }
+  },
+  {
+   "kind": "points",
+   "tone": "n",
+   "tag": "IT·AI",
+   "title": "구글, 회사용 AI 에이전트 정식 출시",
+   "points": [
+    {
+     "k": "AI",
+     "h": "모든 회사에 공개",
+     "t": "관리자가 쓸 AI로 Claude도 고를 수 있어요."
+    },
+    {
+     "k": "AI 안전",
+     "h": "OpenAI, 위험 대화 단계별 차단",
+     "t": "위험 정도에 따라 개입해요."
+    }
+   ],
+   "pic": {
+    "word": "AI",
+    "small": "에이전트의 시대",
+    "scene": "a friendly robot assistant helping office workers at desks, floating light-blue holograms around them"
+   }
+  },
+  {
+   "kind": "points",
+   "tone": "k",
+   "tag": "지식",
+   "title": "오늘의 단어, 쉽게 풀기",
+   "points": [
+    {
+     "k": "경제 용어",
+     "h": "기준금리",
+     "t": "중앙은행이 정하는 '돈의 기본 가격'. 오르면 예금·대출 이자가 같이 올라요."
+    },
+    {
+     "k": "AI 용어",
+     "h": "AI 에이전트",
+     "t": "목표를 주면 스스로 순서를 정해 일하는 AI예요."
+    }
+   ],
+   "pic": {
+    "word": "기준금리",
+    "small": "돈의 기본 가격",
+    "scene": "a big glowing gold coin with a percent-like swirl, a small robot carefully stacking smaller coins beside it"
+   }
+  },
+  {
+   "kind": "english",
+   "tone": "k",
+   "tag": "영어",
+   "title": "오늘 뉴스로 배우는 문장 형식",
+   "rows": [
+    {
+     "f": "1형식",
+     "d": "주어 + 동사",
+     "s": [
+      [
+       "S",
+       "The market"
+      ],
+      [
+       "V",
+       "rose"
+      ],
+      [
+       null,
+       "."
+      ]
+     ],
+     "ko": "시장이 올랐다."
+    },
+    {
+     "f": "2형식",
+     "d": "주어 + 동사 + 보어",
+     "s": [
+      [
+       "S",
+       "Inflation"
+      ],
+      [
+       "V",
+       "remains"
+      ],
+      [
+       "C",
+       "high"
+      ],
+      [
+       null,
+       "."
+      ]
+     ],
+     "ko": "물가가 여전히 높다."
+    },
+    {
+     "f": "3형식",
+     "d": "주어 + 동사 + 목적어",
+     "s": [
+      [
+       "S",
+       "The Fed"
+      ],
+      [
+       "V",
+       "raised"
+      ],
+      [
+       "O",
+       "rates"
+      ],
+      [
+       null,
+       "."
+      ]
+     ],
+     "ko": "연준이 금리를 올렸다."
+    },
+    {
+     "f": "4형식",
+     "d": "~에게 ~을 주다",
+     "s": [
+      [
+       "S",
+       "Broadcom"
+      ],
+      [
+       "V",
+       "gave"
+      ],
+      [
+       "O ~에게",
+       "investors"
+      ],
+      [
+       "O ~을",
+       "good news"
+      ],
+      [
+       null,
+       "."
+      ]
+     ],
+     "ko": "브로드컴이 투자자들에게 좋은 소식을 줬다."
+    },
+    {
+     "f": "5형식",
+     "d": "목적어 + 보어",
+     "s": [
+      [
+       "S",
+       "Rate hikes"
+      ],
+      [
+       "V",
+       "make"
+      ],
+      [
+       "O",
+       "loans"
+      ],
+      [
+       "C",
+       "expensive"
+      ],
+      [
+       null,
+       "."
+      ]
+     ],
+     "ko": "금리 인상은 대출을 비싸게 만든다."
+    },
+    {
+     "f": "수동태",
+     "d": "be + 과거분사",
+     "s": [
+      [
+       "S",
+       "The motion"
+      ],
+      [
+       "V",
+       "was passed"
+      ],
+      [
+       null,
+       "."
+      ]
+     ],
+     "ko": "그 안건은 통과되었다."
+    }
+   ],
+   "note": [
+    "오늘의 숙어",
+    "hold off on ~ : ~을 잠시 미루다"
+   ]
+  },
+  {
+   "kind": "points",
+   "tone": "b",
+   "tag": "글감",
+   "title": "12월엔 '올해 잘 산 것' 결산 글",
+   "points": [
+    {
+     "k": "제목",
+     "h": "2026 내돈내산 결산, 잘 산 물건 5가지",
+     "t": "이미 쓴 후기를 모으면 새 사진 없이도 써요."
+    },
+    {
+     "k": "인스타 한 줄",
+     "h": "올해 1년 내내 손이 간 건 딱 5개",
+     "t": "저장해 두고 연말 쇼핑 때 참고하세요."
+    }
+   ],
+   "pic": {
+    "word": "2026",
+    "small": "올해 잘 산 것",
+    "scene": "an open notebook with five small gift boxes, a pencil and a mug of cocoa on a cozy desk"
+   }
+  },
+  {
+   "kind": "end",
+   "tone": "e",
+   "tag": "정리",
+   "quote": "금리는 올랐지만, 시장은 AI 반도체를 더 크게 봤다.",
+   "points": [
+    "내 대출·예금 금리 바뀌는지 확인하기",
+    "14~15일 영하권, 동파 대비",
+    "블로그 연말 결산 글 초안 시작"
+   ],
+   "sources": [
+    [
+     "Yahoo Finance",
+     "https://finance.yahoo.com"
+    ],
+    [
+     "파이낸셜뉴스",
+     "https://www.fnnews.com"
+    ],
+    [
+     "네이트 뉴스",
+     "https://news.nate.com"
+    ],
+    [
+     "기상청",
+     "https://www.weather.go.kr"
+    ]
+   ]
+  }
+ ],
+ "caption": "12월 10일 카드뉴스 📌\n미국은 금리를 올렸고, 코스피는 반도체 덕에 올랐어요.\n\n1. 미국 기준금리 4.25%로 인상\n2. 코스피 5,351 마감\n3. 대법원장 탄핵소추안 통과\n4. 철도 파업 유보, 다음 주 영하권\n5. 구글 AI 에이전트 출시\n\n저장해 두고 출근길에 넘겨 보세요.",
+ "tags": [
+  "#카드뉴스",
+  "#오늘의뉴스",
+  "#경제뉴스",
+  "#재테크",
+  "#금리",
+  "#코스피",
+  "#영어공부"
+ ]
+}
