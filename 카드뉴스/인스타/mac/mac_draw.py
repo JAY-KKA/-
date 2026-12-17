@@ -1,5 +1,5 @@
 """맥북에서 2분마다 자동으로 실행돼요 (launchd).
-점심 시간(11:45~13:30, 한국 시간)에 GitHub의 claude/cardnews-daily 브랜치에
+점심 시간(11:25~13:30, 한국 시간)에 GitHub의 claude/cardnews-daily 브랜치에
 오늘 카드뉴스 글(카드뉴스/인스타/매일/<날짜>/cards.json)이 올라오면,
 카드마다 pic.scene(그림 설명)으로 Draw Things 그림을 그려서 같은 폴더에 02.jpg 처럼 올려요.
 """
@@ -37,7 +37,7 @@ def api_ok():
 def main():
     kst = datetime.datetime.utcnow() + datetime.timedelta(hours=9)
     test_day = os.environ.get("CARDNEWS_DAY")  # 시험용: 이 날짜로 시간과 상관없이 실행
-    if not test_day and not (datetime.time(11, 45) <= kst.time() <= datetime.time(13, 30)):
+    if not test_day and not (datetime.time(11, 25) <= kst.time() <= datetime.time(13, 30)):
         return
     day = test_day or kst.strftime("%Y-%m-%d")
     done = STATE / day
