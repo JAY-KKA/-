@@ -120,6 +120,16 @@ textarea{min-height:84px;resize:vertical}
 .sheet-in{background:var(--bg);width:min(640px,100%);max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
 @media(min-width:700px){.sheet{place-items:center}.sheet-in{border-radius:18px}}
 .sheet label{display:grid;gap:4px;font-size:14px;font-weight:500;margin-bottom:12px}
+.sheet fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px;margin:0 0 12px}
+.sheet legend{font-weight:700;font-size:15px;padding:0 4px}
+.er{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--zone)}
+.er input,.er select{padding:8px 10px}
+@media(min-width:620px){[data-k=p].er{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.6fr) auto}}
+.sheet label.ck{display:flex;gap:6px;align-items:center;margin:0;font-weight:400}
+.ck input{width:20px;height:20px}
+.prev{background:var(--zone);border-radius:10px;padding:10px;margin-bottom:8px}
+.prev .pt b{font-size:20px}
+.note{border-left:4px solid var(--hl);padding:4px 0 4px 12px;margin:0 0 12px;white-space:pre-wrap;font-size:15px}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
 .toast.show{opacity:1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -257,6 +267,7 @@ function detail(s,opts={}){
   ${enHTML(s)}
   <p class="ko">${esc(s.korean)}</p>
   ${(s.structure||s.form)?`<div class="struct">${s.structure?`<div>${esc(s.structure)}</div>`:''}${s.form?`<div>쓰인 형태: <mark>${esc(s.form)}</mark></div>`:''}</div>`:''}
+  ${s.note?`<div class="note">${esc(s.note)}</div>`:''}
   <div class="row">
     <button class="btn" data-act="play" data-id="${esc(s.id)}" data-rate="0.7">천천히 듣기</button>
     <button class="btn" data-act="play" data-id="${esc(s.id)}" data-rate="1">보통 속도</button>
@@ -405,16 +416,43 @@ function render(){
 /* ---------- sheets (forms) ---------- */
 function openSheet(html){$('sheetIn').innerHTML=html;$('sheet').hidden=false;$('sheetIn').querySelector('input,textarea,select,button')?.focus()}
 function closeSheet(){$('sheet').hidden=true;$('sheetIn').innerHTML='';S.draft=null}
-function sentForm(s){
-  const x=s||{pattern:patOf(today()),source:'직접',date:today()};
-  openSheet(`<form id="fSent" data-id="${esc(s?.id||'')}"><h2>${s?'문장 수정':'문장 추가'}</h2>
-  <label>영어 문장<textarea id="fEn" required>${esc(x.english)}</textarea></label>
+const ROLE_OPTS=k=>Object.entries(ROLE).map(([r,v])=>`<option value="${r}" ${k===r?'selected':''}>${v[0]}</option>`).join('');
+function rowP(p={}){return `<div class="er" data-k="p"><input class="p-t" placeholder="부분 (예: She)" value="${esc(p.t)}" aria-label="문장 부분" autocapitalize="off"><select class="p-r" aria-label="자리">${ROLE_OPTS(p.r||'S')}</select><input class="p-l" placeholder="표시 이름 (선택, 예: 주격보어(that절))" value="${esc(p.l)}" aria-label="표시 이름"><button type="button" class="link" data-act="row-del">빼기</button></div>`}
+function rowW(w={}){return `<div class="er" data-k="w"><input class="w-w" placeholder="원형 (예: ask)" value="${esc(w.w)}" aria-label="단어 원형" autocapitalize="off"><input class="w-p" placeholder="[타동사] ~을 요청하다" value="${esc(w.pos)}" aria-label="품사와 뜻"><input class="w-e" placeholder="예시 (예: ask a question.)" value="${esc(w.ex)}" aria-label="예시" autocapitalize="off"><span class="row" style="justify-content:space-between"><label class="ck"><input type="checkbox" class="w-c" ${w.chunk?'checked':''}>덩어리 표현</label><button type="button" class="link" data-act="row-del">빼기</button></span></div>`}
+function sentForm(x,id){
+  x=x||{pattern:patOf(today()),source:'직접',date:today()};
+  openSheet(`<form id="fSent" data-id="${esc(id||'')}"><h2>${id?'문장 수정':'문장 추가'}</h2>
+  <label>영어 문장<textarea id="fEn" required autocapitalize="off">${esc(x.english)}</textarea></label>
   <label>한국어 해석<input id="fKo" value="${esc(x.korean)}"></label>
   <label>형식<select id="fPat">${PATS.map(p=>`<option ${p===x.pattern?'selected':''}>${p}</option>`).join('')}</select></label>
-  <label>문장 구조 (예: 주어+동사+주격보어(that절))<input id="fSt" value="${esc(x.structure)}"></label>
-  <label>쓰인 보어·목적어 형태<input id="fForm" value="${esc(x.form)}"></label>
+  <label>문장 구조 (예: 주어 + 동사 + 주격보어)<input id="fSt" value="${esc(x.structure)}"></label>
+  <label>쓰인 보어·목적어 형태 (예: 주격보어: that절)<input id="fForm" value="${esc(x.form)}"></label>
+  <fieldset><legend>자리 나누기 (주어·동사·목적어·보어…)</legend>
+    <p class="small muted">문장을 앞에서부터 덩어리로 나누고 자리를 골라요. 다 이으면 영어 문장과 같아야 색으로 보여요.</p>
+    <div id="pPrev" class="prev"></div><div id="pRows">${(x.parts||[]).map(rowP).join('')}</div>
+    <div class="row"><button type="button" class="btn" data-act="p-add">한 칸 추가</button><button type="button" class="btn" data-act="p-split">단어마다 나누기</button></div>
+  </fieldset>
+  <fieldset><legend>단어별 품사와 뜻</legend>
+    <p class="small muted">양식: 원형 + "[품사] 뜻". 동사는 [자동사]/[타동사], 둘 다면 "[자동사] 증가하다 [타동사] ~을 증가시키다"처럼 한 줄에.</p>
+    <div id="wRows">${(x.words||[]).map(rowW).join('')}</div>
+    <div class="row"><button type="button" class="btn" data-act="w-add">한 줄 추가</button><button type="button" class="btn" data-act="w-fill">문장 단어로 채우기</button></div>
+  </fieldset>
+  <label>설명·메모<textarea id="fNote" placeholder="헷갈렸던 점, 문법 설명 등">${esc(x.note)}</textarea></label>
   <div class="row" style="flex-wrap:nowrap"><label style="flex:1">출처<input id="fSrc" value="${esc(x.source)}"></label><label style="flex:1">날짜<input id="fDate" type="date" value="${esc(x.date)}"></label></div>
   <div class="row"><button class="btn main" type="submit">저장</button><button class="btn" type="button" data-act="close">취소</button></div></form>`);
+  updPrev();
+}
+function readForm(){
+  const v=c=>[...document.querySelectorAll(c)];
+  return {english:$('fEn').value.trim(),korean:$('fKo').value.trim(),pattern:$('fPat').value,structure:$('fSt').value.trim(),form:$('fForm').value.trim(),
+    parts:v('#pRows .er').map(r=>({t:r.querySelector('.p-t').value.trim(),r:r.querySelector('.p-r').value,l:r.querySelector('.p-l').value.trim()})).filter(p=>p.t).map(p=>p.l?p:{t:p.t,r:p.r}),
+    words:v('#wRows .er').map(r=>{const o={w:r.querySelector('.w-w').value.trim(),pos:r.querySelector('.w-p').value.trim()};const e=r.querySelector('.w-e').value.trim();if(e)o.ex=e;if(r.querySelector('.w-c').checked)o.chunk=true;return o}).filter(w=>w.w),
+    note:$('fNote').value.trim(),source:$('fSrc').value.trim()||'직접',date:$('fDate').value};
+}
+function updPrev(){
+  const el=$('pPrev');if(!el)return;const x=readForm();
+  if(!x.parts.length){el.innerHTML='<span class="small muted">아직 나누지 않았어요</span>';return}
+  el.innerHTML=partsOK(x)?enHTML(x):`<span class="small" style="color:var(--v)">나눈 부분을 이으면 영어 문장과 달라요. 글자와 마침표까지 맞춰 주세요.</span>`;
 }
 function confirmSheet(msg,act,id){openSheet(`<h2>${esc(msg)}</h2><p class="muted">지우면 되돌릴 수 없어요.</p><div class="row"><button class="btn red" data-act="${act}" data-id="${esc(id)}">지우기</button><button class="btn" data-act="close">취소</button></div>`)}
 function dictForm(sid,d){
@@ -436,7 +474,7 @@ document.addEventListener('submit',async ev=>{
   ev.preventDefault();const f=ev.target;
   if(f.id==='fSent'){
     const id=f.dataset.id||('u-'+Date.now()),old=byId(id)||{};
-    const data={...old,english:$('fEn').value.trim(),korean:$('fKo').value.trim(),pattern:$('fPat').value,structure:$('fSt').value.trim(),form:$('fForm').value.trim(),source:$('fSrc').value.trim()||'직접',date:$('fDate').value,ts:old.ts||Date.now()};
+    const data={...old,...readForm(),ts:old.ts||Date.now()};
     delete data.id;if(!data.english)return;
     if(await put('sentences/'+id,data)){closeSheet();toast('저장했어요')}
   }else if(f.id==='fDict'){
@@ -451,7 +489,8 @@ document.addEventListener('submit',async ev=>{
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeSheet()});
 document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;S.shown=5;render()}
-  if(e.target.closest('#fSent'))S.draft={id:e.target.closest('form').dataset.id,en:$('fEn').value,ko:$('fKo').value,pat:$('fPat').value,st:$('fSt').value,form:$('fForm').value,src:$('fSrc').value,date:$('fDate').value}});
+  if(e.target.closest('#fSent')){updPrev();S.draft={id:$('fSent').dataset.id,data:readForm()}}});
+document.addEventListener('change',e=>{if(e.target.closest('#fSent')){updPrev();S.draft={id:$('fSent').dataset.id,data:readForm()}}});
 
 /* ---------- quiz ---------- */
 function quizStart(all){
@@ -489,8 +528,15 @@ document.addEventListener('click',async ev=>{
     if(st&&my===drillToken)st.textContent='4번 모두 끝났어요. 내 발음 체크로 확인해 보세요';
   }break;
   case'copy':if(s){try{await navigator.clipboard.writeText(`${s.english}\n${s.korean||''}`);toast('복사했어요')}catch(e){toast('복사가 막혀 있어요')}}break;
-  case'edit':if(s)sentForm(s);break;
-  case'addsent':sentForm(null);break;
+  case'edit':if(s)sentForm(s,s.id);break;
+  case'addsent':sentForm(null,'');break;
+  case'row-del':b.closest('.er')?.remove();updPrev();break;
+  case'p-add':$('pRows').insertAdjacentHTML('beforeend',rowP());$('pRows').lastElementChild.querySelector('input').focus();break;
+  case'p-split':{const en=$('fEn').value.trim();if(!en){toast('영어 문장을 먼저 적어 주세요');break}$('pRows').innerHTML=en.split(/\s+/).map((t,i)=>rowP({t,r:i===0?'S':i===1?'V':'M'})).join('');updPrev();toast('필요한 칸끼리 합치고 자리를 골라 주세요')}break;
+  case'w-add':$('wRows').insertAdjacentHTML('beforeend',rowW());$('wRows').lastElementChild.querySelector('input').focus();break;
+  case'w-fill':{const have=new Set([...document.querySelectorAll('#wRows .w-w')].map(i=>i.value.trim().toLowerCase()));
+    const ws=[...new Set($('fEn').value.toLowerCase().split(/\s+/).map(w=>w.replace(/[^a-z']/g,'')).filter(w=>w&&!have.has(w)))].map(w=>w==='i'?'I':w);
+    if(!ws.length){toast('더 채울 단어가 없어요');break}$('wRows').insertAdjacentHTML('beforeend',ws.map(w=>rowW({w})).join(''));toast('과거형·복수형은 원형으로 고쳐 주세요')}break;
   case'del':if(s)confirmSheet('이 문장을 지울까요?','delok',id);break;
   case'delok':await del('sentences/'+id);await del('review/'+id);closeSheet();toast('지웠어요');break;
   case'close':closeSheet();break;
@@ -520,7 +566,7 @@ function start(data){
   S.tab=['today','list','explain','quiz','log'].includes(h)?h:(data?.tab||'today');
   if(data?.filter)S.filter=data.filter;if(data?.q)S.q=data.q;
   render();
-  if(data?.draft){const x=data.draft;sentForm(x.id?byId(x.id):null);setTimeout(()=>{if(!$('fEn'))return;$('fEn').value=x.en||'';$('fKo').value=x.ko||'';$('fPat').value=x.pat||'1형식';$('fSt').value=x.st||'';$('fForm').value=x.form||'';$('fSrc').value=x.src||'';$('fDate').value=x.date||''},0)}
+  if(data?.draft?.data){sentForm(data.draft.data,data.draft.id);S.draft=data.draft}
   window.claude?.hot?.snapshot?.(()=>({tab:S.tab,filter:S.filter,q:S.q,draft:S.draft||null}));
   connect();
 }
