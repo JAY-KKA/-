@@ -72,7 +72,7 @@ textarea{resize:vertical;min-height:72px}
 .meta{font-size:14px;color:var(--mut)}
 .meta b{color:var(--ink);font-weight:600}
 .ttl{font-size:18px;font-weight:700;line-height:1.35;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
-a.ttl:hover{text-decoration:underline}
+a.ttl{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}a.ttl:hover{text-decoration-color:var(--acc)}
 .memo{margin:4px 0 0;font-size:16px;overflow-wrap:anywhere;white-space:pre-wrap}
 .memo::before{content:"왜 저장? ";color:var(--mut);font-weight:600}
 .idea{margin:8px 0 0;background:var(--tint);border-radius:8px;padding:8px 10px;font-size:15px;overflow-wrap:anywhere;white-space:pre-wrap}
@@ -82,7 +82,10 @@ a.ttl:hover{text-decoration:underline}
 .star{width:44px;height:44px;border:0;background:transparent;padding:0;grid-row:1/3;grid-column:2;color:var(--ink)}
 .star svg{width:22px;height:30px}
 .acts{grid-column:1/3;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.acts button{min-height:38px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:0 12px;font-size:14px}
+.acts button,.acts a{min-height:38px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:0 12px;font-size:14px;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+.acts a.open{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700;padding:0 16px}
+.chip.hint{border-color:var(--acc2);border-width:2px}
+#srcHint{color:var(--acc2)}
 .acts button.on{border-color:var(--acc2);color:var(--acc2);font-weight:600}
 .empty{padding:34px 0;border-bottom:1px solid var(--line)}
 .empty ol{margin:10px 0 0;padding-left:1.3em}
@@ -135,7 +138,7 @@ a.ttl:hover{text-decoration:underline}
 <input type="url" id="fUrl" placeholder="https:// 링크 붙여넣기" inputmode="url" autocomplete="off">
 <label for="fTitle">제목</label>
 <input type="text" id="fTitle" placeholder="글 제목 (비우면 링크 주소로 저장)">
-<span class="lab">출처</span>
+<span class="lab">출처 <span id="srcHint"></span></span>
 <div class="chips" id="fSrc" role="group" aria-label="출처"></div>
 <label for="fMemo">왜 저장했나요?</label>
 <textarea id="fMemo" placeholder="예: 와인 가격 오르는 이유, 나중에 정리해 볼 것"></textarea>
@@ -203,13 +206,13 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const KINDS=["뉴스","메일 구독","SNS·블로그","기타"];
 const DEF={tags:["경제","와인","음식","여행","육아","기타"],
   sources:[{n:"어피티",k:"메일 구독"},{n:"어피티 잘쓸레터",k:"메일 구독"},{n:"네이버 뉴스",k:"뉴스"},{n:"인스타그램",k:"SNS·블로그"}],
-  domains:{"uppity.co.kr":"어피티","news.naver.com":"네이버 뉴스","n.news.naver.com":"네이버 뉴스","m.news.naver.com":"네이버 뉴스","instagram.com":"인스타그램"}};
+  domains:{"uppity.co.kr":["어피티","어피티 잘쓸레터"],"news.naver.com":["네이버 뉴스"],"n.news.naver.com":["네이버 뉴스"],"m.news.naver.com":["네이버 뉴스"],"instagram.com":["인스타그램"]}};
 const GUESS={"chosun.com":["조선일보","뉴스"],"joongang.co.kr":["중앙일보","뉴스"],"donga.com":["동아일보","뉴스"],"hani.co.kr":["한겨레","뉴스"],"khan.co.kr":["경향신문","뉴스"],"mk.co.kr":["매일경제","뉴스"],"hankyung.com":["한국경제","뉴스"],"sedaily.com":["서울경제","뉴스"],"yna.co.kr":["연합뉴스","뉴스"],"v.daum.net":["다음 뉴스","뉴스"],"news.daum.net":["다음 뉴스","뉴스"],"blog.naver.com":["네이버 블로그","SNS·블로그"],"m.blog.naver.com":["네이버 블로그","SNS·블로그"],"brunch.co.kr":["브런치","SNS·블로그"],"newneek.co":["뉴닉","메일 구독"],"youtube.com":["유튜브","SNS·블로그"],"m.youtube.com":["유튜브","SNS·블로그"],"youtu.be":["유튜브","SNS·블로그"],"threads.net":["스레드","SNS·블로그"],"substack.com":["서브스택","메일 구독"],"bloomberg.com":["블룸버그","뉴스"],"reuters.com":["로이터","뉴스"],"wsj.com":["WSJ","뉴스"],"nytimes.com":["뉴욕타임스","뉴스"]};
-const S={items:{},tags:DEF.tags.slice(),sources:DEF.sources.map(x=>({...x})),domains:{...DEF.domains},tab:"all",kindF:"",srcF:"",tagF:"",editId:null,pick:[],src:"",ideas:""};
+const S={items:{},tags:DEF.tags.slice(),sources:DEF.sources.map(x=>({...x})),domains:JSON.parse(JSON.stringify(DEF.domains)),hint:[],tab:"all",kindF:"",srcF:"",tagF:"",editId:null,pick:[],src:"",ideas:""};
 let db=null,last=null,toastT=0,setLoaded=false;
 
 try{const c=JSON.parse(localStorage.getItem("clips-cache-v2")||"null");if(c){S.items=c.items||{};if(c.set)applySet(c.set)}}catch(e){}
-function applySet(d){if(Array.isArray(d.tags))S.tags=d.tags.slice();if(Array.isArray(d.sources))S.sources=d.sources.map(x=>({n:String(x.n),k:KINDS.includes(x.k)?x.k:"기타"}));if(d.domains&&typeof d.domains==="object")S.domains={...d.domains}}
+function applySet(d){if(Array.isArray(d.tags))S.tags=d.tags.slice();if(Array.isArray(d.sources))S.sources=d.sources.map(x=>({n:String(x.n),k:KINDS.includes(x.k)?x.k:"기타"}));if(d.domains&&typeof d.domains==="object"){S.domains={};for(const [k,v] of Object.entries(d.domains)){const a=[].concat(v).map(String).filter(Boolean);if(a.length)S.domains[k]=[...new Set(a)]}}}
 const setObj=()=>({tags:S.tags,sources:S.sources,domains:S.domains});
 const persist=()=>{try{localStorage.setItem("clips-cache-v2",JSON.stringify({items:S.items,set:setObj()}))}catch(e){}};
 
@@ -231,8 +234,9 @@ function renderNums(){
 let sug=null;
 function renderForm(){
   const h=host($("fUrl").value.trim());sug=null;
+  $("srcHint").textContent=S.hint.length>1&&!S.src?"이 사이트는 출처가 여러 개예요. 하나 골라 주세요":"";
   if(h&&!lookup(S.domains,h)){const g=lookup(GUESS,h);if(g&&!S.sources.some(s=>s.n===g[0]))sug=g}
-  $("fSrc").innerHTML=S.sources.map(s=>`<button type="button" class="chip" data-s="${esc(s.n)}" aria-pressed="${S.src===s.n}">${esc(s.n)}</button>`).join("")
+  $("fSrc").innerHTML=S.sources.map(s=>`<button type="button" class="chip${S.hint.length>1&&S.hint.includes(s.n)?" hint":""}" data-s="${esc(s.n)}" aria-pressed="${S.src===s.n}">${esc(s.n)}</button>`).join("")
     +(sug?`<button type="button" class="chip sug" data-sug="1">+ ${esc(sug[0])}</button>`:"")+`<button type="button" class="chip add" data-go="edit-cats">+ 출처</button>`;
   $("fTags").innerHTML=S.tags.map(t=>`<button type="button" class="chip" data-t="${esc(t)}" aria-pressed="${S.pick.includes(t)}">${esc(t)}</button>`).join("")+`<button type="button" class="chip add" id="addTag">+ 태그</button>`;
   $("ideaWrap").classList.toggle("on",$("fIsIdea").checked);
@@ -274,7 +278,7 @@ function renderList(){
 ${x.memo?`<p class="memo">${esc(x.memo)}</p>`:""}
 ${x.idea?`<p class="idea">${esc(x.ideaNote||"아직 메모 없음")}</p>`:""}
 ${(x.tags||[]).length?`<div class="tg">${x.tags.map(t=>`<span>${esc(t)}</span>`).join("")}</div>`:""}</div>
-<div class="acts"><button data-a="read">${x.status==="read"?"안 읽음으로":"읽음 표시"}</button><button data-a="idea" class="${x.idea?"on":""}">${x.idea?"아이디어 빼기":"아이디어로"}</button><button data-a="edit">수정</button><button data-a="del">삭제</button></div></li>`}).join("");
+<div class="acts">${u?`<a class="open" href="${esc(u)}" target="_blank" rel="noopener" data-a="open">링크 열기</a><button data-a="copy">링크 복사</button>`:""}<button data-a="read">${x.status==="read"?"안 읽음으로":"읽음 표시"}</button><button data-a="idea" class="${x.idea?"on":""}">${x.idea?"아이디어 빼기":"아이디어로"}</button><button data-a="edit">수정</button><button data-a="del">삭제</button></div></li>`}).join("");
 }
 function period(){const v=$("rPeriod").value;return v==="w0"?[sow(),Infinity]:v==="w1"?[sow(1),sow()]:v==="m0"?[som(),Infinity]:v==="m1"?[som(1),som()]:[0,Infinity]}
 function roundItems(){const [a,b]=period();return all().filter(x=>x.at>=a&&x.at<b).sort((x,y)=>y.at-x.at)}
@@ -304,8 +308,8 @@ async function renameInItems(field,oldN,newN){
 function toast(msg,undo){$("toastMsg").textContent=msg;$("undoBtn").style.display=undo?"":"none";last=undo||null;$("toast").style.display="flex";clearTimeout(toastT);toastT=setTimeout(()=>{$("toast").style.display="none";last=null},5000)}
 $("undoBtn").addEventListener("click",()=>{if(last)last();$("toast").style.display="none";last=null});
 
-function autoSrc(){const n=lookup(S.domains,host($("fUrl").value.trim()));if(n&&S.sources.some(s=>s.n===n))S.src=n}
-function clearForm(){["fUrl","fTitle","fMemo","fIdea"].forEach(i=>$(i).value="");$("fIsIdea").checked=false;S.pick=[];S.src="";S.editId=null;$("addBox").classList.remove("editing");$("addH").textContent="새 책갈피";render()}
+function autoSrc(){const a=(lookup(S.domains,host($("fUrl").value.trim()))||[]).filter(n=>S.sources.some(s=>s.n===n));S.hint=a;if(a.length===1)S.src=a[0];else if(a.length>1&&!a.includes(S.src))S.src=""}
+function clearForm(){["fUrl","fTitle","fMemo","fIdea"].forEach(i=>$(i).value="");$("fIsIdea").checked=false;S.pick=[];S.src="";S.hint=[];S.editId=null;$("addBox").classList.remove("editing");$("addH").textContent="새 책갈피";render()}
 $("fUrl").addEventListener("input",()=>{if(!S.editId)autoSrc();renderForm()});
 $("fUrl").addEventListener("paste",()=>setTimeout(()=>{const v=$("fUrl").value,m=v.match(/https?:\/\/\S+/);if(m&&m[0]!==v.trim()){const rest=v.replace(m[0],"").trim();$("fUrl").value=m[0];if(rest&&!$("fTitle").value)$("fTitle").value=rest}$("fUrl").dispatchEvent(new Event("input"))},0));
 $("fTitle").addEventListener("input",renderForm);
@@ -323,13 +327,14 @@ $("saveBtn").addEventListener("click",()=>{
   const url=$("fUrl").value.trim(),old=S.editId?S.items[S.editId]:null,h=host(url);
   const x={url,title:$("fTitle").value.trim(),src:S.src,memo:$("fMemo").value.trim(),tags:S.pick.slice(),idea:$("fIsIdea").checked,ideaNote:$("fIdea").value.trim(),status:old?.status||"new",star:!!old?.star,at:old?.at||Date.now()};
   const dup=!old&&url&&Object.values(S.items).some(y=>y.url===url);
-  if(h&&S.src&&S.domains[h]!==S.src&&!/(^|\.)(naver\.com|daum\.net|google\.com|gmail\.com|bit\.ly)$/.test(h)){S.domains[h]=S.src;saveSet()}
+  if(h&&S.src&&!(S.domains[h]||[]).includes(S.src)&&!/(^|\.)(naver\.com|daum\.net|google\.com|gmail\.com|bit\.ly)$/.test(h)){S.domains[h]=[...(S.domains[h]||[]),S.src];saveSet()}
   const id=S.editId||("c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   putItem(id,x);toast(old?"수정했어요":dup?"이미 저장한 링크라 하나 더 저장됐어요":"저장했어요");clearForm();
 });
 $("cancelBtn").addEventListener("click",clearForm);
 
-$("list").addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(!b)return;const id=b.closest(".it").dataset.id,x=S.items[id];if(!x)return;const a=b.dataset.a;
+$("list").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&b.dataset.a==="open")return;if(!b)return;const id=b.closest(".it").dataset.id,x=S.items[id];if(!x)return;const a=b.dataset.a;
+  if(a==="copy"){copy(x.url,"링크를 복사했어요. 브라우저 주소창에 붙여 넣으면 열려요.");return}
   if(a==="star")putItem(id,{...x,star:!x.star});
   if(a==="read")putItem(id,{...x,status:x.status==="read"?"new":"read"});
   if(a==="del"){const keep={...x};delItem(id);toast("삭제했어요",()=>putItem(id,keep))}
@@ -352,9 +357,9 @@ addEventListener("claude:export",e=>e.detail.setRows("#list",visible().map(x=>({
 $("eSrc").addEventListener("change",e=>{const r=e.target.closest(".erow");if(!r)return;const s=S.sources[+r.dataset.i];if(!s)return;
   if(e.target.dataset.f==="sk"){s.k=e.target.value;saveSet();render()}
   if(e.target.dataset.f==="sn"){const n=e.target.value.trim().slice(0,30),o=s.n;if(!n||n===o||S.sources.some(x=>x.n===n)){e.target.value=o;if(n&&n!==o)toast("같은 이름의 출처가 있어요");return}
-    s.n=n;Object.keys(S.domains).forEach(k=>{if(S.domains[k]===o)S.domains[k]=n});if(S.src===o)S.src=n;if(S.srcF===o)S.srcF=n;saveSet();renameInItems("src",o,n).then(render);toast(`'${o}' → '${n}'로 바꿨어요`)}});
+    s.n=n;Object.keys(S.domains).forEach(k=>{S.domains[k]=S.domains[k].map(x=>x===o?n:x)});if(S.src===o)S.src=n;if(S.srcF===o)S.srcF=n;saveSet();renameInItems("src",o,n).then(render);toast(`'${o}' → '${n}'로 바꿨어요`)}});
 $("eSrc").addEventListener("click",e=>{const b=e.target.closest("button[data-f=sdel]");if(!b)return;const i=+b.closest(".erow").dataset.i,s=S.sources[i];if(!s)return;
-  S.sources.splice(i,1);Object.keys(S.domains).forEach(k=>{if(S.domains[k]===s.n)delete S.domains[k]});if(S.src===s.n)S.src="";saveSet();render();toast(`'${s.n}' 출처를 목록에서 뺐어요. 저장된 글은 그대로예요.`,()=>{S.sources.splice(i,0,s);saveSet();render()})});
+  S.sources.splice(i,1);Object.keys(S.domains).forEach(k=>{S.domains[k]=S.domains[k].filter(x=>x!==s.n);if(!S.domains[k].length)delete S.domains[k]});if(S.src===s.n)S.src="";saveSet();render();toast(`'${s.n}' 출처를 목록에서 뺐어요. 저장된 글은 그대로예요.`,()=>{S.sources.splice(i,0,s);saveSet();render()})});
 $("eTag").addEventListener("change",e=>{const r=e.target.closest(".erow");if(!r||e.target.dataset.f!=="tn")return;const i=+r.dataset.i,o=S.tags[i],n=e.target.value.trim().slice(0,20);
   if(!n||n===o||S.tags.includes(n)){e.target.value=o;if(n&&n!==o)toast("같은 이름의 태그가 있어요");return}
   S.tags[i]=n;S.pick=S.pick.map(t=>t===o?n:t);if(S.tagF===o)S.tagF=n;saveSet();renameInItems("tag",o,n).then(render);toast(`'${o}' → '${n}'로 바꿨어요`)});
