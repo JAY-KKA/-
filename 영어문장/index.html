@@ -195,13 +195,13 @@ const WD=['일','월','화','수','목','금','토'];
 
 const S={fbBusy:{},write:[],inp:{},exp:[],dict:[],log:{},rev:{},ready:false,err:'',tab:'today',filter:'전체',q:'',shown:5,open:null,check:{},listening:false,heardKey:null,heard:'',partial:''};
 const Q={mode:'say',list:[],i:0,phase:'idle',picked:null,ok:0,ng:0};
-let db=null,tts=null,dic=null,sample=null,drillToken=0;
+let db=null,tts=null,dic=null,sample=null,mcp=null,drillToken=0;
 
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2200)}
 const byId=id=>S.sent.find(s=>s.id===id);
 
 /* ---------- speech ---------- */
-const VER='12월 19일 9판';
+const VER='12월 19일 10판';
 let speakErr='';
 let voices=[];
 const loadV=()=>{try{voices=speechSynthesis.getVoices()||[]}catch(e){}};
@@ -428,8 +428,12 @@ ${w.fb?.british?`[영국식 교정] ${w.fb.british}\n`:''}${prev?`[앞선 질문
   delete S.fbBusy['q'+id];render();
 }
 function notionText(w){
+  return `# ${nTitle(w)}\n학습일: ${w.date} · 유형: 영작\n핵심 표현: ${nKey(w)}\n\n`+notionBody(w);
+}
+function nTitle(w){return str(w.fb?.title||w.ko||'영작',100)}
+function nKey(w){return (w.fb?.key||[]).map(k=>k.en).join('; ')}
+function notionBody(w){
   const f=w.fb||{},L=[];
-  L.push(`# ${f.title||w.ko||'영작'}`,`학습일: ${w.date} · 유형: 영작`,`핵심 표현: ${(f.key||[]).map(k=>k.en).join(', ')}`,'');
   L.push('## 1. 한글 원문',w.ko||'(없음)','','## 2. 내가 쓴 영어',w.en,'','## 3. 자연스러운 영국식 교정',f.british||'','');
   L.push('## 4. 미국식 표현 차이',...((f.us||[]).length?f.us.map(x=>`- 영국 ${x.uk} / 미국 ${x.us}: ${x.note}`):['- 큰 차이 없음']),'');
   L.push('## 5. 문장별 피드백');
@@ -437,6 +441,37 @@ function notionText(w){
   L.push('','## 6. 추가 질문 및 답변',...((w.qa||[]).length?w.qa.flatMap(x=>[`**Q.** ${x.q}`,x.a,'']):['(없음)','']));
   L.push('## 7. 핵심 표현',...(f.key||[]).map(k=>`- ${k.en}: ${k.ko}`),'','## 8. 복습 문장',...(f.review||[]).map(x=>`- ${x}`));
   return L.join('\n');
+}
+const NDS='42ebdaf7-dac0-816c-bde6-000bdeb4367e';
+function nUrl(x){const m=JSON.stringify(x||'').match(/https:\/\/[a-z.]*notion\.(?:so|com)\/[^"\s\\]*?([0-9a-f]{32})/);return m?m[0]:''}
+async function notionSave(id){
+  const w=S.write.find(x=>x.id===id);if(!w||!mcp)return;
+  S.fbBusy['n'+id]=1;render();
+  const title=nTitle(w),props={'제목':title,'유형':'영작','date:학습일:start':w.date,'date:학습일:is_datetime':0,'핵심 표현':nKey(w)};
+  const body=notionBody(w);let url=(w.notion||'').startsWith('https://')?w.notion:'';
+  try{
+    if(!url){ // 중복 확인: 같은 제목 + 같은 학습일
+      const q=await mcp.callTool('Notion','notion-query-data-sources',{data:{mode:'rows',data_source_url:'collection://'+NDS,limit:5,
+        filter:{type:'group',operator:'and',filters:[{type:'property',property:'제목',propertyType:'title',operator:'string_is',value:{type:'exact',value:title}},
+          {type:'property',property:'학습일',propertyType:'date',operator:'date_is',value:{type:'exact',value:w.date}}]}}},{cache:false});
+      url=(q.payload?.results||[])[0]?.url||'';
+    }
+    if(url){
+      await mcp.callTool('Notion','notion-update-page',{page_id:url,command:'update_properties',properties:props},{cache:false});
+      await mcp.callTool('Notion','notion-update-page',{page_id:url,command:'replace_content',new_str:body,allow_async:false},{cache:false});
+    }else{
+      const r=await mcp.callTool('Notion','notion-create-pages',{parent:{type:'data_source_id',data_source_id:NDS},pages:[{properties:props,content:body}],allow_async:false},{cache:false});
+      url=nUrl(r.payload)||nUrl(r.content);
+    }
+    const {id:_,...rest}=w;await put('writing/'+id,{...rest,notion:url||'saved',notionAt:Date.now()});
+    toast(url?'Notion에 저장했어요':'Notion에 보냈어요. Notion에서 확인해 주세요');
+  }catch(e){
+    const c=e?.code;
+    toast(c==='needs_reauth'?'Notion 다시 연결이 필요해요 (설정 → 커넥터)':c==='server_not_connected'?'Notion이 연결되어 있지 않아요':
+      c==='not_in_manifest'||c==='approval_required'||c==='consent_required'?'Notion 사용을 허락해 주세요':
+      c==='server_unavailable'||c==='upstream_error'?'응답이 없어요. 저장됐는지 Notion에서 먼저 확인해 주세요':'Notion 저장에 실패했어요');
+  }
+  delete S.fbBusy['n'+id];render();
 }
 function fbHTML(w){
   if(S.fbBusy[w.id])return '<div class="fb"><span class="muted">Claude가 첨삭하고 있어요… (20~40초)</span></div>';
@@ -456,7 +491,7 @@ function fbHTML(w){
     ${f.review.length?`<p class="lbl">복습 문장</p><ul class="fx">${f.review.map(x=>`<li>${esc(x)} <button class="link" data-act="say-text" data-t="${esc(x)}" data-acc="GB">듣기</button></li>`).join('')}</ul>`:''}
     <p class="lbl">추가 질문</p>${qa}
     ${S.fbBusy['q'+w.id]?'<p class="muted small">답을 쓰고 있어요…</p>':`<div class="row" style="flex-wrap:nowrap"><input id="q-${esc(w.id)}" data-keep placeholder="예: write English와 write in English 차이?" value="${inp('q-'+w.id)}"><button class="btn" data-act="wr-ask" data-id="${esc(w.id)}" style="flex:none">질문</button></div>`}
-    <div class="row" style="margin-top:10px"><button class="btn" data-act="wr-notion" data-id="${esc(w.id)}">Notion용 복사</button><button class="link" data-act="wr-fb" data-id="${esc(w.id)}">다시 첨삭</button></div>
+    <div class="row" style="margin-top:10px">${mcp?(S.fbBusy['n'+w.id]?'<span class="muted small">Notion에 저장하는 중…</span>':`<button class="btn" data-act="wr-nsave" data-id="${esc(w.id)}">${w.notion?'Notion 다시 저장':'학습 종료 · Notion 저장'}</button>`):''}<button class="${mcp?'link':'btn'}" data-act="wr-notion" data-id="${esc(w.id)}">Notion용 복사</button>${w.notion&&w.notion.startsWith('https://')?`<a class="link" href="${esc(w.notion)}" target="_blank" rel="noopener">Notion에서 보기</a>`:''}<button class="link" data-act="wr-fb" data-id="${esc(w.id)}">다시 첨삭</button></div>
   </div>`;
 }
 function vWrite(d,todayS){
@@ -700,6 +735,7 @@ document.addEventListener('click',async ev=>{
   case'wmode':{const d=today(),cur={...(S.log[d]||{})};delete cur.id;cur.wmode=b.dataset.v;S.log[d]=cur;render();put('log/'+d,cur)}break;
   case'wr-ask':ask(id);break;
   case'wr-notion':{const w=S.write.find(x=>x.id===id);if(!w)break;try{await navigator.clipboard.writeText(notionText(w));toast('복사했어요. Notion 영어 학습 기록에 붙여 넣으세요')}catch(e){toast('복사가 막혀 있어요')}}break;
+  case'wr-nsave':notionSave(id);break;
   case'wr-fb':{const w=S.write.find(x=>x.id===id);if(w)review(id,w)}break;
   case'say-text':stopSpeak();speak(b.dataset.t||'',1,b.dataset.acc==='GB'?'GB':'US');break;
   case'wr-del':await del('writing/'+id);break;
@@ -762,6 +798,7 @@ function start(data){
 async function connect(){
   const timer=setTimeout(()=>{if(!S.ready){S.err='저장된 문장을 불러오지 못했어요. 로그인 상태를 확인하고 다시 열어 주세요.';render()}},10000);
   if(!window.claude?.use){clearTimeout(timer);S.err='Claude에서 열어야 저장된 문장이 보여요.';render();return}
+  claude.use('mcp').then(m=>{mcp=m;if(S.ready)render()}).catch(()=>{});
   claude.use('sample').then(x=>{sample=x;if(S.ready)render()}).catch(()=>{});
   claude.use('tts').then(t=>{tts=t;if(S.ready)render()}).catch(()=>{});
   claude.use('dictation').then(d=>{dic=d;if(S.ready)render();if(!d)return;
