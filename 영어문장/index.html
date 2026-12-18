@@ -131,6 +131,9 @@ textarea{min-height:84px;resize:vertical}
 .prev .pt b{font-size:20px}
 .note{border-left:4px solid var(--hl);padding:4px 0 4px 12px;margin:0 0 12px;white-space:pre-wrap;font-size:15px}
 .sheet ol{padding-left:20px;margin:0 0 12px}
+.fl{display:grid;gap:4px;font-size:14px;font-weight:500;margin-bottom:10px}
+.wq{font-size:19px;font-weight:700;margin:6px 0 10px}
+.wf{border-bottom:1px dashed var(--line);padding:6px 0;margin-bottom:8px}.wf p{margin:0}.wf .e{font-family:Literata,Georgia,serif;font-weight:700;font-size:17px}.wf .k{color:var(--soft);font-size:14px}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
 .toast.show{opacity:1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -181,7 +184,7 @@ const patOf=s=>PATS[((diffDays('2026-12-11',s)%6)+6)%6];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const WD=['일','월','화','수','목','금','토'];
 
-const S={sent:[],exp:[],dict:[],log:{},rev:{},ready:false,err:'',tab:'today',filter:'전체',q:'',shown:5,open:null,check:{},listening:false,heardKey:null,heard:'',partial:''};
+const S={write:[],inp:{},exp:[],dict:[],log:{},rev:{},ready:false,err:'',tab:'today',filter:'전체',q:'',shown:5,open:null,check:{},listening:false,heardKey:null,heard:'',partial:''};
 const Q={mode:'say',list:[],i:0,phase:'idle',picked:null,ok:0,ng:0};
 let db=null,tts=null,dic=null,drillToken=0;
 
@@ -189,7 +192,7 @@ function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');
 const byId=id=>S.sent.find(s=>s.id===id);
 
 /* ---------- speech ---------- */
-const VER='12월 18일 5판';
+const VER='12월 18일 6판';
 let speakErr='';
 let voices=[];
 const loadV=()=>{try{voices=speechSynthesis.getVoices()||[]}catch(e){}};
@@ -332,7 +335,7 @@ function header(){
   $('hdFormula').innerHTML=formulaHTML(p);
 }
 function streak(){
-  const act=d=>{const l=S.log[d];return !!(l&&(l.done||l.quiz||l.said))};
+  const act=d=>{const l=S.log[d];return !!(l&&(l.done||l.quiz||l.said||l.write))};
   let d=today();if(!act(d))d=addDays(d,-1);let n=0;while(act(d)){n++;d=addDays(d,-1)}return n;
 }
 function vToday(){
@@ -343,8 +346,33 @@ function vToday(){
     <button class="btn ${done?'on':'main'}" data-act="done">${done?'오늘 공부 완료!':'오늘 공부 완료하기'}</button></div>`;
   h+=`<h2>아침 예문</h2>`+(am?detail(am):`<div class="empty">${hr<7?'아침 7시에 도착해요':'아직 안 왔어요. 조금 뒤에 다시 열어 보세요'}</div>`);
   h+=`<h2>저녁 예문</h2>`+(pm?detail(pm):`<div class="empty">${hr<19?'저녁 7시에 도착해요':'아직 안 왔어요. 조금 뒤에 다시 열어 보세요'}</div>`);
-  if(other.length)h+=`<h2>오늘 추가한 문장</h2>`+other.map(s=>detail(s)).join('');
   if(!list.length&&S.sent.length)h+=`<h2>가장 최근 예문</h2>`+detail(S.sent[0]);
+  return h+vMine(d,other)+vWrite(d,[am,pm].filter(Boolean));
+}
+const inp=k=>esc(S.inp[k]||'');
+function vMine(d,other){
+  return `<h2>내 예문</h2><div class="card">
+    <p class="small muted">오늘 형식(<b>${patOf(d)}</b> · ${FORM[patOf(d)].f})으로 나만의 문장을 만들어 보세요. 모아보기와 복습 퀴즈에도 들어가요.</p>
+    <label class="fl">영어 문장<textarea id="myEn" data-keep autocapitalize="off" placeholder="예: My plan is to finish it today.">${inp('myEn')}</textarea></label>
+    <label class="fl">한국어 해석<input id="myKo" data-keep value="${inp('myKo')}"></label>
+    <div class="row"><button class="btn main" data-act="my-save">저장</button><button class="link" data-act="my-more">자리·품사까지 자세히 입력</button></div>
+  </div>${other.map(s=>detail(s)).join('')}`;
+}
+function writeHTML(target,mine){const c=compare(target,mine);
+  return `<div class="score">정답과 ${c.score}% 같아요${c.score>=90?' · 아주 좋아요':c.score>=70?' · 거의 다 왔어요':' · 빨간 단어를 확인해 보세요'}</div><div>${c.html}</div><div class="small muted">내가 쓴 것: ${esc(mine)}</div>`}
+function vWrite(d,todayS){
+  const mine=S.write.filter(w=>w.date===d),free=mine.filter(w=>w.mode==='free');
+  const base=todayS.length?todayS:S.sent.filter(s=>s.source!=='직접').slice(0,1);
+  let h=`<h2>영작</h2>`;
+  if(!free.length)h+=base.map(s=>{const w=mine.find(x=>x.mode==='prompt'&&x.sid===s.id);
+    return `<div class="card"><div class="small muted">오늘의 추천 영작 · ${esc(s.pattern)}</div><p class="wq">${esc(s.korean)}</p>
+    ${w?`<div class="heard">${writeHTML(s.english,w.en)}</div><button class="link" data-act="wr-del" data-id="${esc(w.id)}">다시 쓰기</button>`
+    :`<label class="fl">영어로 써 보기<textarea id="wr-${esc(s.id)}" data-keep autocapitalize="off">${inp('wr-'+s.id)}</textarea></label><button class="btn main" data-act="wr-check" data-id="${esc(s.id)}">정답 확인</button>`}</div>`}).join('');
+  h+=`<div class="card"><div class="small muted">${free.length?'오늘 쓴 영작':'쓰고 싶은 말이 있으면 직접 영작해 보세요'}</div>
+    ${free.map(w=>`<div class="wf"><p class="k">${esc(w.ko)}</p><p class="e">${esc(w.en)}</p><button class="link" data-act="wr-del" data-id="${esc(w.id)}">삭제</button></div>`).join('')}
+    <label class="fl">하고 싶은 말 (한국어)<input id="frKo" data-keep value="${inp('frKo')}"></label>
+    <label class="fl">영어로 써 보기<textarea id="frEn" data-keep autocapitalize="off">${inp('frEn')}</textarea></label>
+    <button class="btn main" data-act="fr-save">영작 저장</button></div>`;
   return h;
 }
 function filtered(){
@@ -413,11 +441,11 @@ function vQuiz(){
   </div>`;
 }
 function vLog(){
-  const d=today(),st=streak(),days=Object.keys(S.log).filter(k=>{const l=S.log[k];return l&&(l.done||l.quiz||l.said)});
+  const d=today(),st=streak(),days=Object.keys(S.log).filter(k=>{const l=S.log[k];return l&&(l.done||l.quiz||l.said||l.write)});
   const quizN=Object.values(S.log).reduce((a,l)=>a+(l.quiz||0),0),saidN=Object.values(S.log).reduce((a,l)=>a+(l.said||0),0);
   // calendar: last 12 weeks, Monday start
   const t=parseD(d),back=(t.getDay()+6)%7,start=addDays(d,-back-7*11);let cal=['월','화','수','목','금','토','일'].map(w=>`<span class="h">${w}</span>`).join('');
-  for(let i=0;i<84;i++){const k=addDays(start,i);if(k>d){cal+='<span style="background:none"></span>';continue}const l=S.log[k],on=l&&(l.done||l.quiz||l.said);cal+=`<span class="${on?'on':''} ${k===d?'today':''}" title="${k}">${parseD(k).getDate()}</span>`}
+  for(let i=0;i<84;i++){const k=addDays(start,i);if(k>d){cal+='<span style="background:none"></span>';continue}const l=S.log[k],on=l&&(l.done||l.quiz||l.said||l.write);cal+=`<span class="${on?'on':''} ${k===d?'today':''}" title="${k}">${parseD(k).getDate()}</span>`}
   const boxes=[0,1,2,3,4,5].map(b=>S.sent.filter(s=>(S.rev[s.id]?.box||0)===b).length),total=S.sent.length||1;
   const pc=PATS.map(p=>S.sent.filter(s=>s.pattern===p).length),pmax=Math.max(1,...pc);
   return `<h2>공부 기록</h2>
@@ -444,9 +472,9 @@ function render(){
   document.querySelectorAll('#tabs button').forEach(b=>{if(b.dataset.v===S.tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   const v=$('view');
   if(!S.ready){v.innerHTML=S.err?`<div class="empty">${esc(S.err)}</div>`:'<p class="muted">불러오는 중…</p>';return}
-  const focusQ=document.activeElement?.id==='q',pos=focusQ?document.activeElement.selectionStart:0;
+  const ae=document.activeElement,fid=ae&&ae.id&&v.contains(ae)?ae.id:null;let pos=null;try{pos=ae.selectionStart}catch(e){}
   v.innerHTML={today:vToday,list:vList,explain:vExplain,quiz:vQuiz,log:vLog}[S.tab]();
-  if(focusQ&&$('q')){$('q').focus();$('q').setSelectionRange(pos,pos)}
+  if(fid&&$(fid)){$(fid).focus();try{if(pos!=null)$(fid).setSelectionRange(pos,pos)}catch(e){}}
   updMic();
 }
 
@@ -531,7 +559,7 @@ document.addEventListener('submit',async ev=>{
 });
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeSheet()});
-document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;S.shown=5;render()}
+document.addEventListener('input',e=>{if(e.target.hasAttribute?.('data-keep'))S.inp[e.target.id]=e.target.value;if(e.target.id==='q'){S.q=e.target.value;S.shown=5;render()}
   if(e.target.closest('#fSent')){updPrev();S.draft={id:$('fSent').dataset.id,data:readForm()}}});
 document.addEventListener('change',e=>{if(e.target.closest('#fSent')){updPrev();S.draft={id:$('fSent').dataset.id,data:readForm()}}});
 
@@ -558,6 +586,14 @@ document.addEventListener('click',async ev=>{
   case'more':S.shown+=10;render();break;
   case'open':S.open=S.open===id?null:id;render();break;
   case'acc-phone':phoneAcc=!phoneAcc;try{localStorage.setItem('acc-phone',phoneAcc?'1':'0')}catch(e){}render();toast(phoneAcc?'휴대폰 억양 음성을 써요. 무음 모드를 꺼 주세요':'Claude 음성을 써요');break;
+  case'my-save':{const d=today(),en=(S.inp.myEn||'').trim();if(!en){toast('영어 문장을 적어 주세요');break}const p=patOf(d);
+    if(await put('sentences/u-'+Date.now(),{english:en,korean:(S.inp.myKo||'').trim(),pattern:p,structure:FORM[p].f,form:'',source:'직접',date:d,slot:'my',ts:Date.now()})){S.inp.myEn='';S.inp.myKo='';render();toast('내 예문을 저장했어요')}}break;
+  case'my-more':{const d=today();sentForm({english:S.inp.myEn||'',korean:S.inp.myKo||'',pattern:patOf(d),structure:FORM[patOf(d)].f,source:'직접',date:d},'');S.inp.myEn='';S.inp.myKo=''}break;
+  case'wr-check':{const v=(S.inp['wr-'+id]||'').trim();if(!v){toast('영어로 먼저 써 주세요');break}
+    if(s&&await put('writing/w-'+Date.now(),{date:today(),mode:'prompt',sid:s.id,ko:s.korean||'',en:v,score:compare(s.english,v).score,ts:Date.now()})){delete S.inp['wr-'+id];logBump('write')}}break;
+  case'fr-save':{const en=(S.inp.frEn||'').trim();if(!en){toast('영어로 써 주세요');break}
+    if(await put('writing/w-'+Date.now(),{date:today(),mode:'free',ko:(S.inp.frKo||'').trim(),en,pattern:patOf(today()),ts:Date.now()})){S.inp.frKo='';S.inp.frEn='';logBump('write');toast('영작을 저장했어요')}}break;
+  case'wr-del':await del('writing/'+id);break;
   case'play':if(s){stopSpeak();const a=takeAcc();toast(`${ACC[a]} 발음`);speak(s.english,Number(b.dataset.rate),a)}break;
   case'playdlg':if(s?.dialogue?.length){stopSpeak();speakDialogue(s.dialogue)}break;
   case'say':if(s)listen(b.dataset.key,s.english);break;
@@ -608,10 +644,10 @@ addEventListener('claude:export',e=>e.detail.setRows('#view',S.sent.map(s=>({'�
 function start(data){
   const h=location.hash.slice(1);
   S.tab=['today','list','explain','quiz','log'].includes(h)?h:(data?.tab||'today');
-  if(data?.filter)S.filter=data.filter;if(data?.q)S.q=data.q;
+  if(data?.inp)S.inp=data.inp;if(data?.filter)S.filter=data.filter;if(data?.q)S.q=data.q;
   render();
   if(data?.draft?.data){sentForm(data.draft.data,data.draft.id);S.draft=data.draft}
-  window.claude?.hot?.snapshot?.(()=>({tab:S.tab,filter:S.filter,q:S.q,draft:S.draft||null}));
+  window.claude?.hot?.snapshot?.(()=>({inp:S.inp,tab:S.tab,filter:S.filter,q:S.q,draft:S.draft||null}));
   connect();
 }
 async function connect(){
@@ -625,13 +661,14 @@ async function connect(){
   }).catch(()=>{});
   db=await claude.use('db').catch(()=>null);
   if(!db){clearTimeout(timer);S.err='로그인하면 저장된 문장이 보여요.';render();return}
-  let got=0;const need=5;
+  let got=0;const need=6;
   const mark=()=>{if(++got>=need&&!S.ready){S.ready=true;clearTimeout(timer)}render()};
   const sub=(col,fn)=>{let first=true;db.collection(col).onSnapshot(snap=>{fn(snap.docs.map(d=>({...d.data(),id:d.id})));if(first){first=false;mark()}else render()},err=>{clearTimeout(timer);S.err='불러오기 오류: '+(err?.message||err?.code||'');render()})};
   sub('sentences',l=>{S.sent=l.sort((a,b)=>(b.ts||0)-(a.ts||0))});
   sub('explanations',l=>{S.exp=l});
   sub('dict',l=>{S.dict=l.sort((a,b)=>(a.ts||0)-(b.ts||0))});
   sub('log',l=>{S.log=Object.fromEntries(l.map(x=>[x.id,x]))});
+  sub('writing',l=>{S.write=l.sort((a,b)=>(a.ts||0)-(b.ts||0))});
   sub('review',l=>{S.rev=Object.fromEntries(l.map(x=>[x.id,x]))});
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
