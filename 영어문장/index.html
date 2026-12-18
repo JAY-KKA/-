@@ -196,7 +196,7 @@ function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');
 const byId=id=>S.sent.find(s=>s.id===id);
 
 /* ---------- speech ---------- */
-const VER='12월 18일 7판';
+const VER='12월 18일 8판';
 let speakErr='';
 let voices=[];
 const loadV=()=>{try{voices=speechSynthesis.getVoices()||[]}catch(e){}};
@@ -413,17 +413,21 @@ function fbHTML(w){
 function vWrite(d,todayS){
   const mine=S.write.filter(w=>w.date===d),free=mine.filter(w=>w.mode==='free');
   const base=todayS.length?todayS:S.sent.filter(s=>s.source!=='직접').slice(0,1);
+  const mode=S.log[d]?.wmode||(free.length?'free':mine.some(w=>w.mode==='prompt')?'rec':'');
   let h=`<h2>영작</h2>`;
-  if(!free.length)h+=base.map(s=>{const w=mine.find(x=>x.mode==='prompt'&&x.sid===s.id);
+  if(!mode)return h+`<div class="card"><p class="wq">오늘 영작은 어떻게 할까요?</p>
+    <div class="row"><button class="btn main" data-act="wmode" data-v="free">내가 쓸 문장 있어요</button><button class="btn" data-act="wmode" data-v="rec">추천해 주세요</button></div></div>`;
+  h+=`<div class="row" style="justify-content:space-between;margin:-4px 0 8px"><span class="small muted">오늘은 ${mode==='free'?'직접 영작':'추천 영작'}</span>
+    <button class="link" data-act="wmode" data-v="${mode==='free'?'rec':'free'}">${mode==='free'?'추천 영작으로 바꾸기':'직접 영작으로 바꾸기'}</button></div>`;
+  if(mode==='rec')return h+base.map(s=>{const w=mine.find(x=>x.mode==='prompt'&&x.sid===s.id);
     return `<div class="card"><div class="small muted">오늘의 추천 영작 · ${esc(s.pattern)}</div><p class="wq">${esc(s.korean)}</p>
     ${w?`<div class="heard">${writeHTML(s.english,w.en)}</div>${fbHTML(w)}<button class="link" data-act="wr-del" data-id="${esc(w.id)}">다시 쓰기</button>`
-    :`<label class="fl">영어로 써 보기<textarea id="wr-${esc(s.id)}" data-keep autocapitalize="off">${inp('wr-'+s.id)}</textarea></label><button class="btn main" data-act="wr-check" data-id="${esc(s.id)}">정답 확인</button>`}</div>`}).join('');
-  h+=`<div class="card"><div class="small muted">${free.length?'오늘 쓴 영작':'쓰고 싶은 말이 있으면 직접 영작해 보세요'}</div>
+    :`<label class="fl">영어로 써 보기<textarea id="wr-${esc(s.id)}" data-keep autocapitalize="off">${inp('wr-'+s.id)}</textarea></label><button class="btn main" data-act="wr-check" data-id="${esc(s.id)}">정답 확인</button>`}</div>`}).join('')||'<div class="empty">추천할 예문이 아직 없어요</div>';
+  return h+`<div class="card">
     ${free.map(w=>`<div class="wf"><p class="k">${esc(w.ko)}</p><p class="e">${esc(w.en)}</p>${fbHTML(w)}<button class="link" data-act="wr-del" data-id="${esc(w.id)}">삭제</button></div>`).join('')}
     <label class="fl">하고 싶은 말 (한국어)<input id="frKo" data-keep value="${inp('frKo')}"></label>
     <label class="fl">영어로 써 보기<textarea id="frEn" data-keep autocapitalize="off">${inp('frEn')}</textarea></label>
-    <button class="btn main" data-act="fr-save">영작 저장</button></div>`;
-  return h;
+    <button class="btn main" data-act="fr-save">${free.length?'한 문장 더 저장':'영작 저장'}</button></div>`;
 }
 function filtered(){
   const q=S.q.trim().toLowerCase();
@@ -644,6 +648,7 @@ document.addEventListener('click',async ev=>{
   case'fr-save':{const en=(S.inp.frEn||'').trim();if(!en){toast('영어로 써 주세요');break}
     const wid='w-'+Date.now(),w={date:today(),mode:'free',ko:(S.inp.frKo||'').trim(),en,pattern:patOf(today()),ts:Date.now()};
     if(await put('writing/'+wid,w)){S.inp.frKo='';S.inp.frEn='';logBump('write');toast('영작을 저장했어요');review(wid,w)}}break;
+  case'wmode':{const d=today(),cur={...(S.log[d]||{})};delete cur.id;cur.wmode=b.dataset.v;S.log[d]=cur;render();put('log/'+d,cur)}break;
   case'wr-fb':{const w=S.write.find(x=>x.id===id);if(w)review(id,w)}break;
   case'say-text':stopSpeak();speak(b.dataset.t||'',1,b.dataset.acc==='GB'?'GB':'US');break;
   case'wr-del':await del('writing/'+id);break;
