@@ -75,7 +75,7 @@ Claude Code가 이 폴더에서 작업할 때 항상 먼저 읽는 규칙 파일
 
 ## 스킬
 - **ukbook-aeo-geo** (`.claude/skills/ukbook-aeo-geo/SKILL.md`): 욱북 글을 AI 검색(AEO·GEO)에 인용되기 쉽게 쓰는 원칙. 점검표는 빼기로 했고, "제목에 실제로 물을 말 넣기"는 참고만 해요. 이 폴더의 Claude Code에서는 자동으로 쓸 수 있어요.
-  - claude.ai 채팅에서도 쓰려면 `스킬/ukbook-aeo-geo.zip`을 claude.ai 설정의 스킬에 직접 올려야 해요. 스킬 내용을 바꾸면 zip도 다시 만들어요.
+  - **claude.ai에도 올렸어요 (2026-12-18 확인, 최신 버전과 내용 같음).** 일반 채팅에서도 쓸 수 있어요. 스킬 내용을 바꾸면 `스킬/ukbook-aeo-geo.zip`을 다시 만들어서 다시 올려야 해요.
   - 초안 메이커의 RULES·BOOK_RULES와 내용을 맞춰 둬요.
 
 ## 나중에 할 것
