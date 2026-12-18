@@ -130,6 +130,7 @@ textarea{min-height:84px;resize:vertical}
 .prev{background:var(--zone);border-radius:10px;padding:10px;margin-bottom:8px}
 .prev .pt b{font-size:20px}
 .note{border-left:4px solid var(--hl);padding:4px 0 4px 12px;margin:0 0 12px;white-space:pre-wrap;font-size:15px}
+.sheet ol{padding-left:20px;margin:0 0 12px}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
 .toast.show{opacity:1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -188,13 +189,20 @@ function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');
 const byId=id=>S.sent.find(s=>s.id===id);
 
 /* ---------- speech ---------- */
+const VER='12월 18일 3판';
+let speakErr='';
+function phoneSpeak(text,rate){return new Promise(r=>{
+  if(!('speechSynthesis' in window)){speakErr='휴대폰 음성 없음';toast('이 화면에서는 소리를 낼 수 없어요');return r(false)}
+  const u=new SpeechSynthesisUtterance(text);u.lang='en-US';
+  const vs=speechSynthesis.getVoices(),v=vs.find(x=>/^en[-_]US/i.test(x.lang))||vs.find(x=>/^en/i.test(x.lang));if(v)u.voice=v;
+  u.rate=rate<1?0.7:0.95;let done=false;
+  const fin=ok=>{if(done)return;done=true;clearTimeout(t);r(ok)},t=setTimeout(()=>fin(true),text.length*120+5000);
+  u.onend=()=>fin(true);u.onerror=e=>{speakErr='휴대폰 음성 오류: '+(e.error||'알 수 없음');if(e.error!=='interrupted'&&e.error!=='canceled')toast('소리가 나지 않았어요 ('+(e.error||'오류')+')');fin(false)};
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+})}
 async function speak(text,rate=1){
-  if(tts){try{await tts.speak(text,{rate,language:'en'});return true}catch(e){if(e&&(e.code==='viewer_stopped'||e.code==='busy'))return false}}
-  return new Promise(r=>{
-    if(!('speechSynthesis' in window)){toast('이 화면에서는 소리를 낼 수 없어요');return r(false)}
-    const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=rate<1?0.7:0.95;
-    u.onend=()=>r(true);u.onerror=()=>r(false);speechSynthesis.cancel();speechSynthesis.speak(u);
-  });
+  if(tts){try{await tts.speak(text,{rate,language:'en'});return true}catch(e){const c=e?.code||e?.message||'오류';if(c==='viewer_stopped'||c==='busy')return false;speakErr='Claude 음성 오류: '+c;toast('Claude 음성이 안 돼서 휴대폰 음성으로 읽어요')}}
+  return phoneSpeak(text,rate);
 }
 function stopSpeak(){try{tts?.stop()}catch(e){}try{speechSynthesis?.cancel()}catch(e){}}
 async function speakDialogue(lines){
@@ -219,10 +227,19 @@ function heardHTML(target,heard,live){
   return `<div class="score">${live?'듣는 중':'일치율'} ${c.score}%${!live?(c.score>=90?' · 아주 좋아요':c.score>=70?' · 거의 다 왔어요':' · 빨간 단어를 다시 들어 보세요'):''}</div><div>${c.html}</div><div class="small muted">내가 말한 것: ${esc(heard)}</div>`;
 }
 function listen(key,target){
-  if(!dic){toast('이 화면에서는 마이크를 쓸 수 없어요. 크롬이나 Claude 앱에서 열어 주세요');return}
+  if(!dic){typeCheck(key,target);return}
   if(S.listening){dic.stop().catch(()=>{});return}
   S.heardKey=key;S.heardTarget=target;S.heard='';S.partial='';
   dic.start().catch(e=>{S.listening=false;updMic();toast(e&&e.code==='not_granted'?'마이크 사용이 꺼져 있어요':'마이크를 시작하지 못했어요')});
+}
+function typeCheck(key,target){
+  S.sayKey=key;S.sayTarget=target;
+  openSheet(`<form id="fSay"><h2>내 발음 체크</h2>
+  <p class="muted">이 화면에서는 바로 녹음이 안 돼서 <b>키보드 마이크</b>로 해요.</p>
+  <ol class="small"><li>아래 칸을 눌러요</li><li>키보드를 <b>영어(English)</b>로 바꿔요</li><li>키보드의 마이크 버튼을 누르고 문장을 말해요</li><li>[확인]을 눌러요</li></ol>
+  <label>내가 말한 문장<textarea id="sayT" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="여기를 누르고 키보드 마이크로 말해요"></textarea></label>
+  <div class="heard" id="sayR"></div>
+  <div class="row"><button class="btn main" type="submit">확인</button><button class="btn" type="button" data-act="close">닫기</button></div></form>`);
 }
 function updHeard(live){
   const el=document.querySelector(`[data-heard="${CSS.escape(S.heardKey||'')}"]`);
@@ -296,7 +313,7 @@ function detail(s,opts={}){
 /* ---------- views ---------- */
 function header(){
   const d=today(),p=patOf(d),dt=parseD(d);
-  $('hdDate').textContent=`${dt.getMonth()+1}월 ${dt.getDate()}일 ${WD[dt.getDay()]}요일`;
+  $('hdDate').textContent=`${dt.getMonth()+1}월 ${dt.getDate()}일 ${WD[dt.getDay()]}요일 · 앱 ${VER}`;
   $('hdTitle').textContent=`오늘은 ${p}`;
   $('hdSub').textContent=`${FORM[p].f} · 아침 7시, 저녁 7시에 새 예문이 와요`;
   $('hdFormula').innerHTML=formulaHTML(p);
@@ -400,6 +417,10 @@ function vLog(){
   <div class="card"><h3 style="margin-top:0">최근 12주</h3><div class="cal">${cal}</div><p class="small muted">완료 버튼, 발음 체크, 퀴즈 중 하나라도 하면 칠해져요.</p></div>
   <div class="card"><h3 style="margin-top:0">복습 단계</h3><div class="bars">${boxes.map((n,b)=>`<div class="bar"><span>${b?b+'단계':'아직 안 함'}</span><span class="t"><span style="width:${n/total*100}%"></span></span><span>${n}</span></div>`).join('')}</div>
   <p class="small muted">5단계까지 오르면 거의 외운 문장이에요.</p></div>
+  <div class="card"><h3 style="margin-top:0">이 기기에서 되는 기능</h3>
+    <p>앱 버전: <b>${VER}</b></p>
+    <p>발음 듣기: <b>${tts?'Claude 음성':('speechSynthesis' in window)?'휴대폰 기본 음성':'안 됨'}</b>${speakErr?`<br><span class="small" style="color:var(--v)">${esc(speakErr)}</span>`:''}</p>
+    <p>내 발음 체크: <b>${dic?'바로 녹음':'키보드 마이크로 입력'}</b></p></div>
   <div class="card"><h3 style="margin-top:0">형식별 문장 수</h3><div class="bars">${PATS.map((p,i)=>`<div class="bar"><span>${p}</span><span class="t"><span style="width:${pc[i]/pmax*100}%"></span></span><span>${pc[i]}</span></div>`).join('')}</div></div>`;
 }
 function render(){
@@ -472,6 +493,12 @@ function expForm(e){
 }
 document.addEventListener('submit',async ev=>{
   ev.preventDefault();const f=ev.target;
+  if(f.id==='fSay'){
+    const heard=$('sayT').value.trim();if(!heard){toast('말한 문장이 비어 있어요');return}
+    const c=compare(S.sayTarget,heard);S.check[S.sayKey]={heard,score:c.score};logBump('said');
+    if(S.sayKey==='quiz'){Q.heard=heard;Q.score=c.score}
+    $('sayR').innerHTML=heardHTML(S.sayTarget,heard,false);render();return;
+  }
   if(f.id==='fSent'){
     const id=f.dataset.id||('u-'+Date.now()),old=byId(id)||{};
     const data={...old,...readForm(),ts:old.ts||Date.now()};
@@ -573,8 +600,8 @@ function start(data){
 async function connect(){
   const timer=setTimeout(()=>{if(!S.ready){S.err='저장된 문장을 불러오지 못했어요. 로그인 상태를 확인하고 다시 열어 주세요.';render()}},10000);
   if(!window.claude?.use){clearTimeout(timer);S.err='Claude에서 열어야 저장된 문장이 보여요.';render();return}
-  claude.use('tts').then(t=>{tts=t}).catch(()=>{});
-  claude.use('dictation').then(d=>{dic=d;if(!d)return;
+  claude.use('tts').then(t=>{tts=t;if(S.ready)render()}).catch(()=>{});
+  claude.use('dictation').then(d=>{dic=d;if(S.ready)render();if(!d)return;
     d.onPartial(({text})=>{S.partial=text;updHeard(true)});
     d.onFinal(({text})=>{S.heard=(S.heard+' '+text).trim();S.partial='';updHeard(true)});
     d.onState(({state})=>{const was=S.listening;S.listening=state==='listening';updMic();if(was&&!S.listening)finishHeard();if(S.listening)updHeard(true)});
