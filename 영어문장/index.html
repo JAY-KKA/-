@@ -189,7 +189,7 @@ function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');
 const byId=id=>S.sent.find(s=>s.id===id);
 
 /* ---------- speech ---------- */
-const VER='12월 18일 4판';
+const VER='12월 18일 5판';
 let speakErr='';
 let voices=[];
 const loadV=()=>{try{voices=speechSynthesis.getVoices()||[]}catch(e){}};
@@ -207,10 +207,13 @@ function phoneSpeak(text,rate,acc='US'){return new Promise(r=>{
   u.onend=()=>fin(true);u.onerror=e=>{speakErr='휴대폰 음성 오류: '+(e.error||'알 수 없음');if(e.error!=='interrupted'&&e.error!=='canceled')toast('소리가 나지 않았어요 ('+(e.error||'오류')+')');fin(false)};
   speechSynthesis.cancel();speechSynthesis.speak(u);
 })}
-/* 미국·영국 발음을 확실히 나누려고, 휴대폰에 그 발음의 음성이 있으면 그걸 쓰고 없으면 Claude 음성에 언어(en-US/en-GB)를 지정해요 */
+/* 기본은 Claude 음성(무음 모드에서도 나와요). '휴대폰 억양 음성'을 켜면 휴대폰의 미국·영국 음성을 써요(무음 모드에선 안 나와요). */
+let phoneAcc=false;try{phoneAcc=localStorage.getItem('acc-phone')==='1'}catch(e){}
 async function speak(text,rate=1,acc='US'){
-  if(voiceFor(acc)||!tts)return phoneSpeak(text,rate,acc);
-  try{await tts.speak(text,{rate,language:acc==='GB'?'en-GB':'en-US'});return true}catch(e){const c=e?.code||e?.message||'오류';if(c==='viewer_stopped'||c==='busy')return false;speakErr='Claude 음성 오류: '+c;toast('Claude 음성이 안 돼서 휴대폰 음성으로 읽어요')}
+  if(tts&&!(phoneAcc&&voiceFor(acc))){
+    try{await tts.speak(text,{rate,voice:acc==='GB'?'glassy':'airy',language:acc==='GB'?'en-GB':'en-US'});return true}
+    catch(e){const c=e?.code||e?.message||'오류';if(c==='viewer_stopped'||c==='busy')return false;speakErr='Claude 음성 오류: '+c;toast('Claude 음성이 안 돼서 휴대폰 음성으로 읽어요')}
+  }
   return phoneSpeak(text,rate,acc);
 }
 function stopSpeak(){try{tts?.stop()}catch(e){}try{speechSynthesis?.cancel()}catch(e){}}
@@ -429,7 +432,10 @@ function vLog(){
   <p class="small muted">5단계까지 오르면 거의 외운 문장이에요.</p></div>
   <div class="card"><h3 style="margin-top:0">이 기기에서 되는 기능</h3>
     <p>앱 버전: <b>${VER}</b></p>
-    <p>미국 발음: <b>${voiceFor('US')?'휴대폰 음성 ('+esc(voiceFor('US').name)+')':tts?'Claude 음성':('speechSynthesis' in window)?'휴대폰 기본 음성':'안 됨'}</b><br>영국 발음: <b>${voiceFor('GB')?'휴대폰 음성 ('+esc(voiceFor('GB').name)+')':tts?'Claude 음성 (영국 억양이 안 나올 수 있어요)':('speechSynthesis' in window)?'휴대폰 기본 음성 (영국 억양이 안 나올 수 있어요)':'안 됨'}</b>${speakErr?`<br><span class="small" style="color:var(--v)">${esc(speakErr)}</span>`:''}</p>
+    <p>발음 듣기: <b>${tts&&!phoneAcc?'Claude 음성 (무음 모드에서도 나와요)':('speechSynthesis' in window)?'휴대폰 음성 (무음 모드에선 안 나와요)':'안 됨'}</b>${speakErr?`<br><span class="small" style="color:var(--v)">${esc(speakErr)}</span>`:''}</p>
+    <p class="small muted">휴대폰에 있는 억양 음성: 미국 ${voiceFor('US')?esc(voiceFor('US').name):'없음'} · 영국 ${voiceFor('GB')?esc(voiceFor('GB').name):'없음'}</p>
+    <div class="row" style="margin-bottom:10px"><button class="btn ${phoneAcc?'on':''}" data-act="acc-phone">휴대폰 억양 음성 ${phoneAcc?'켜짐':'꺼짐'}</button></div>
+    <p class="small muted">Claude 음성은 영국 억양이 약할 수 있어요. 진짜 미국·영국 억양으로 듣고 싶으면 켜세요. 대신 무음 모드를 꺼야 소리가 나요.</p>
     <p>내 발음 체크: <b>${dic?'바로 녹음':'키보드 마이크로 입력'}</b></p></div>
   <div class="card"><h3 style="margin-top:0">형식별 문장 수</h3><div class="bars">${PATS.map((p,i)=>`<div class="bar"><span>${p}</span><span class="t"><span style="width:${pc[i]/pmax*100}%"></span></span><span>${pc[i]}</span></div>`).join('')}</div></div>`;
 }
@@ -551,6 +557,7 @@ document.addEventListener('click',async ev=>{
   case'filter':S.filter=b.dataset.v;S.shown=5;render();break;
   case'more':S.shown+=10;render();break;
   case'open':S.open=S.open===id?null:id;render();break;
+  case'acc-phone':phoneAcc=!phoneAcc;try{localStorage.setItem('acc-phone',phoneAcc?'1':'0')}catch(e){}render();toast(phoneAcc?'휴대폰 억양 음성을 써요. 무음 모드를 꺼 주세요':'Claude 음성을 써요');break;
   case'play':if(s){stopSpeak();const a=takeAcc();toast(`${ACC[a]} 발음`);speak(s.english,Number(b.dataset.rate),a)}break;
   case'playdlg':if(s?.dialogue?.length){stopSpeak();speakDialogue(s.dialogue)}break;
   case'say':if(s)listen(b.dataset.key,s.english);break;
