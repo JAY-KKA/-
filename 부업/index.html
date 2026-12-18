@@ -70,7 +70,7 @@ td{border-bottom:1px solid var(--line);padding:10px 8px 10px 0;vertical-align:to
 .chk.done .t{color:var(--mut);text-decoration:line-through}
 .chk .k{font-size:12px;color:var(--acc);border:1px solid currentColor;border-radius:4px;padding:0 5px;margin-right:6px}
 .week td:first-child{white-space:nowrap;font-weight:500}
-form.log{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:end;margin:0 0 14px}
+form.log{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:10px;align-items:end;margin:0 0 14px}
 form.log label{font-size:13px;color:var(--mut);display:block}
 form.log input{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 button{font:inherit;font-weight:500;border:0;border-radius:8px;padding:10px 16px;background:var(--acc);color:#fff;cursor:pointer;min-height:44px}
@@ -95,6 +95,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border-top:1px solid var(--line);margin-top:22px}
 .mini div{padding:12px 12px 12px 0}
 .mini div+div{padding-left:12px;border-left:1px solid var(--line)}
+.mini .wide{grid-column:1/-1;border-left:0!important;padding-left:0!important;border-top:1px solid var(--line)}
 .mini .l{font-size:13px;color:var(--mut)}.mini .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
 ul.next{list-style:none;padding:0;margin:0}
 ul.next li{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
@@ -105,13 +106,18 @@ ul.next .dt{flex:none;width:86px;font-size:14px;color:var(--mut);font-variant-nu
 .drow.dn .tl{color:var(--mut);text-decoration:line-through}
 .sb{background:none;border:1px solid var(--line);color:var(--mut);min-height:36px;padding:4px 10px;font-size:14px}
 .sb.on{color:var(--acc);border-color:var(--acc);font-weight:700}
+.orow{display:grid;grid-template-columns:86px auto minmax(0,1fr) minmax(0,1.2fr);gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.orow input{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.orow a{color:var(--acc)}
+.ob{font-size:12px;border:1px solid currentColor;border-radius:4px;padding:0 5px;color:var(--acc);white-space:nowrap}
+@media(max-width:760px){.orow{grid-template-columns:auto minmax(0,1fr)}.orow .od{grid-column:1/-1;font-size:13px;color:var(--mut)}.orow input{grid-column:1/-1}}
 .dhead{font-size:14px;color:var(--mut);margin:18px 0 2px;font-weight:500}
-form.add{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto auto;gap:8px;align-items:center;margin:14px 0 6px}
+form.add{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto auto auto;gap:8px;align-items:center;margin:14px 0 6px}
 form.add input[type=text],form.add input[type=date]{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
 form.add label{font-size:14px;white-space:nowrap}
 select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 @media(max-width:760px){.drow{grid-template-columns:minmax(0,1fr) auto auto}.drow input[type=date]{grid-column:1/-1}form.add{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}form.add input[type=text]{grid-column:1/-1}.mini div+div{border-left:0;padding-left:0}}
-@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.f1+.f1{border-left:0;padding-left:0}.f1{border-bottom:1px solid var(--line)}form.log{grid-template-columns:repeat(3,minmax(0,1fr))}form.log button{grid-column:1/-1}}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.f1+.f1{border-left:0;padding-left:0}.f1{border-bottom:1px solid var(--line)}form.log{grid-template-columns:repeat(2,minmax(0,1fr))}form.log button{grid-column:1/-1}}
 @media(max-width:600px){table{font-size:14px}}
 </style>
 </head>
@@ -127,9 +133,10 @@ select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:
 <div class="mini">
   <div><div class="l">계획대로 한 비율 (최근 7일)</div><div class="v" id="rate">-</div></div>
   <div><div class="l">하루 할 일 개수</div><div class="v" id="limV">1개</div></div>
-  <div><div class="l">90일 목표 체크</div><div class="v" id="msV">0 / 0</div></div>
+  <div class="wide"><div class="l">이번 주 결과물</div><div class="v" id="outV">-</div></div>
 </div>
 <p class="note" id="rateTip" style="margin:6px 0 0"></p>
+<p class="note" id="outTip" style="margin:2px 0 0">주간 목표: 블로그 2개, 인스타 3개</p>
 <h3 style="margin:28px 0 4px">다음 할 일</h3>
 <ul class="next" id="nextL"></ul>
 </div>
@@ -149,16 +156,17 @@ select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:
 <div class="strip" id="strip" aria-hidden="true"></div>
 <div class="stripl"><span>12/21</span><span>1단계 · 2단계 · 3단계</span><span>3/21</span></div>
 
-<nav class="toc" aria-label="목차"><a href="#days">날짜별 할 일</a><a href="#plan">90일 목표</a><a href="#account">계정 콘셉트</a><a href="#posts">첫 게시물 10개</a><a href="#routine">주간 루틴</a><a href="#kit">숙박 키트</a><a href="#log">매주 기록</a><a href="#rules">지킬 것</a></nav>
+<nav class="toc" aria-label="목차"><a href="#days">날짜별 할 일</a><a href="#outs">결과물</a><a href="#plan">90일 목표</a><a href="#channels">블로그와 인스타</a><a href="#account">계정 콘셉트</a><a href="#posts">첫 게시물 10개</a><a href="#routine">주간 루틴</a><a href="#kit">숙박 키트</a><a href="#log">매주 기록</a><a href="#rules">지킬 것</a></nav>
 
 <section id="days">
 <h2>날짜별 할 일</h2>
-<p class="sub">[오늘] 화면에 나오는 할 일이에요. 날짜를 바꾸거나, ★로 중요한 일을 표시하거나, 새로 추가할 수 있어요. 처음 2주(12/21~1/3)만 채웠고, 1주차가 끝나면 같이 다음 주를 채워요.</p>
+<p class="sub">[오늘] 화면에 나오는 할 일이에요. 날짜를 바꾸거나, ★로 중요한 일을 표시하거나, 새로 추가할 수 있어요. 처음 2주(12/19~1/3)만 채웠고, 1주차가 끝나면 같이 다음 주를 채워요. 글을 다 쓰면 아래 "결과물"에 링크를 붙여 두세요.</p>
 <p style="margin:0 0 6px"><label for="limS">하루 할 일 개수 </label><select id="limS"><option value="1">1개</option><option value="2">2개</option><option value="3">3개</option></select> <span class="note">계획대로 한 비율이 80%를 넘으면 늘려 보세요.</span></p>
 <p class="note" style="margin:0 0 4px">못 한 일은 이렇게 옮겨져요: <b>★ 중요한 일</b>은 바로 다음 날, 나머지는 쉬는 날(금요일)을 빼고 계획의 첫 빈자리에 끼워 넣어요.</p>
 <form class="add" id="addF">
   <input type="text" id="aT" placeholder="할 일 (예: 게시물 6 올리기)" aria-label="할 일">
   <input type="date" id="aD" aria-label="날짜 (비우면 빈자리에 자동)">
+  <select id="aO" aria-label="종류"><option value="">기타</option><option value="blog">블로그</option><option value="insta">인스타</option><option value="kit">키트</option></select>
   <label><input type="checkbox" id="aI"> ★ 중요</label>
   <button type="submit">추가</button>
 </form>
@@ -166,10 +174,38 @@ select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:
 <div id="dList"></div>
 </section>
 
+<section id="outs">
+<h2>결과물</h2>
+<p class="sub">블로그 글, 인스타 게시물, 키트 시트처럼 손에 남는 것들이에요. [오늘]에서 "다 했어요"를 누르면 여기에 쌓여요. 링크를 붙여 두면 나중에 반응 좋은 글을 찾기 쉬워요.</p>
+<div class="figs" style="margin-bottom:14px">
+  <div class="f1"><div class="l">블로그 글</div><div class="v" id="oB">0개</div><div class="s">90일 목표 26개 (주 2개)</div></div>
+  <div class="f1"><div class="l">인스타 게시물</div><div class="v" id="oI">0개</div><div class="s">90일 목표 39개 (주 3개)</div></div>
+  <div class="f1"><div class="l">키트 시트</div><div class="v" id="oK">0개</div><div class="s">90일 목표 4개</div></div>
+</div>
+<div id="oList"></div>
+</section>
+
 <section id="plan">
 <h2>90일 목표 체크</h2>
 <p class="sub">큰 목표들이에요. 날짜별 할 일을 하다 보면 하나씩 채워져요. 끝낼 때마다 체크하면 내 계정에 저장돼요.</p>
 <div id="phases"></div>
+</section>
+
+<section id="channels">
+<h2>블로그는 출발점, 인스타는 주력</h2>
+<p class="sub">글은 전부 욱북 블로그에 먼저 올리고, 그중 아이와 관련된 글만 인스타용으로 다시 만들어 올려요. 유튜브는 지금은 안 해요.</p>
+<div class="two">
+<div>
+<h3>욱북 블로그 (ukbook24)</h3>
+<p style="margin:0 0 8px">주제는 그대로예요: 후기, 독서, 여행, 검색이 잘되는 글. 여기에 <b>'아빠육아' 카테고리</b>를 새로 만들어 육아템과 아이랑 간 곳을 모아요.</p>
+<p class="note" style="margin:0">지금 글 12개 중 조회수가 높은 건 기기 후기예요(스마트워치 2,986회, 아이폰 882회). "제품명 + 실사용 기간 + 솔직 리뷰" 형식이 검색에 잘 걸렸어요. 육아템 후기도 이 형식으로 써요. 예전 글에는 아이 관련 글이 거의 없어서, 아이 글은 새로 써요.</p>
+</div>
+<div class="panel">
+<h3>한 주 흐름</h3>
+<p style="margin:0">월 블로그(아이 글) → 화 같은 글을 인스타로 → 목 블로그(자유 주제) → 일 인스타(아빠 일상, 릴스)</p>
+<p class="note" style="margin:8px 0 0">결과: 블로그 2개, 인스타 3개. 수요일과 토요일은 숙박 키트와 촬영.</p>
+</div>
+</div>
 </section>
 
 <section id="account">
@@ -198,7 +234,7 @@ select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:
 
 <section id="posts">
 <h2>첫 게시물 10개</h2>
-<p class="sub">1~4주차에 올릴 주제예요. 블로그 초안 메이커로 글을 먼저 쓰고, "인스타" 파생 글로 바꾸면 시간이 반으로 줄어요.</p>
+<p class="sub">1~4주차에 올릴 주제예요. 육아용품과 여행은 블로그 초안 메이커로 블로그 글을 먼저 쓰고 [인스타] 파생 글로 바꿔요. 일상 게시물은 인스타에만 올려요.</p>
 <ol class="posts">
 <li>경주 사는 아이 둘 아빠예요: 이 계정에서 보여 드릴 것 <span class="tag">일상</span></li>
 <li>요즘 매일 쓰는 육아템 3가지, 아빠가 써 보고 남긴 이유 <span class="tag">육아용품</span></li>
@@ -214,18 +250,18 @@ select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:
 </section>
 
 <section id="routine">
-<h2>주간 루틴: 일주일에 9~12시간</h2>
-<p class="sub">평일 저녁 1~2시간, 주말 3~4시간 안에서 짰어요. 바쁜 주는 게시물 2개로 줄여도 괜찮아요. 멈추지 않는 게 더 중요해요.</p>
+<h2>주간 루틴: 하루 하나, 일주일에 약 9시간</h2>
+<p class="sub">평일 저녁 1~2시간, 주말 3~4시간 안에서 짰어요. 바쁜 주는 블로그 1개, 인스타 2개로 줄여도 괜찮아요. 멈추지 않는 게 더 중요해요.</p>
 <div class="scroll"><table class="week">
-<thead><tr><th>요일</th><th>할 일</th><th class="num">시간</th></tr></thead>
+<thead><tr><th>요일</th><th>할 일</th><th>어디에</th><th class="num">시간</th></tr></thead>
 <tbody>
-<tr><td>월</td><td>주말 사진 고르기, 이번 주 게시물 3개 주제 정하기</td><td class="num">1시간</td></tr>
-<tr><td>화</td><td>게시물 1 만들어 올리기</td><td class="num">1~2시간</td></tr>
-<tr><td>수</td><td>댓글과 메시지 답하기, 비슷한 계정 둘러보기</td><td class="num">30분</td></tr>
-<tr><td>목</td><td>게시물 2 만들어 올리기</td><td class="num">1~2시간</td></tr>
-<tr><td>금</td><td>쉬기</td><td class="num">0</td></tr>
-<tr><td>토</td><td>나들이하며 사진과 짧은 영상 찍기, 숙박 키트 작업</td><td class="num">3시간</td></tr>
-<tr><td>일</td><td>게시물 3(짧은 영상, 릴스) 올리기, 아래 "매주 기록" 채우기</td><td class="num">1~2시간</td></tr>
+<tr><td>월</td><td>블로그 글 쓰기: <b>아이 관련</b> (육아템, 아이랑 간 곳, 그림책)</td><td>블로그</td><td class="num">1시간 30분</td></tr>
+<tr><td>화</td><td>월요일 글을 인스타용으로 바꿔 올리기</td><td>인스타</td><td class="num">40분</td></tr>
+<tr><td>수</td><td>숙박 키트 준비, 또는 댓글 답하기와 계정 둘러보기</td><td>키트</td><td class="num">30~40분</td></tr>
+<tr><td>목</td><td>블로그 글 쓰기: <b>자유 주제</b> (독서, 생활 후기, 검색 잘되는 글)</td><td>블로그</td><td class="num">1시간 30분</td></tr>
+<tr><td>금</td><td>쉬기</td><td></td><td class="num">0</td></tr>
+<tr><td>토</td><td>나들이하며 사진과 짧은 영상 찍기, 또는 숙박 키트 만들기</td><td>촬영, 키트</td><td class="num">2~3시간</td></tr>
+<tr><td>일</td><td>인스타: 아빠 일상이나 릴스, "매주 기록" 채우기</td><td>인스타</td><td class="num">1시간 30분</td></tr>
 </tbody></table></div>
 </section>
 
@@ -245,14 +281,13 @@ select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:
 
 <section id="log">
 <h2>매주 기록</h2>
-<p class="sub">일요일마다 숫자 세 개만 적어요. 쌓이면 무엇이 반응이 좋은지 보여요.</p>
+<p class="sub">일요일마다 숫자 두 개만 적어요. 블로그와 인스타 개수는 [오늘]에서 끝낸 일로 자동으로 세요.</p>
 <form class="log" id="logForm">
   <div><label for="lF">팔로워 수</label><input id="lF" inputmode="numeric" placeholder="예: 120"></div>
-  <div><label for="lP">이번 주 게시물</label><input id="lP" inputmode="numeric" placeholder="예: 3"></div>
   <div><label for="lS">이번 주 판매·협찬</label><input id="lS" inputmode="numeric" placeholder="예: 0"></div>
   <button type="submit">이번 주 저장</button>
 </form>
-<div class="scroll"><table><thead><tr><th>주차</th><th class="num">팔로워</th><th class="num">게시물</th><th class="num">판매·협찬</th><th></th></tr></thead><tbody id="logBody"></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>주차</th><th class="num">팔로워</th><th class="num">블로그</th><th class="num">인스타</th><th class="num">판매·협찬</th><th></th></tr></thead><tbody id="logBody"></tbody></table></div>
 </section>
 
 <section id="rules" style="border-bottom:0">
@@ -275,20 +310,20 @@ const $=id=>document.getElementById(id);
 const START=new Date(2026,11,21);
 const REST=[5];
 const PH=[
- {n:"1단계: 계정 만들고 올리는 습관",d:"1~4주차 · 12/21 ~ 1/17",w:[1,4],t:[
-  ["a1","계정 이름 정하고 인스타 계정 만들기, 프로필 소개 넣기","1주"],
-  ["a2","비슷한 아빠·육아·경주 계정 10개 저장하고 잘된 게시물 특징 적기","1주"],
-  ["a3","첫 게시물 10개 중 6개 올리기","2~3주"],
-  ["a4","블로그 글 1개를 인스타 카드뉴스로 바꿔 올리기","3주"],
-  ["a5","와이프에게 예약 앱과 객실 정보 물어보기","2주","키트"],
-  ["a6","예약 통합 달력 시트 첫 버전 만들고 와이프가 써 보기","4주","키트"],
-  ["a7","첫 게시물 10개 모두 올리기 (주 3개 유지)","4주"]]},
+ {n:"1단계: 계정 세팅과 쓰는 습관",d:"1~4주차 · 12/21 ~ 1/17",w:[1,4],t:[
+  ["a1","인스타 계정 만들고 프로필, 소개, 프로페셔널 계정 전환까지 세팅","1주","세팅"],
+  ["a2","블로그에 '아빠육아' 카테고리 만들고, 블로그와 인스타 서로 링크 걸기","1주","세팅"],
+  ["a3","블로그 글 6개 쓰기 (주 2개)","1~4주","블로그"],
+  ["a4","인스타 게시물 9개 올리기 (주 3개)","1~4주","인스타"],
+  ["a5","비슷한 아빠·육아·경주 계정 10개 저장하고 잘된 게시물 특징 적기","1~2주"],
+  ["a6","와이프에게 예약 앱과 객실 정보 물어보기","2주","키트"],
+  ["a7","예약 통합 달력 시트 첫 버전 만들고 와이프가 써 보기","2~4주","키트"]]},
  {n:"2단계: 반응 보고 키우기",d:"5~8주차 · 1/18 ~ 2/14",w:[5,8],t:[
-  ["b1","짧은 영상(릴스) 주 1개씩 4개 올리기","5~8주"],
-  ["b2","가장 반응 좋았던 게시물 3개 골라 비슷한 주제 더 올리기","6주"],
-  ["b3","육아용품 체험단 3곳 신청하기","6주"],
-  ["b4","실제 남는 돈 시트 만들기","5~6주","키트"],
-  ["b5","청소·비품 체크 시트 만들기","7~8주","키트"],
+  ["b1","블로그 주 2개, 인스타 주 3개를 4주 연속 지키기","5~8주"],
+  ["b2","짧은 영상(릴스) 4개 올리기","5~8주","인스타"],
+  ["b3","반응 좋았던 글 3개 골라 비슷한 주제 더 쓰기","6주"],
+  ["b4","육아용품 체험단 3곳 신청하기 (블로그로 신청)","6주","블로그"],
+  ["b5","실제 남는 돈 시트, 청소·비품 체크 시트 만들기","5~8주","키트"],
   ["b6","팔로워 300명","8주"]]},
  {n:"3단계: 첫 돈 만들기",d:"9~13주차 · 2/15 ~ 3/21",w:[9,13],t:[
   ["c1","회사 겸업 규정 확인하기","9주"],
@@ -300,23 +335,26 @@ const PH=[
   ["c7","90일 돌아보기: 잘된 것, 버릴 것, 다음 90일 계획 (Claude와 함께)","13주"]]}
 ];
 const ALL=PH.flatMap(p=>p.t.map(t=>t[0]));
+const SEEDV=2;
 const SEED=[
- ["d01","2026-12-21",1,40,"계정 이름 정하고 인스타 계정 만들기","후보: 경주아빠의 주말 / 두아이아빠 경주일기 / 아빠랑경주\n아이디(@ 뒤 영문)가 비어 있는지 확인하고, 프로필 소개 초안을 붙여 넣어요."],
- ["d02","2026-12-22",0,40,"비슷한 계정 10개 찾아 저장하기","아빠 육아, 육아용품 리뷰, 경주 여행 계정을 섞어서 10개.\n마음에 드는 게시물은 저장 버튼으로 모아 둬요."],
- ["d03","2026-12-23",1,60,"게시물 1 올리기: 경주 사는 아이 둘 아빠예요","자기소개 게시물. 아이와 함께 찍은 자연스러운 사진 1~3장 + 이 계정에서 보여 줄 것 3가지(육아템, 경주와 여행, 아빠 일상)."],
- ["d04","2026-12-24",0,30,"저장한 계정에서 잘된 게시물 특징 3가지 적기","첫 장 사진, 첫 문장, 글 길이를 봐요. 휴대폰 메모에 적어 두면 돼요."],
- ["d05","2026-12-26",0,120,"나들이하며 사진과 짧은 영상 찍기","게시물 4(황리단길 반나절), 5(겨울 실내 장소) 재료예요.\n세로 영상 5~10초짜리를 여러 개 찍어 두면 릴스 만들 때 편해요."],
- ["d06","2026-12-27",1,90,"게시물 2 올리기: 새로 산 식탁 후기","블로그 초안 메이커로 후기를 쓰고 [인스타] 파생 글로 바꿔 올려요.\n끝나면 [계획] 탭의 '매주 기록'에 숫자 3개 적기."],
- ["d07","2026-12-28",0,30,"이번 주 게시물 3개 주제 정하고 사진 고르기","화: 육아템 3가지 / 목: 황리단길 반나절 / 일: 겨울 실내 장소(릴스)"],
- ["d08","2026-12-29",1,90,"게시물 3 올리기: 요즘 매일 쓰는 육아템 3가지","아빠가 써 보고 남긴 이유를 한 줄씩. 별로였던 점도 솔직하게 하나 넣으면 믿음이 생겨요."],
- ["d09","2026-12-30",1,20,"와이프에게 예약 정보 물어보기 (키트)","쓰는 예약 앱 목록, 객실 수, 하루에 예약 확인을 몇 번 하는지, 가장 귀찮은 순간."],
- ["d10","2026-12-31",1,90,"게시물 4 올리기: 아이랑 황리단길 반나절 코스","유모차 동선, 아이 화장실, 쉬어 갈 곳처럼 아빠가 신경 쓴 점 위주로."],
- ["d11","2027-01-02",1,120,"예약 통합 달력 시트 첫 버전 만들기 (키트)","Claude와 같이 구글 시트로 만들어요. 30일 수요일에 물어본 내용을 가져오세요."],
- ["d12","2027-01-03",0,90,"게시물 5 올리기 (첫 릴스): 겨울 경주 실내 장소","토요일에 찍은 영상 3~4개를 이어 붙여요. 끝나면 매주 기록 적기."]
-].map(([id,date,imp,min,title,detail],i)=>({id,date,orig:date,imp:!!imp,min,title,detail,done:false,doneOn:null,ord:i}));
+ ["d00","2026-12-19",1,90,"blog","블로그: 식탁 후기 쓰기","토요일 10시 알림 때 Claude와 같이 써요. 블로그 초안 메이커 → '아빠육아'에 맞게 아이 둘 집 기준으로.\n제목 예: OO 식탁 한 달 실사용 후기, 아이 둘 집에서 본 장단점"],
+ ["d01","2026-12-21",1,40,"setup","인스타 계정 세팅","① 계정 만들기 (후보: 경주아빠의 주말 / 두아이아빠 경주일기 / 아빠랑경주, @아이디 확인)\n② 프로필 사진, 이름, 소개 넣기 (계획 탭의 초안)\n③ 설정에서 프로페셔널 계정(크리에이터)으로 바꾸기: 게시물 반응 통계를 볼 수 있어요"],
+ ["d02","2026-12-22",0,30,"setup","블로그 세팅: 카테고리와 링크","① 욱북 블로그에 '아빠육아' 카테고리 만들기 (식탁 후기 옮기기)\n② 블로그 소개에 인스타 주소 넣기\n③ 인스타 프로필 링크에 블로그 주소 넣기"],
+ ["d03","2026-12-23",1,60,"insta","인스타 1: 자기소개 게시물","\"경주 사는 아들 둘 아빠예요\" 아이와 함께한 자연스러운 사진 1~3장 + 이 계정에서 보여 줄 것 3가지(육아템, 경주와 여행, 아빠 일상)."],
+ ["d04","2026-12-24",0,40,"insta","인스타 2: 식탁 후기를 인스타용으로","블로그 초안 메이커의 [인스타] 파생 글을 쓰고 사진 3~5장. 마지막 줄에 '자세한 후기는 블로그에' 남기기."],
+ ["d05","2026-12-26",0,150,null,"나들이 촬영 + 비슷한 계정 10개 저장","황리단길이나 겨울 실내 장소에서 사진과 세로 영상(5~10초) 여러 개. 다음 주 게시물 재료예요.\n돌아와서 아빠 육아, 육아템, 경주 여행 계정 10개를 찾아 저장해요."],
+ ["d06","2026-12-27",1,60,"insta","인스타 3: 아빠 일상 (퇴근 후 육아 1시간)","블로그 없이 인스타에만. 사진 2~3장 + 짧은 글.\n끝나면 [계획] 탭 '매주 기록'에 팔로워 수 적기."],
+ ["d07","2026-12-28",1,90,"blog","블로그: 요즘 매일 쓰는 육아템 3가지","'아빠육아' 카테고리. 제품마다 산 이유, 실사용 기간, 좋은 점, 아쉬운 점 한 가지씩. 스마트워치 후기처럼 솔직하게."],
+ ["d08","2026-12-29",0,40,"insta","인스타 4: 육아템 3가지를 인스타용으로","어제 블로그 글을 [인스타] 파생 글로. 제품 사진을 한 장씩."],
+ ["d09","2026-12-30",1,20,"kit","키트: 와이프에게 예약 정보 물어보기","쓰는 예약 앱 목록, 객실 수, 하루에 예약 확인을 몇 번 하는지, 가장 귀찮은 순간."],
+ ["d10","2026-12-31",0,90,"blog","블로그: 자유 주제 1개","추천: 2026년에 읽은 책 결산, 또는 검색이 잘되는 기기·생활 후기."],
+ ["d11","2027-01-02",1,120,"kit","키트: 예약 통합 달력 시트 첫 버전 만들기","Claude와 같이 구글 시트로 만들어요. 30일에 물어본 내용을 가져오세요."],
+ ["d12","2027-01-03",0,90,"insta","인스타 5 (첫 릴스): 아이랑 황리단길","26일에 찍은 영상 3~4개를 이어 붙여요. 끝나면 매주 기록 적기."]
+].map(([id,date,imp,min,out,title,detail],i)=>({id,date,orig:date,imp:!!imp,min,out,title,detail,done:false,doneOn:null,link:"",ord:i}));
+const OUTN={blog:"블로그",insta:"인스타",kit:"키트",setup:"세팅"};
 const LS="side90";
-let S={done:[],log:{},tasks:SEED,limit:1};
-try{const o=JSON.parse(localStorage.getItem(LS)||"null");if(o){S.done=o.done||[];S.log=o.log||{};if(Array.isArray(o.tasks))S.tasks=o.tasks;if(o.limit)S.limit=o.limit}}catch(e){}
+let S={done:[],log:{},tasks:SEED,limit:1,v:SEEDV};
+try{const o=JSON.parse(localStorage.getItem(LS)||"null");if(o){S.done=o.done||[];S.log=o.log||{};if(Array.isArray(o.tasks)&&o.v===SEEDV){S.tasks=o.tasks;if(o.limit)S.limit=o.limit}}}catch(e){}
 const persist=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 let db=null,view="t";
 const toast=m=>{const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",2800)};
@@ -330,6 +368,9 @@ const WD="일월화수목금토";
 const dur=m=>m>=60?`${Math.floor(m/60)}시간${m%60?" "+m%60+"분":""}`:`${m}분`;
 const lab=s=>{const d=pd(s);return `${d.getMonth()+1}/${d.getDate()} (${WD[d.getDay()]})`};
 const weekNo=()=>{const d=Math.floor((new Date()-START)/864e5);return d<0?0:Math.min(13,Math.floor(d/7)+1)};
+const wkOf=d=>Math.floor((pd(d)-START)/864e5/7)+1;
+const monday=d=>{const x=pd(d);const k=(x.getDay()+6)%7;x.setDate(x.getDate()-k);return ds(x)};
+const outs=(type,from,to)=>S.tasks.filter(t=>t.done&&t.out===type&&(!from||t.doneOn>=from)&&(!to||t.doneOn<=to));
 const open=()=>S.tasks.filter(t=>!t.done);
 const cnt=d=>open().filter(t=>t.date===d).length;
 const rank=(a,b)=>(b.imp-a.imp)||a.orig.localeCompare(b.orig)||a.ord-b.ord;
@@ -341,7 +382,7 @@ function normalize(){const td=today();let moved=0;
   const list=open().filter(t=>t.date===td).sort(rank);
   list.slice(S.limit).forEach(t=>{moveOut(t,td);moved++});
   return moved}
-async function saveTasks(){persist();if(db){try{await db.doc("plan/tasks").set({list:S.tasks,limit:S.limit})}catch(e){toast("저장하지 못했어요")}}}
+async function saveTasks(){persist();if(db){try{await db.doc("plan/tasks").set({list:S.tasks,limit:S.limit,v:SEEDV})}catch(e){toast("저장하지 못했어요")}}}
 async function saveDone(){persist();if(db){try{await db.doc("plan/main").set({done:S.done})}catch(e){toast("저장하지 못했어요")}}}
 function rate(){const td=today(),from=add(td,-7);const due=S.tasks.filter(t=>t.orig>=from&&t.orig<td);if(!due.length)return null;
   const ok=due.filter(t=>t.done&&t.doneOn===t.orig).length;return {p:Math.round(ok/due.length*100),n:due.length}}
@@ -352,7 +393,7 @@ function renderToday(){const td=today(),wk=weekNo();
   const rest=REST.includes(new Date().getDay());
   let h="";
   if(list.length){$("tHead").textContent=S.limit===1?"오늘 할 일 하나":"오늘 할 일";
-    h=list.map(t=>`<div class="card${t.imp?" imp":""}"><p class="meta">${t.imp?'<span class="star">★ 중요</span>':""}<span>${dur(t.min)}</span>${t.orig!==t.date?`<span>${lab(t.orig)}에서 옮겨 옴</span>`:""}</p><div class="tt">${esc(t.title)}</div>${t.detail?`<p class="dd">${esc(t.detail)}</p>`:""}<div class="acts"><button data-done="${t.id}">다 했어요</button><button class="ghost" data-skip="${t.id}">오늘은 못 했어요</button></div></div>`).join("");
+    h=list.map(t=>`<div class="card${t.imp?" imp":""}"><p class="meta">${t.imp?'<span class="star">★ 중요</span>':""}${t.out?`<span class="ob">${OUTN[t.out]}</span>`:""}<span>${dur(t.min)}</span>${t.orig!==t.date?`<span>${lab(t.orig)}에서 옮겨 옴</span>`:""}</p><div class="tt">${esc(t.title)}</div>${t.detail?`<p class="dd">${esc(t.detail)}</p>`:""}<div class="acts"><button data-done="${t.id}">다 했어요</button><button class="ghost" data-skip="${t.id}">오늘은 못 했어요</button></div></div>`).join("");
   }else if(doneToday.length){$("tHead").textContent="오늘 할 일 끝!";
     const nx=open().filter(t=>t.date&&t.date>td).sort((a,b)=>a.date.localeCompare(b.date)||rank(a,b))[0];
     h=`<div class="donebox"><div class="tt">잘했어요. 오늘 몫은 끝났어요.</div><p style="margin:0 0 12px">${doneToday.map(t=>esc(t.title)).join(", ")}</p>${nx?`<button class="ghost" data-pull="${nx.id}">시간이 남으면 하나 더: ${esc(nx.title)}</button>`:""}</div>`;
@@ -362,7 +403,7 @@ function renderToday(){const td=today(),wk=weekNo();
   $("tCards").innerHTML=h;
   const r=rate();$("rate").textContent=r?`${r.p}%`:"-";$("limV").textContent=`${S.limit}개`;
   $("rateTip").textContent=r?(r.p>=80&&r.n>=5&&S.limit<3?`잘 지키고 있어요. [계획] 탭에서 하루 ${S.limit+1}개로 늘려 볼까요?`:`최근 7일 계획 ${r.n}개 중 정해진 날에 끝낸 비율이에요.`):"며칠 지나면 계획대로 한 비율이 나와요.";
-  $("msV").textContent=`${S.done.filter(id=>ALL.includes(id)).length} / ${ALL.length}`;
+  {const m=monday(td),e=add(m,6);$("outV").textContent=`블로그 ${outs("blog",m,e).length}/2 · 인스타 ${outs("insta",m,e).length}/3`}
   const up=open().filter(t=>t.date&&t.date>td).sort((a,b)=>a.date.localeCompare(b.date)||rank(a,b)).slice(0,4);
   $("nextL").innerHTML=up.length?up.map(t=>`<li><span class="dt">${lab(t.date)}</span><span>${t.imp?'<b style="color:var(--acc)">★</b> ':""}${esc(t.title)}</span></li>`).join(""):`<li class="note">예정된 할 일이 없어요.</li>`}
 function renderPlan(){const wk=weekNo();
@@ -377,8 +418,13 @@ function renderPlan(){const wk=weekNo();
   $("phases").innerHTML=PH.map((p,pi)=>{const c=p.t.filter(t=>S.done.includes(t[0])).length;
     return `<div class="phase${pi===(cur<0&&wk===0?0:cur)?" cur":""}"><div class="hd"><h3 style="margin:0">${p.n}</h3><span class="d">${p.d}</span><span class="c">${c} / ${p.t.length}</span></div>`+
     p.t.map(([id,t,w,k])=>{const on=S.done.includes(id);return `<label class="chk${on?" done":""}"><input type="checkbox" data-id="${id}"${on?" checked":""}><span><span class="t">${k?`<span class="k">${k}</span>`:""}${t}</span><span class="w">${w}</span></span></label>`}).join("")+`</div>`}).join("");
-  $("logBody").innerHTML=ks.length?ks.slice().reverse().map(k=>{const r=S.log[k];return `<tr><td>${k}주차</td><td class="num">${esc(r.f)}</td><td class="num">${esc(r.p)}</td><td class="num">${esc(r.s)}</td><td class="num"><button class="del" data-del="${k}" aria-label="${k}주차 기록 지우기">지우기</button></td></tr>`}).join(""):`<tr><td colspan="5" class="note">아직 기록이 없어요. 첫 일요일에 적어 보세요.</td></tr>`;
+  const wks=[...new Set([...ks.map(Number),...S.tasks.filter(t=>t.done&&t.out&&t.doneOn>=ds(START)).map(t=>wkOf(t.doneOn))])].sort((a,b)=>b-a);
+  const wc=(w,type)=>S.tasks.filter(t=>t.done&&t.out===type&&t.doneOn>=ds(START)&&wkOf(t.doneOn)===w).length;
+  $("logBody").innerHTML=wks.length?wks.map(k=>{const r=S.log[k]||{};return `<tr><td>${k}주차</td><td class="num">${esc(r.f)}</td><td class="num">${wc(k,"blog")}</td><td class="num">${wc(k,"insta")}</td><td class="num">${esc(r.s)}</td><td class="num">${S.log[k]?`<button class="del" data-del="${k}" aria-label="${k}주차 기록 지우기">지우기</button>`:""}</td></tr>`}).join(""):`<tr><td colspan="6" class="note">아직 기록이 없어요. 첫 일요일에 적어 보세요.</td></tr>`;
   $("limS").value=String(S.limit);
+  $("oB").textContent=outs("blog").length+"개";$("oI").textContent=outs("insta").length+"개";$("oK").textContent=outs("kit").length+"개";
+  const ol=S.tasks.filter(t=>t.done&&t.out&&t.out!=="setup").sort((a,b)=>b.doneOn.localeCompare(a.doneOn));
+  $("oList").innerHTML=ol.length?ol.map(t=>`<div class="orow"><span class="od">${lab(t.doneOn)}</span><span class="ob">${OUTN[t.out]}</span><span>${t.link?`<a href="${esc(t.link)}" target="_blank" rel="noopener">${esc(t.title)}</a>`:esc(t.title)}</span><input type="url" placeholder="링크 붙여넣기 (선택)" value="${esc(t.link||"")}" data-link="${t.id}" aria-label="${esc(t.title)} 링크"></div>`).join(""):`<p class="note">아직 결과물이 없어요. 첫 글을 쓰면 여기에 쌓여요.</p>`;
   const row=t=>`<div class="drow${t.done?" dn":""}"><input type="date" value="${t.date||""}" data-date="${t.id}" aria-label="${esc(t.title)} 날짜"${t.done?" disabled":""}><span><span class="tl">${esc(t.title)}</span>${t.done?`<span class="x">${lab(t.doneOn)} 완료</span>`:t.orig&&t.orig!==t.date?`<span class="x">원래 ${lab(t.orig)}</span>`:""}</span><button class="sb${t.imp?" on":""}" data-imp="${t.id}" aria-pressed="${t.imp}" aria-label="중요 표시">★</button><button class="sb" data-rm="${t.id}" aria-label="${esc(t.title)} 지우기">지우기</button></div>`;
   const dated=S.tasks.filter(t=>t.date||t.done).sort((a,b)=>(a.date||a.doneOn||"").localeCompare(b.date||b.doneOn||"")||rank(a,b));
   let h="",cur2="";dated.forEach(t=>{const k=(t.date||t.doneOn||"").slice(0,10);const w=k?Math.floor((pd(k)-START)/864e5/7)+1:0;const g=w>0?`${w}주차`:"시작 전";if(g!==cur2){h+=`<div class="dhead">${g}</div>`;cur2=g}h+=row(t)});
@@ -396,14 +442,15 @@ $("dList").addEventListener("change",e=>{const id=e.target.dataset.date;if(!id)r
 $("dList").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.imp){const t=S.tasks.find(x=>x.id===b.dataset.imp);t.imp=!t.imp;render();saveTasks()}
   else if(b.dataset.rm){S.tasks=S.tasks.filter(x=>x.id!==b.dataset.rm);render();saveTasks()}});
+$("oList").addEventListener("change",e=>{const id=e.target.dataset.link;if(!id)return;const t=S.tasks.find(x=>x.id===id);const v=e.target.value.trim();t.link=/^https?:\/\//.test(v)||!v?v:"https://"+v;render();saveTasks();toast("링크를 저장했어요")});
 $("addF").addEventListener("submit",e=>{e.preventDefault();const title=$("aT").value.trim();if(!title){toast("할 일을 적어 주세요");return}
-  const t={id:"u"+Date.now().toString(36),title,detail:"",min:60,imp:$("aI").checked,done:false,doneOn:null,ord:S.tasks.length};
-  t.date=$("aD").value||freeSlot(add(today(),1));t.orig=t.date;S.tasks.push(t);$("aT").value="";$("aD").value="";$("aI").checked=false;render();saveTasks();toast(t.date?`${lab(t.date)}에 넣었어요`:"나중에 할 일로 넣었어요")});
+  const t={id:"u"+Date.now().toString(36),title,detail:"",min:60,out:$("aO").value||null,link:"",imp:$("aI").checked,done:false,doneOn:null,ord:S.tasks.length};
+  t.date=$("aD").value||freeSlot(add(today(),1));t.orig=t.date;S.tasks.push(t);$("aT").value="";$("aD").value="";$("aI").checked=false;$("aO").value="";render();saveTasks();toast(t.date?`${lab(t.date)}에 넣었어요`:"나중에 할 일로 넣었어요")});
 $("limS").onchange=e=>{S.limit=+e.target.value;render();saveTasks();toast(`하루 ${S.limit}개로 바꿨어요`)};
 $("phases").addEventListener("change",e=>{const id=e.target.dataset.id;if(!id)return;S.done=e.target.checked?[...new Set([...S.done,id])]:S.done.filter(x=>x!==id);render();saveDone();if(e.target.checked)toast("잘했어요. 하나 끝!")});
 $("logForm").addEventListener("submit",async e=>{e.preventDefault();const wk=weekNo()||1;const n=v=>v.trim()===""?"":Math.max(0,parseInt(v.replace(/[^0-9]/g,""))||0);
-  const r={f:n($("lF").value),p:n($("lP").value),s:n($("lS").value)};if(r.f===""&&r.p===""&&r.s===""){toast("숫자를 하나 이상 적어 주세요");return}
-  S.log[wk]=r;persist();render();["lF","lP","lS"].forEach(i=>$(i).value="");toast(`${wk}주차 기록을 저장했어요`);
+  const r={f:n($("lF").value),s:n($("lS").value)};if(r.f===""&&r.s===""){toast("숫자를 하나 이상 적어 주세요");return}
+  S.log[wk]=r;persist();render();["lF","lS"].forEach(i=>$(i).value="");toast(`${wk}주차 기록을 저장했어요`);
   if(db){try{await db.collection("weekly").doc(String(wk)).set(r)}catch(e){toast("저장하지 못했어요")}}});
 $("logBody").addEventListener("click",async e=>{const k=e.target.dataset.del;if(!k)return;delete S.log[k];persist();render();if(db){try{await db.collection("weekly").doc(k).delete()}catch(e){}}});
 render();
@@ -413,7 +460,7 @@ let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();rende
   if(!db)return;
   $("where").textContent="내 계정에 저장돼요. 폰과 컴퓨터 어디서 열어도 같은 내용이 보여요.";
   db.doc("plan/main").onSnapshot(s=>{if(s.exists&&Array.isArray(s.data().done)){S.done=s.data().done;persist();render()}},()=>{});
-  db.doc("plan/tasks").onSnapshot(s=>{if(s.exists&&Array.isArray(s.data().list)){S.tasks=s.data().list;S.limit=s.data().limit||1;persist();render()}else{saveTasks()}},()=>{});
+  db.doc("plan/tasks").onSnapshot(s=>{if(s.exists&&Array.isArray(s.data().list)&&s.data().v===SEEDV){S.tasks=s.data().list;S.limit=s.data().limit||1;persist();render()}else{saveTasks()}},()=>{});
   db.collection("weekly").onSnapshot(s=>{const o={};(s.docs||[]).forEach(x=>o[x.id]=x.data());S.log=o;persist();render()},()=>{});
 })();
 }
