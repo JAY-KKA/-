@@ -137,6 +137,11 @@ textarea{min-height:84px;resize:vertical}
 .fb{background:var(--zone);border-radius:12px;padding:12px;margin:10px 0}
 .fb .fbh{font-weight:700;margin-bottom:6px}.fb .fbh.ok{color:var(--o)}.fb .fbh.ng{color:var(--v)}
 .fb .lbl{font-weight:700;font-size:14px;margin:10px 0 4px}.fb .e{font-family:Literata,Georgia,serif;font-weight:700;font-size:17px;margin:0}
+.fbt{font-size:18px;font-weight:700;margin-bottom:4px}
+.sfb{border-top:1px dashed var(--line);margin-top:12px;padding-top:10px}.sfb p{margin:2px 0}
+.qa{background:var(--card);border-radius:8px;padding:8px 10px;margin-bottom:8px}.qa p{margin:0}.qa .a{white-space:pre-wrap;font-size:15px;margin-top:4px}
+.fx em{font-style:normal;color:var(--red);font-weight:700;font-size:14px}
+#frEn{min-height:140px}
 .fx{margin:0;padding-left:18px;display:grid;gap:6px}.fx s{color:var(--v)}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
 .toast.show{opacity:1}
@@ -196,7 +201,7 @@ function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');
 const byId=id=>S.sent.find(s=>s.id===id);
 
 /* ---------- speech ---------- */
-const VER='12월 18일 8판';
+const VER='12월 19일 9판';
 let speakErr='';
 let voices=[];
 const loadV=()=>{try{voices=speechSynthesis.getVoices()||[]}catch(e){}};
@@ -364,51 +369,95 @@ function vMine(d,other){
 }
 function writeHTML(target,mine){const c=compare(target,mine);
   return `<div class="score">정답과 ${c.score}% 같아요${c.score>=90?' · 아주 좋아요':c.score>=70?' · 거의 다 왔어요':' · 빨간 단어를 확인해 보세요'}</div><div>${c.html}</div><div class="small muted">내가 쓴 것: ${esc(mine)}</div>`}
-/* ---------- Claude 첨삭 ---------- */
-const str=(v,n=400)=>typeof v==='string'?v.slice(0,n):'';
+/* ---------- Claude 첨삭 (GPT 영작 교정 양식: 영국식 교정, 모든 단어, A1~A2) ---------- */
+const str=(v,n=600)=>typeof v==='string'?v.slice(0,n):'';
+const arr=(v,n)=>(Array.isArray(v)?v:[]).slice(0,n);
 function cleanFb(r){r=r&&typeof r==='object'?r:{};
-  return {ok:!!r.grammar_ok,corrected:str(r.corrected),
-    fixes:(Array.isArray(r.fixes)?r.fixes:[]).slice(0,6).map(f=>({from:str(f?.from,120),to:str(f?.to,120),why:str(f?.why)})),
-    natural:(Array.isArray(r.natural)?r.natural:[]).slice(0,3).map(x=>({en:str(x?.en,200),region:str(x?.region,10),note:str(x?.note)})).filter(x=>x.en),
-    meaning:str(r.meaning_check),pattern:str(r.pattern,200)}}
+  return {v:2,title:str(r.title,60),ok:!!r.grammar_ok,british:str(r.british,3000),
+    us:arr(r.us_diff,6).map(x=>({uk:str(x?.uk,120),us:str(x?.us,120),note:str(x?.note,300)})).filter(x=>x.uk||x.us),
+    sents:arr(r.sentences,20).map(x=>({en:str(x?.en,400),ko:str(x?.ko,400),pattern:str(x?.pattern,20),structure:str(x?.structure,200),
+      words:arr(x?.words,40).map(w=>({w:str(w?.w,60),pos:str(w?.pos,200)})).filter(w=>w.w),notes:arr(x?.notes,8).map(n=>str(n,400)).filter(Boolean)})).filter(x=>x.en),
+    key:arr(r.key_expressions,10).map(k=>({en:str(k?.en,120),ko:str(k?.ko,120)})).filter(k=>k.en),
+    review:arr(r.review_sentences,5).map(x=>str(x,300)).filter(Boolean)}}
+const RULES=`학습자 정보: 한국인, 영어 수준 A1~A2. 영국식 영어(British English)를 우선 배우고, 미국식과 실제로 차이가 있을 때만 따로 알려줘. 문법 설명은 쉬운 한국어로.
+피드백 규칙:
+- 교정은 자연스러운 영국식 영어로(철자도 영국식: practise, colour 등). A1~A2 학습자가 따라 쓸 수 있는 쉬운 표현을 우선해.
+- 이미 자연스러운 문장은 불필요하게 고치지 마.
+- 문장 형식은 1~5형식(수동태는 원래 형식과 함께)으로 구분하고, 구조는 주어·동사·목적어·보어 중심으로 간결하게. 예: "주어(we) + 동사(went)".
+- 단어는 교정 문장 속 모든 단어(관사·전치사·대명사·be동사·조동사 포함)를 원형으로 정리. 같은 글에서 이미 정리한 단어는 다시 쓰지 않아.
+- 단어 양식: "[품사] 뜻". 동사는 자동사·타동사가 모두 되면 각각의 뜻을 적어: "[자동사] 가다, 이동하다 / [타동사] ~을 걸다(내기)". 타동사 뜻에는 반드시 "~을/~를"을 넣어. 연결동사(be, seem, become 등)는 [연결동사]로 구분.
+- 품사는 그 문장에서의 역할로 판단해.
+- 과거형·과거분사·현재분사 같은 변화형을 나열하지 마.
+- notes(추가 설명)에는 원래 학습자 문장에서 무엇을 왜 고쳤는지, 전치사·to부정사 용법, 그 문장에서 각 동사가 자동사인지 타동사인지를 짧게.
+- 확인되지 않은 문법이나 뜻을 지어내지 마. 확실하지 않으면 "~로도 쓰지만 ~가 더 흔해요"처럼 말해.`;
 async function review(id,w){
   if(!sample){toast('이 화면에서는 Claude 첨삭을 쓸 수 없어요');return}
   if(S.fbBusy[id])return;S.fbBusy[id]=true;render();
   const target=w.sid?byId(w.sid)?.english:'';
-  const prompt=`너는 한국인 영어 학습자의 영작을 첨삭하는 선생님이야. 미국 영어와 영국 영어를 모두 원어민 수준으로 알아.
-학습자는 영어 문장 5형식과 수동태를 공부 중이고, 말하기에 바로 쓸 표현을 원해. 설명은 모두 쉬운 한국어로 해.
+  const prompt=`너는 한국인 학습자의 영어 영작을 교정하는 영국식 영어 선생님이야.
+${RULES}
 
 [학습자가 하려던 말(한국어)]
 ${w.ko||'(적지 않음)'}
 ${target?`[참고: 원래 예문] ${target}\n`:''}[학습자가 쓴 영어]
 ${w.en}
 
-첨삭 기준:
-1) 먼저 문법이 맞는지 정확히 판단해. 시제, 관사, 단수·복수, 전치사, 어순, 동사 형태(자동사/타동사, to부정사/동명사)를 봐. 확실히 틀린 것만 틀렸다고 해.
-2) 문법만 고친 문장(corrected)은 학습자 문장을 최대한 살려. 문법이 맞으면 원문 그대로.
-3) natural에는 실제 미국인·영국인이 일상에서 쓰는 자연스러운 표현을 1~3개 줘. 각각 region을 "미국", "영국", "공통" 중 하나로 표시하고, 학습자 문장과 뉘앙스가 어떻게 다른지 한 줄로 설명해. 교과서식·딱딱한 표현은 피해.
-4) 하려던 한국어 뜻과 영어 뜻이 맞는지 meaning_check에 한 줄로.
-5) pattern에는 학습자 문장(또는 고친 문장)의 형식(1형식~5형식/수동태)과 구조를 한 줄로. 품사·성분은 사전 품사가 아니라 그 문장에서의 역할로 판단해.
-6) 불확실하면 단정하지 말고 "둘 다 쓰지만 ~가 더 흔해요"처럼 말해.
-
 JSON 하나로만 답해:
-{"grammar_ok": true/false, "corrected": "...", "fixes": [{"from":"틀린 부분","to":"고친 부분","why":"이유"}], "natural": [{"en":"...","region":"미국|영국|공통","note":"..."}], "meaning_check": "...", "pattern": "..."}`;
+{"title":"학습 주제를 한국어로 짧게(예: 쉬는 날과 영어 공부)","grammar_ok":true/false,
+ "british":"전체를 자연스러운 영국식 영어로 고친 글",
+ "us_diff":[{"uk":"영국식 표현","us":"미국식 표현","note":"차이 설명"}],
+ "sentences":[{"en":"교정된 문장 하나","ko":"해석","pattern":"1형식","structure":"주어(we) + 동사(went)","words":[{"w":"go","pos":"[자동사] 가다, 이동하다 / [타동사] ~을 걸다(내기)"}],"notes":["추가 설명"]}],
+ "key_expressions":[{"en":"a day off","ko":"쉬는 날"}],
+ "review_sentences":["복습용으로 다시 말해 볼 문장"]}
+us_diff는 실제 차이가 있을 때만 넣고 없으면 []로.`;
   try{const r=await sample.json(prompt,{modelTier:'complex'});const {id:_,...rest}=w;await put('writing/'+id,{...rest,fb:cleanFb(r),fbAt:Date.now()})}
   catch(e){toast(e?.code==='not_granted'?'Claude 첨삭 사용이 꺼져 있어요':e?.code==='rate_limited'?'잠시 뒤에 다시 눌러 주세요':'첨삭을 받지 못했어요. 다시 눌러 주세요')}
   delete S.fbBusy[id];render();
 }
+async function ask(id){
+  const w=S.write.find(x=>x.id===id),q=(S.inp['q-'+id]||'').trim();if(!w||!q)return toast('질문을 적어 주세요');
+  if(!sample)return toast('이 화면에서는 질문을 보낼 수 없어요');if(S.fbBusy['q'+id])return;
+  S.fbBusy['q'+id]=true;render();
+  const prev=(w.qa||[]).map(x=>`Q: ${x.q}\nA: ${x.a}`).join('\n');
+  const prompt=`너는 한국인 학습자(영어 A1~A2, 영국식 영어 우선)의 영어 선생님이야. 쉬운 한국어로 짧고 정확하게 답해. 예문이 도움이 되면 영국식 예문 2~4개를 들어. 확인되지 않은 내용은 지어내지 마. 표는 쓰지 마.
+[학습자 영작] ${w.en}
+${w.fb?.british?`[영국식 교정] ${w.fb.british}\n`:''}${prev?`[앞선 질문과 답]\n${prev}\n`:''}[새 질문] ${q}`;
+  try{const r=await sample(prompt,{modelTier:'complex'});const {id:_,...rest}=w;
+    if(await put('writing/'+id,{...rest,qa:[...(w.qa||[]),{q,a:str(r.text,4000)}]}))delete S.inp['q-'+id]}
+  catch(e){toast(e?.code==='rate_limited'?'잠시 뒤에 다시 질문해 주세요':'답을 받지 못했어요')}
+  delete S.fbBusy['q'+id];render();
+}
+function notionText(w){
+  const f=w.fb||{},L=[];
+  L.push(`# ${f.title||w.ko||'영작'}`,`학습일: ${w.date} · 유형: 영작`,`핵심 표현: ${(f.key||[]).map(k=>k.en).join(', ')}`,'');
+  L.push('## 1. 한글 원문',w.ko||'(없음)','','## 2. 내가 쓴 영어',w.en,'','## 3. 자연스러운 영국식 교정',f.british||'','');
+  L.push('## 4. 미국식 표현 차이',...((f.us||[]).length?f.us.map(x=>`- 영국 ${x.uk} / 미국 ${x.us}: ${x.note}`):['- 큰 차이 없음']),'');
+  L.push('## 5. 문장별 피드백');
+  (f.sents||[]).forEach(x=>{L.push('',`**문장:** ${x.en}`,`**해석:** ${x.ko}`,`**${x.pattern}:** ${x.structure}`,'**단어**',...x.words.map(v=>`- ${v.w} ${v.pos}`));if(x.notes.length)L.push('**추가 설명**',...x.notes.map(n=>`- ${n}`))});
+  L.push('','## 6. 추가 질문 및 답변',...((w.qa||[]).length?w.qa.flatMap(x=>[`**Q.** ${x.q}`,x.a,'']):['(없음)','']));
+  L.push('## 7. 핵심 표현',...(f.key||[]).map(k=>`- ${k.en}: ${k.ko}`),'','## 8. 복습 문장',...(f.review||[]).map(x=>`- ${x}`));
+  return L.join('\n');
+}
 function fbHTML(w){
-  if(S.fbBusy[w.id])return '<div class="fb"><span class="muted">Claude가 첨삭하고 있어요… (10~30초)</span></div>';
+  if(S.fbBusy[w.id])return '<div class="fb"><span class="muted">Claude가 첨삭하고 있어요… (20~40초)</span></div>';
   const f=w.fb;if(!f)return sample?`<button class="btn" data-act="wr-fb" data-id="${esc(w.id)}">Claude 첨삭 받기</button>`:'';
-  const acc=r=>r==='영국'?'GB':'US';
+  if(f.v!==2)return `<div class="fb"><p class="small muted">예전 양식의 첨삭이에요.</p><button class="link" data-act="wr-fb" data-id="${esc(w.id)}">새 양식으로 다시 첨삭</button></div>`;
+  const qa=(w.qa||[]).map(x=>`<div class="qa"><p><b>Q.</b> ${esc(x.q)}</p><p class="a">${esc(x.a)}</p></div>`).join('');
   return `<div class="fb">
-    <div class="fbh ${f.ok?'ok':'ng'}">${f.ok?'문법은 맞아요':'문법 고칠 곳이 있어요'}</div>
-    ${!f.ok&&f.corrected?`<p class="lbl">문법만 고친 문장</p><p class="e">${esc(f.corrected)}</p>`:''}
-    ${f.fixes.length?`<ul class="fx">${f.fixes.map(x=>`<li>${x.from?`<s>${esc(x.from)}</s> → `:''}<b>${esc(x.to)}</b><div class="small">${esc(x.why)}</div></li>`).join('')}</ul>`:''}
-    ${f.natural.length?`<p class="lbl">원어민이 자주 쓰는 표현</p><ul class="fx">${f.natural.map(x=>`<li><span class="chip">${esc(x.region||'공통')}</span> <span class="e">${esc(x.en)}</span> <button class="link" data-act="say-text" data-t="${esc(x.en)}" data-acc="${acc(x.region)}">듣기</button><div class="small">${esc(x.note)}</div></li>`).join('')}</ul>`:''}
-    ${f.meaning?`<p class="small"><b>뜻 확인</b> ${esc(f.meaning)}</p>`:''}
-    ${f.pattern?`<p class="small"><b>문장 구조</b> ${esc(f.pattern)}</p>`:''}
-    <button class="link" data-act="wr-fb" data-id="${esc(w.id)}">다시 첨삭</button></div>`;
+    ${f.title?`<div class="fbt">${esc(f.title)}</div>`:''}
+    <div class="fbh ${f.ok?'ok':'ng'}">${f.ok?'문법은 맞아요':'고칠 곳이 있어요'}</div>
+    <p class="lbl">영국식 교정</p><p class="e">${esc(f.british)}</p>
+    <div class="row"><button class="link" data-act="say-text" data-t="${esc(f.british)}" data-acc="GB">영국 발음 듣기</button></div>
+    ${f.us.length?`<p class="lbl">미국식은 이렇게 달라요</p><ul class="fx">${f.us.map(x=>`<li>영국 <b>${esc(x.uk)}</b> / 미국 <b>${esc(x.us)}</b><div class="small">${esc(x.note)}</div></li>`).join('')}</ul>`:''}
+    ${f.sents.map(x=>`<div class="sfb"><p><b>문장:</b> <span class="e">${esc(x.en)}</span></p><p><b>해석:</b> ${esc(x.ko)}</p><p><b>${esc(x.pattern)}:</b> ${esc(x.structure)}</p>
+      ${x.words.length?`<p class="lbl">단어</p><ul class="fx">${x.words.map(v=>`<li><b>${esc(v.w)}</b> <span>${posFmt(v.pos)}</span></li>`).join('')}</ul>`:''}
+      ${x.notes.length?`<p class="lbl">추가 설명</p><ul class="fx">${x.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}</div>`).join('')}
+    ${f.key.length?`<p class="lbl">핵심 표현</p><ul class="fx">${f.key.map(k=>`<li><b>${esc(k.en)}</b>: ${esc(k.ko)}</li>`).join('')}</ul>`:''}
+    ${f.review.length?`<p class="lbl">복습 문장</p><ul class="fx">${f.review.map(x=>`<li>${esc(x)} <button class="link" data-act="say-text" data-t="${esc(x)}" data-acc="GB">듣기</button></li>`).join('')}</ul>`:''}
+    <p class="lbl">추가 질문</p>${qa}
+    ${S.fbBusy['q'+w.id]?'<p class="muted small">답을 쓰고 있어요…</p>':`<div class="row" style="flex-wrap:nowrap"><input id="q-${esc(w.id)}" data-keep placeholder="예: write English와 write in English 차이?" value="${inp('q-'+w.id)}"><button class="btn" data-act="wr-ask" data-id="${esc(w.id)}" style="flex:none">질문</button></div>`}
+    <div class="row" style="margin-top:10px"><button class="btn" data-act="wr-notion" data-id="${esc(w.id)}">Notion용 복사</button><button class="link" data-act="wr-fb" data-id="${esc(w.id)}">다시 첨삭</button></div>
+  </div>`;
 }
 function vWrite(d,todayS){
   const mine=S.write.filter(w=>w.date===d),free=mine.filter(w=>w.mode==='free');
@@ -649,6 +698,8 @@ document.addEventListener('click',async ev=>{
     const wid='w-'+Date.now(),w={date:today(),mode:'free',ko:(S.inp.frKo||'').trim(),en,pattern:patOf(today()),ts:Date.now()};
     if(await put('writing/'+wid,w)){S.inp.frKo='';S.inp.frEn='';logBump('write');toast('영작을 저장했어요');review(wid,w)}}break;
   case'wmode':{const d=today(),cur={...(S.log[d]||{})};delete cur.id;cur.wmode=b.dataset.v;S.log[d]=cur;render();put('log/'+d,cur)}break;
+  case'wr-ask':ask(id);break;
+  case'wr-notion':{const w=S.write.find(x=>x.id===id);if(!w)break;try{await navigator.clipboard.writeText(notionText(w));toast('복사했어요. Notion 영어 학습 기록에 붙여 넣으세요')}catch(e){toast('복사가 막혀 있어요')}}break;
   case'wr-fb':{const w=S.write.find(x=>x.id===id);if(w)review(id,w)}break;
   case'say-text':stopSpeak();speak(b.dataset.t||'',1,b.dataset.acc==='GB'?'GB':'US');break;
   case'wr-del':await del('writing/'+id);break;
