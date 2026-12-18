@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>아빠 부업 90일 계획</title>
+<meta name="claude:search" content="직장인 아빠의 부업 90일 실행 계획과 진행 체크 페이지예요. 육아용품, 경주와 여행, 아빠 일상을 다루는 인스타 계정 콘셉트, 첫 게시물 10개, 주간 루틴, 3단계 할 일 체크리스트, 숙박업 사장님용 운영 시트 4종 제작 순서, 매주 팔로워와 판매 기록이 있어요. 사업 계획서, 실행 체크리스트와 비슷해요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* VOICE work: a friendly coach's plan, opened every week to tick things off
+   IDEA a field notebook: what to do this week first, the whole route below
+   PICTURE a 13-week strip showing where today sits in the 90 days
+   COLOUR white, ink #14181c, pine #2f6b4f for done and progress, soft gray panels; night #14181c
+   TYPE IBM Plex Sans KR, four sizes
+   LAYOUT laptop: two-column sections; phone: one column, this week first */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14181c);--ink:light-dark(#14181c,#eef1f4);--mut:light-dark(#5a636d,#a3adb8);--line:light-dark(#e3e6ea,#2c323a);--soft:light-dark(#f4f6f5,#1c2228);--acc:light-dark(#2f6b4f,#7fc4a0);--accs:light-dark(#e4f0ea,#1d3328)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1080px;margin:0 auto;padding:clamp(24px,4vw,52px) max(5vw,16px) 72px}
+.kick{font-size:14px;color:var(--mut);margin:0 0 10px}
+h1{font-size:clamp(28px,4.2vw,42px);line-height:1.15;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lede{font-size:17px;max-width:62ch;margin:0 0 24px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+.f1{padding:14px 16px 16px 0}
+.f1+.f1{padding-left:16px;border-left:1px solid var(--line)}
+.f1 .l{font-size:14px;color:var(--mut)}
+.f1 .v{font-size:clamp(24px,2.8vw,30px);font-weight:700;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
+.f1 .s{font-size:14px;color:var(--mut)}
+.strip{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;margin:22px 0 6px}
+.strip i{height:12px;background:var(--soft);border-radius:2px}
+.strip i.p1{background:light-dark(#dbe7e0,#22342b)}.strip i.p2{background:light-dark(#c3d9cc,#284035)}.strip i.p3{background:light-dark(#a9cbb7,#2e4c3f)}
+.strip i.now{background:var(--acc)}
+.stripl{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.toc{display:flex;gap:8px;overflow-x:auto;margin:22px 0 0;padding-bottom:4px}
+.toc a{flex:none;font-size:14px;color:var(--acc);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+section{padding:38px 0 10px;border-bottom:1px solid var(--line)}
+h2{font-size:24px;line-height:1.3;margin:0 0 6px;text-wrap:balance}
+h3{font-size:17px;margin:0 0 8px}
+.sub{color:var(--mut);margin:0 0 18px;max-width:70ch}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.panel{background:var(--soft);border-radius:10px;padding:16px 18px}
+.note{font-size:14px;color:var(--mut)}
+.pill{display:inline-block;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:1px 10px;margin:0 6px 6px 0;background:var(--bg)}
+.pill b{color:var(--acc)}
+.mix{display:flex;height:14px;border-radius:3px;overflow:hidden;margin:6px 0 10px}
+.mix i{display:block}
+ol.posts{margin:0;padding-left:24px}
+ol.posts li{margin:0 0 8px}
+.tag{font-size:12px;color:var(--acc);border:1px solid currentColor;border-radius:4px;padding:0 5px;margin-left:6px;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:500;color:var(--mut);font-size:13px;border-bottom:1px solid var(--ink);padding:8px 8px 6px 0}
+td{border-bottom:1px solid var(--line);padding:10px 8px 10px 0;vertical-align:top}
+.scroll{overflow-x:auto}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.phase{margin:0 0 26px}
+.phase .hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:4px}
+.phase .hd .d{font-size:14px;color:var(--mut)}
+.phase .hd .c{margin-left:auto;font-size:14px;color:var(--acc);font-weight:500;font-variant-numeric:tabular-nums}
+.phase.cur .hd{border-color:var(--acc)}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.chk input{appearance:none;flex:none;width:24px;height:24px;margin:1px 0 0;border:2px solid var(--mut);border-radius:6px;display:grid;place-content:center;cursor:pointer;background:var(--bg)}
+.chk input:checked{background:var(--acc);border-color:var(--acc)}
+.chk input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.chk input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chk .w{font-size:13px;color:var(--mut);display:block}
+.chk.done .t{color:var(--mut);text-decoration:line-through}
+.chk .k{font-size:12px;color:var(--acc);border:1px solid currentColor;border-radius:4px;padding:0 5px;margin-right:6px}
+.week td:first-child{white-space:nowrap;font-weight:500}
+form.log{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:end;margin:0 0 14px}
+form.log label{font-size:13px;color:var(--mut);display:block}
+form.log input{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+button{font:inherit;font-weight:500;border:0;border-radius:8px;padding:10px 16px;background:var(--acc);color:#fff;cursor:pointer;min-height:44px}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.del{background:none;color:var(--mut);padding:4px 8px;min-height:32px;font-size:13px}
+.rules li{margin:0 0 10px}
+.where{font-size:13px;color:var(--mut);margin-top:24px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;display:none;z-index:9}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.f1+.f1{border-left:0;padding-left:0}.f1{border-bottom:1px solid var(--line)}form.log{grid-template-columns:repeat(3,minmax(0,1fr))}form.log button{grid-column:1/-1}}
+@media(max-width:600px){table{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="kick">2026년 12월 21일(월) 시작 → 2027년 3월 21일(일) 90일 점검</p>
+<h1>경주 사는 아이 둘 아빠, 90일 동안 계정 하나와 키트 하나 만들기</h1>
+<p class="lede">목표는 2030년까지 부업으로 월 450만원이에요. 첫 90일은 돈보다 <b>꾸준히 올리는 습관</b>과 <b>첫 판매 1건</b>을 만드는 기간이에요. 인스타에 시간의 70%, 숙박 키트에 30%를 써요.</p>
+
+<div class="figs">
+  <div class="f1"><div class="l">지금 몇 주차</div><div class="v" id="wkNow">-</div><div class="s" id="wkPhase">-</div></div>
+  <div class="f1"><div class="l">체크한 할 일</div><div class="v" id="doneN">0 / 0</div><div class="s">3단계 전체</div></div>
+  <div class="f1"><div class="l">최근 팔로워</div><div class="v" id="fNow">-</div><div class="s">90일 목표 500명</div></div>
+  <div class="f1"><div class="l">누적 판매</div><div class="v" id="sNow">0건</div><div class="s">90일 목표 1건</div></div>
+</div>
+<div class="strip" id="strip" aria-hidden="true"></div>
+<div class="stripl"><span>12/21</span><span>1단계 · 2단계 · 3단계</span><span>3/21</span></div>
+
+<nav class="toc" aria-label="목차"><a href="#plan">할 일 체크</a><a href="#account">계정 콘셉트</a><a href="#posts">첫 게시물 10개</a><a href="#routine">주간 루틴</a><a href="#kit">숙박 키트</a><a href="#log">매주 기록</a><a href="#rules">지킬 것</a></nav>
+
+<section id="plan">
+<h2>할 일 체크</h2>
+<p class="sub">지금 단계가 초록 줄로 표시돼요. 하나씩 끝낼 때마다 체크하면 내 계정에 저장돼요.</p>
+<div id="phases"></div>
+</section>
+
+<section id="account">
+<h2>계정 콘셉트: 아빠 시점의 육아, 여행, 일상</h2>
+<p class="sub">엄마 육아 계정은 많지만 아빠 계정은 드물어요. "아빠가 써 보고 남긴 것"이라는 시점 자체가 차별점이에요.</p>
+<div class="two">
+<div>
+<h3>세 가지 이야기와 비중</h3>
+<div class="mix" role="img" aria-label="육아용품 40%, 경주와 여행 35%, 아빠 일상 25%"><i style="width:40%;background:var(--acc)"></i><i style="width:35%;background:light-dark(#7fa894,#4f8a6d)"></i><i style="width:25%;background:light-dark(#c3d9cc,#2e4c3f)"></i></div>
+<p style="margin:0 0 6px"><b>육아용품 40%</b> · 써 보고 좋았던 것, 별로였던 것까지 솔직하게. 나중에 공구로 이어져요.</p>
+<p style="margin:0 0 6px"><b>경주와 여행 35%</b> · 아이랑 갈 만한 경주, 계절마다 다른 풍경, 다른 지역 나들이. 나중에 가이드 전자책이 돼요.</p>
+<p style="margin:0"><b>아빠 일상 25%</b> · 퇴근 후 육아, 주말 루틴. 계정에 사람 냄새를 더해요.</p>
+</div>
+<div class="panel">
+<h3>계정 이름 후보</h3>
+<p style="margin:0 0 10px"><span class="pill">경주아빠의 주말</span><span class="pill">두아이아빠 경주일기</span><span class="pill">아빠랑경주</span></p>
+<p class="note" style="margin:0 0 14px">아이디(@ 뒤 영문)가 비어 있는지 먼저 확인해요. 짧고 읽기 쉬운 걸로 골라요.</p>
+<h3>프로필 소개 초안</h3>
+<p style="margin:0;white-space:pre-line">경주 사는 아이 둘 아빠
+써 보고 좋았던 육아템만 남겨요
+아이랑 가는 경주와 여행
+퇴근 후 아빠 일상</p>
+</div>
+</div>
+</section>
+
+<section id="posts">
+<h2>첫 게시물 10개</h2>
+<p class="sub">1~4주차에 올릴 주제예요. 블로그 초안 메이커로 글을 먼저 쓰고, "인스타" 파생 글로 바꾸면 시간이 반으로 줄어요.</p>
+<ol class="posts">
+<li>경주 사는 아이 둘 아빠예요: 이 계정에서 보여 드릴 것 <span class="tag">일상</span></li>
+<li>요즘 매일 쓰는 육아템 3가지, 아빠가 써 보고 남긴 이유 <span class="tag">육아용품</span></li>
+<li>새로 산 식탁 후기: 아이 둘 있는 집 기준으로 본 것 <span class="tag">육아용품</span></li>
+<li>아이랑 황리단길 반나절 코스 (유모차 동선 포함) <span class="tag">경주</span></li>
+<li>겨울 경주, 아이랑 갈 만한 실내 장소 <span class="tag">경주</span></li>
+<li>퇴근 후 1시간, 아빠 육아 루틴 <span class="tag">일상</span></li>
+<li>요즘 아이가 빠진 책 3권 <span class="tag">육아용품</span></li>
+<li>주말 나들이 아빠 가방에 꼭 넣는 것 <span class="tag">육아용품</span></li>
+<li>경주 말고 다녀온 곳: 아이랑 1박 여행 <span class="tag">여행</span></li>
+<li>아빠가 육아 기록을 시작한 이유 <span class="tag">일상</span></li>
+</ol>
+</section>
+
+<section id="routine">
+<h2>주간 루틴: 일주일에 9~12시간</h2>
+<p class="sub">평일 저녁 1~2시간, 주말 3~4시간 안에서 짰어요. 바쁜 주는 게시물 2개로 줄여도 괜찮아요. 멈추지 않는 게 더 중요해요.</p>
+<div class="scroll"><table class="week">
+<thead><tr><th>요일</th><th>할 일</th><th class="num">시간</th></tr></thead>
+<tbody>
+<tr><td>월</td><td>주말 사진 고르기, 이번 주 게시물 3개 주제 정하기</td><td class="num">1시간</td></tr>
+<tr><td>화</td><td>게시물 1 만들어 올리기</td><td class="num">1~2시간</td></tr>
+<tr><td>수</td><td>댓글과 메시지 답하기, 비슷한 계정 둘러보기</td><td class="num">30분</td></tr>
+<tr><td>목</td><td>게시물 2 만들어 올리기</td><td class="num">1~2시간</td></tr>
+<tr><td>금</td><td>쉬기</td><td class="num">0</td></tr>
+<tr><td>토</td><td>나들이하며 사진과 짧은 영상 찍기, 숙박 키트 작업</td><td class="num">3시간</td></tr>
+<tr><td>일</td><td>게시물 3(짧은 영상, 릴스) 올리기, 아래 "매주 기록" 채우기</td><td class="num">1~2시간</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="kit">
+<h2>숙박 키트: 시트 4개를 우리 펜션에서 먼저 써 보고 팔기</h2>
+<p class="sub">구글 시트(온라인 엑셀)로 만들어요. 하나 만들 때마다 와이프가 실제로 써 보고, 불편한 점을 고친 뒤 다음으로 넘어가요.</p>
+<div class="scroll"><table>
+<thead><tr><th>순서</th><th>시트</th><th>와이프에게 물어볼 것</th><th class="num">주차</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><b>예약 통합 달력</b><br><span class="note">여러 앱의 예약을 한 달력에, 겹치면 빨간색</span></td><td>지금 쓰는 예약 앱 목록, 객실 수, 예약 확인을 하루에 몇 번 하는지</td><td class="num">2~4</td></tr>
+<tr><td>2</td><td><b>실제 남는 돈</b><br><span class="note">앱별 수수료를 뺀 순매출, 객실이 찬 비율</span></td><td>앱별 수수료, 정산 날짜, 지난달 매출 대략</td><td class="num">5~6</td></tr>
+<tr><td>3</td><td><b>청소, 비품 체크</b><br><span class="note">객실별 퇴실 후 체크, 떨어지기 전 표시</span></td><td>청소 순서, 자주 떨어지는 비품, 누가 청소하는지</td><td class="num">7~8</td></tr>
+<tr><td>4</td><td><b>안내 문자 모음</b><br><span class="note">입실, 바비큐, 퇴실, 리뷰 답글 문구</span></td><td>지금 보내는 문자 원문, 손님이 자주 묻는 질문</td><td class="num">9~10</td></tr>
+</tbody></table></div>
+<p class="note">11~12주차에 네 개를 "1인 펜션 운영 키트"로 묶어 판매 페이지를 올려요(크몽 또는 스마트스토어). 가격은 2~5만원 사이에서 시작해요. 시트는 Claude Code와 같이 만들어요.</p>
+</section>
+
+<section id="log">
+<h2>매주 기록</h2>
+<p class="sub">일요일마다 숫자 세 개만 적어요. 쌓이면 무엇이 반응이 좋은지 보여요.</p>
+<form class="log" id="logForm">
+  <div><label for="lF">팔로워 수</label><input id="lF" inputmode="numeric" placeholder="예: 120"></div>
+  <div><label for="lP">이번 주 게시물</label><input id="lP" inputmode="numeric" placeholder="예: 3"></div>
+  <div><label for="lS">이번 주 판매·협찬</label><input id="lS" inputmode="numeric" placeholder="예: 0"></div>
+  <button type="submit">이번 주 저장</button>
+</form>
+<div class="scroll"><table><thead><tr><th>주차</th><th class="num">팔로워</th><th class="num">게시물</th><th class="num">판매·협찬</th><th></th></tr></thead><tbody id="logBody"></tbody></table></div>
+</section>
+
+<section id="rules" style="border-bottom:0">
+<h2>꼭 지킬 것</h2>
+<ol class="rules">
+<li><b>광고는 광고라고 적기.</b> 협찬이나 공구로 대가를 받은 게시물에는 첫 줄에 "광고" 또는 "협찬"을 적어요. 안 적으면 뒷광고로 법 위반이에요.</li>
+<li><b>아이 정보는 지키기.</b> 얼굴은 자연스럽게 보여도 괜찮지만, 아이 이름, 어린이집 이름, 집 위치가 드러나는 사진은 올리지 않아요.</li>
+<li><b>회사 겸업 규정 확인하기.</b> 판매를 시작하기 전에(3단계 전까지) 취업규칙을 확인해요. 판매를 하면 사업자 등록과 통신판매업 신고도 필요해요.</li>
+<li><b>번 돈은 매달 1일에 기록하기.</b> 월초 자산 정리 알림 때 부업 수입도 같이 알려 주면 Opula에 기록해서 목표 경로와 비교해요.</li>
+</ol>
+<p class="where" id="where">이 기기에만 저장 중이에요.</p>
+</section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const START=new Date(2026,11,21);
+const PH=[
+ {n:"1단계: 계정 만들고 올리는 습관",d:"1~4주차 · 12/21 ~ 1/17",w:[1,4],t:[
+  ["a1","계정 이름 정하고 인스타 계정 만들기, 프로필 소개 넣기","1주"],
+  ["a2","비슷한 아빠·육아·경주 계정 10개 저장하고 잘된 게시물 특징 적기","1주"],
+  ["a3","첫 게시물 10개 중 6개 올리기","2~3주"],
+  ["a4","블로그 글 1개를 인스타 카드뉴스로 바꿔 올리기","3주"],
+  ["a5","와이프에게 예약 앱과 객실 정보 물어보기","2주","키트"],
+  ["a6","예약 통합 달력 시트 첫 버전 만들고 와이프가 써 보기","4주","키트"],
+  ["a7","첫 게시물 10개 모두 올리기 (주 3개 유지)","4주"]]},
+ {n:"2단계: 반응 보고 키우기",d:"5~8주차 · 1/18 ~ 2/14",w:[5,8],t:[
+  ["b1","짧은 영상(릴스) 주 1개씩 4개 올리기","5~8주"],
+  ["b2","가장 반응 좋았던 게시물 3개 골라 비슷한 주제 더 올리기","6주"],
+  ["b3","육아용품 체험단 3곳 신청하기","6주"],
+  ["b4","실제 남는 돈 시트 만들기","5~6주","키트"],
+  ["b5","청소·비품 체크 시트 만들기","7~8주","키트"],
+  ["b6","팔로워 300명","8주"]]},
+ {n:"3단계: 첫 돈 만들기",d:"9~13주차 · 2/15 ~ 3/21",w:[9,13],t:[
+  ["c1","회사 겸업 규정 확인하기","9주"],
+  ["c2","안내 문자 모음 시트 만들기","9~10주","키트"],
+  ["c3","키트 판매 페이지 올리기 (크몽 또는 스마트스토어)","11~12주","키트"],
+  ["c4","첫 협찬 또는 체험단 1건 진행하기","9~13주"],
+  ["c5","팔로워 500명","13주"],
+  ["c6","첫 판매 1건","13주","키트"],
+  ["c7","90일 돌아보기: 잘된 것, 버릴 것, 다음 90일 계획 (Claude와 함께)","13주"]]}
+];
+const ALL=PH.flatMap(p=>p.t.map(t=>t[0]));
+const LS="side90";
+let S={done:[],log:{}};
+try{const o=JSON.parse(localStorage.getItem(LS)||"null");if(o){S.done=o.done||[];S.log=o.log||{}}}catch(e){}
+const persist=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+let db=null;
+const toast=m=>{const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",2400)};
+const weekNo=()=>{const d=Math.floor((new Date()-START)/864e5);return d<0?0:Math.min(13,Math.floor(d/7)+1)};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function render(){
+  const wk=weekNo();
+  $("wkNow").textContent=wk?`${wk}주차`:"시작 전";
+  const cur=PH.findIndex(p=>wk>=p.w[0]&&wk<=p.w[1]);
+  $("wkPhase").textContent=wk?(cur>=0?PH[cur].n.split(":")[0]:"90일 끝"):"12월 21일(월)에 시작해요";
+  $("doneN").textContent=`${S.done.filter(id=>ALL.includes(id)).length} / ${ALL.length}`;
+  const ks=Object.keys(S.log).sort((a,b)=>+a-+b);
+  const last=ks.length?S.log[ks[ks.length-1]]:null;
+  $("fNow").textContent=last&&last.f!==""&&last.f!=null?`${(+last.f).toLocaleString("ko-KR")}명`:"-";
+  $("sNow").textContent=`${ks.reduce((a,k)=>a+(+S.log[k].s||0),0)}건`;
+  $("strip").innerHTML=Array.from({length:13},(_,i)=>`<i class="${i+1===wk?"now":i<4?"p1":i<8?"p2":"p3"}"></i>`).join("");
+  $("phases").innerHTML=PH.map((p,pi)=>{const c=p.t.filter(t=>S.done.includes(t[0])).length;
+    return `<div class="phase${pi===(cur<0&&wk===0?0:cur)?" cur":""}"><div class="hd"><h3 style="margin:0">${p.n}</h3><span class="d">${p.d}</span><span class="c">${c} / ${p.t.length}</span></div>`+
+    p.t.map(([id,t,w,k])=>{const on=S.done.includes(id);return `<label class="chk${on?" done":""}"><input type="checkbox" data-id="${id}"${on?" checked":""}><span><span class="t">${k?`<span class="k">${k}</span>`:""}${t}</span><span class="w">${w}</span></span></label>`}).join("")+`</div>`}).join("");
+  $("logBody").innerHTML=ks.length?ks.slice().reverse().map(k=>{const r=S.log[k];return `<tr><td>${k}주차</td><td class="num">${esc(r.f??"")}</td><td class="num">${esc(r.p??"")}</td><td class="num">${esc(r.s??"")}</td><td class="num"><button class="del" data-del="${k}" aria-label="${k}주차 기록 지우기">지우기</button></td></tr>`}).join(""):`<tr><td colspan="5" class="note">아직 기록이 없어요. 첫 일요일에 적어 보세요.</td></tr>`;
+}
+async function saveDone(){persist();if(db){try{await db.doc("plan/main").set({done:S.done})}catch(e){toast("저장하지 못했어요")}}}
+$("phases").addEventListener("change",e=>{const id=e.target.dataset.id;if(!id)return;S.done=e.target.checked?[...new Set([...S.done,id])]:S.done.filter(x=>x!==id);render();saveDone();if(e.target.checked)toast("잘했어요. 하나 끝!")});
+$("logForm").addEventListener("submit",async e=>{e.preventDefault();const wk=weekNo()||1;const n=v=>v.trim()===""?"":Math.max(0,parseInt(v.replace(/[^0-9]/g,""))||0);
+  const r={f:n($("lF").value),p:n($("lP").value),s:n($("lS").value)};if(r.f===""&&r.p===""&&r.s===""){toast("숫자를 하나 이상 적어 주세요");return}
+  S.log[wk]=r;persist();render();["lF","lP","lS"].forEach(i=>$(i).value="");toast(`${wk}주차 기록을 저장했어요`);
+  if(db){try{await db.collection("weekly").doc(String(wk)).set(r)}catch(e){toast("저장하지 못했어요")}}});
+$("logBody").addEventListener("click",async e=>{const k=e.target.dataset.del;if(!k)return;delete S.log[k];persist();render();if(db){try{await db.collection("weekly").doc(k).delete()}catch(e){}}});
+render();
+setInterval(render,3600000);
+(async()=>{
+  try{db=await window.claude?.use?.("db")}catch(e){db=null}
+  if(!db)return;
+  $("where").textContent="내 계정에 저장돼요. 폰과 컴퓨터 어디서 열어도 같은 체크가 보여요.";
+  db.doc("plan/main").onSnapshot(s=>{if(s.exists&&Array.isArray(s.data().done)){S.done=s.data().done;persist();render()}},()=>{});
+  db.collection("weekly").onSnapshot(s=>{const o={};(s.docs||[]).forEach(x=>o[x.id]=x.data());S.log=o;persist();render()},()=>{});
+})();
+}
+</script>
+</body>
+</html>
