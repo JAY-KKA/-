@@ -327,10 +327,16 @@ function parse(txt,type){
     tags:get("태그").split(/[,\n]/).map(s=>s.replace(/^#/,"").trim()).filter(Boolean),checks:get("확인필요").split("\n").map(s=>s.replace(/^[-•\d.\s]+/,"").trim()).filter(s=>s&&s!=="없음"),photo:get("사진점검")};
 }
 
-let sampleFn=null;
+let sampleFn=null,samplePromise=null;
+async function getSample(el){
+  if(sampleFn)return sampleFn;if(!samplePromise)return null;
+  if(el)el.textContent="Claude와 연결하는 중… (처음엔 조금 걸려요)";
+  return await Promise.race([samplePromise,new Promise(r=>setTimeout(()=>r(null),30000))]);
+}
 async function ask(prompt,useImgs){
-  if(!sampleFn){$("status").innerHTML='<span class="err">이 화면에서는 초안을 만들 수 없어요. claude.ai에 로그인한 상태로 페이지를 열어 주세요.</span>';return null}
-  busy=true;syncForm();renderRes();$("status").textContent="Claude에게 부탁하는 중…";
+  busy=true;syncForm();
+  if(!await getSample($("status"))){busy=false;syncForm();$("status").innerHTML='<span class="err">이 화면에서는 초안을 만들 수 없어요. Claude 앱이나 claude.ai에 로그인한 상태로 페이지를 다시 열어 주세요.</span>';return null}
+  renderRes();$("status").textContent="Claude에게 부탁하는 중…";
   const opts={onText:({text})=>{$("status").textContent=text==="Thinking..."?"생각하는 중…":"쓰는 중… "+text.length+"자"},modelTier:"default"};
   if(useImgs&&photos.length&&limitsImg)opts.images=photos.map(p=>p.blob);
   try{const r=await sampleFn(prompt,opts);$("status").textContent="";return r.text}
@@ -498,7 +504,7 @@ let ivBusy=false;
 async function askInterview(){
   const b=curBook();if(!b||ivBusy)return;
   if(!b.memos.length){toast("기록을 하나 이상 남겨 주세요");return}
-  if(!sampleFn){$("ivSt").textContent="이 화면에서는 질문을 만들 수 없어요. claude.ai에 로그인한 상태로 열어 주세요.";return}
+  if(!await getSample($("ivSt"))){$("ivSt").textContent="이 화면에서는 질문을 만들 수 없어요. claude.ai에 로그인한 상태로 열어 주세요.";return}
   const first=!b.interview.length,rec=bookBlock().replace(/\n중심 키워드:[\s\S]*$/,"");
   const p=`너는 책 후기 블로거를 인터뷰하는 편집자야. 아래 독서 기록을 읽고, 이 사람이 블로그 책 후기에 자기 이야기를 꺼낼 수 있게 돕는 질문을 만들어.
 ${first?"질문 2개를 만들어.":"앞의 인터뷰 답변을 한 걸음 더 파고들거나, 아직 다루지 않은 밑줄·생각을 짚는 후속 질문 1개를 만들어. 이미 한 질문과 겹치면 안 돼."}
@@ -516,7 +522,7 @@ ${rec}`;
 }
 $("ocr").addEventListener("change",async e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
-  if(!sampleFn||!limitsImg){$("ocrSt").textContent="이 화면에서는 사진을 읽을 수 없어요. claude.ai에 로그인한 상태로 열어 주세요.";return}
+  if(!await getSample($("ocrSt"))||!limitsImg){$("ocrSt").textContent="이 화면에서는 사진을 읽을 수 없어요. claude.ai에 로그인한 상태로 열어 주세요.";return}
   const p=await shrink(f,1600);if(!p){$("ocrSt").textContent="사진을 열지 못했어요.";return}
   $("ocrSt").textContent="사진에서 밑줄 문장을 읽는 중…";
   try{
@@ -534,7 +540,7 @@ try{BOOKS=(JSON.parse(localStorage.getItem("ukbook-books-v1")||"[]")||[]).map(no
 new MutationObserver(()=>{$("goSt").innerHTML=$("status").innerHTML}).observe($("status"),{childList:true,characterData:true,subtree:true});
 buildFields();syncForm();renderPhotos();renderRes();renderArch();
 
-(async()=>{try{sampleFn=await window.claude?.use?.("sample");if(sampleFn&&sampleFn.limits){const l=await sampleFn.limits();limitsImg=!!(l&&l.images)}}catch(e){sampleFn=null}})();
+samplePromise=(async()=>{try{sampleFn=await window.claude?.use?.("sample");if(sampleFn&&sampleFn.limits){const l=await sampleFn.limits();limitsImg=!!(l&&l.images)}}catch(e){sampleFn=null}return sampleFn})();
 (async()=>{
   try{db=await window.claude?.use?.("db")}catch(e){db=null}
   if(!db)return;
