@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>욱북 초안 메이커</title>
-<meta name="claude:search" content="블로그 후기 초안을 만드는 작성 도구예요. 제품 유형에서는 제품 노트에 구매일과 첫인상, 사용 중 느낀 점을 날짜별로 쌓아 두고 그 누적 기록으로 사용 후기 초안을 만들어요. 책 유형에서는 읽는 동안 밑줄 문장과 그 문장에 대한 내 생각을 페이지와 함께 책별로 기록하고, 그 기록으로 책 후기 초안을 만들어요. 유형을 고르고 사진과 메모 빈칸을 채운 뒤 초안 만들기를 누르면 제목 3안, 본문, 태그, 확인할 점이 나오고, 다시 쓰기와 짧게 고치기, 스레드·인스타·쇼츠·카드뉴스 파생 글 버튼이 있어요. 마음에 드는 초안을 결정하면 보관함에 남고, 보관함에서 실제로 블로그에 발행했는지 표시하고 발행일과 글 주소를 적을 수 있어요. 블로그 글쓰기 도우미, 리뷰 작성기와 비슷해요.">
+<meta name="claude:search" content="블로그 후기 초안을 만드는 작성 도구예요. 제품 유형에서는 제품 노트에 구매일과 첫인상, 사용 중 느낀 점을 날짜별로 쌓아 두고 그 누적 기록으로 사용 후기 초안을 만들어요. 장소·여행 유형에서는 여행 노트에 당일치기나 1박 2일 같은 일정과 일차별 이동, 숙소, 먹은 곳, 구경한 곳, 아이 반응을 쌓아 두고 여행 후기 초안을 만들어요. 책 유형에서는 읽는 동안 밑줄 문장과 그 문장에 대한 내 생각을 페이지와 함께 책별로 기록하고, 그 기록으로 책 후기 초안을 만들어요. 유형을 고르고 사진과 메모 빈칸을 채운 뒤 초안 만들기를 누르면 제목 3안, 본문, 태그, 확인할 점이 나오고, 다시 쓰기와 짧게 고치기, 스레드·인스타·쇼츠·카드뉴스 파생 글 버튼이 있어요. 마음에 드는 초안을 결정하면 보관함에 남고, 보관함에서 실제로 블로그에 발행했는지 표시하고 발행일과 글 주소를 적을 수 있어요. 블로그 글쓰기 도우미, 리뷰 작성기와 비슷해요.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
@@ -175,6 +175,34 @@ label.act{display:inline-flex;align-items:center;position:relative}
       <button class="copy" id="itDel" type="button" style="margin:6px 0 18px">이 제품 노트 삭제</button>
     </div>
   </div>
+  <div id="trip" hidden>
+    <div id="tripShelfV">
+      <div class="sub" style="margin-top:0">내 여행 노트</div>
+      <p class="note" style="margin-top:0">당일치기도, 1박 2일·2박 3일도 다니면서 한 줄씩 남기면 일차별로 정리해서 여행 후기 초안을 만들어요. 노트 없이 아래 빈칸만 채워도 돼요.</p>
+      <div class="shelf" id="tripShelf"></div>
+      <div class="sub">새 여행 추가</div>
+      <div class="f"><label for="tpN">여행 이름</label><input id="tpN" placeholder="예: 강릉 1박 2일 가족여행"></div>
+      <div class="f"><label for="tpL">지역 <span class="note">정식 이름으로</span></label><input id="tpL" placeholder="예: 강원 강릉시"></div>
+      <div class="two"><div class="f"><label for="tpS">가는 날</label><input type="date" id="tpS"></div><div class="f"><label for="tpE">오는 날 <span class="note">당일이면 비워요</span></label><input type="date" id="tpE"></div></div>
+      <div class="f"><label for="tpW">함께 간 사람 <span class="note">(선택) 아이 나이도 같이</span></label><input id="tpW" placeholder="예: 아내, 첫째 5살, 둘째 2살"></div>
+      <button class="act pri" id="tpAdd" type="button">여행 노트 만들기</button>
+    </div>
+    <div id="tripV" hidden>
+      <div class="bhead"><button class="back" id="tpBack" type="button">‹ 내 여행</button><b id="tpTitle"></b><span class="note" id="tpSub"></span></div>
+      <div class="two"><div class="f"><label for="tpSE">가는 날</label><input type="date" id="tpSE"></div><div class="f"><label for="tpEE">오는 날</label><input type="date" id="tpEE"></div></div>
+      <div class="f"><label for="tpWE">함께 간 사람</label><input id="tpWE" placeholder="예: 아내, 첫째 5살, 둘째 2살"></div>
+      <div class="sub">여행 기록 남기기</div>
+      <div class="chips"><button type="button" class="chip" data-tk="이동">이동</button><button type="button" class="chip" data-tk="숙소">숙소</button><button type="button" class="chip" data-tk="먹은 곳">먹은 곳</button><button type="button" class="chip" data-tk="구경·체험">구경·체험</button><button type="button" class="chip" data-tk="아이 반응">아이 반응</button><button type="button" class="chip" data-tk="팁·아쉬운 점">팁·아쉬운 점</button></div>
+      <div class="two"><div class="f"><label for="tDate">날짜</label><input type="date" id="tDate"></div><div class="f"><label for="tTime">시간 <span class="note">(선택)</span></label><input type="time" id="tTime"></div></div>
+      <div class="f"><label for="tPlace">장소 이름 <span class="note">(선택) 가게·숙소·관광지 정식 이름</span></label><input id="tPlace"></div>
+      <div class="f"><label for="tText">내용</label><textarea id="tText"></textarea></div>
+      <div class="row"><button class="act pri" id="tSave" type="button">기록 저장</button><button class="act" id="tCancel" type="button" hidden>수정 취소</button></div>
+      <div class="sub">여행 기록 <span class="note" id="tCount"></span></div>
+      <div id="tnotes"></div>
+      <p class="note">아래 빈칸은 비워 둬도 돼요. 위 기록이 일차·시간 순서로 초안에 들어가요.</p>
+      <button class="copy" id="tpDel" type="button" style="margin:6px 0 18px">이 여행 노트 삭제</button>
+    </div>
+  </div>
   <div id="fields"></div>
   <div class="hint" id="hint" hidden></div>
   <button class="go" id="go" type="button">초안 만들기</button>
@@ -224,7 +252,7 @@ const lab=(f,t)=>typeof f.label==="string"?f.label:f.label[t];
 const isOn=(f,F)=>f.id==="sponText"?F.spon==="있음":(!f.on||f.on.includes(F.type));
 
 let W={form:{type:"prod",spon:"없음"},versions:[],cur:-1};
-let ITEMS=[],lastItem=0,ARCH=[],BOOKS=[],photos=[],db=null,busy=false,limitsImg=true,lastLocal=0,lastBook=0;
+let ITEMS=[],lastItem=0,TRIPS=[],lastTrip=0,ARCH=[],BOOKS=[],photos=[],db=null,busy=false,limitsImg=true,lastLocal=0,lastBook=0;
 try{const o=JSON.parse(localStorage.getItem("ukbook-maker-v1")||"null");if(o){W=o.W||W;ARCH=o.ARCH||[]}}catch(e){}
 const persistLocal=()=>{try{localStorage.setItem("ukbook-maker-v1",JSON.stringify({W,ARCH}))}catch(e){}};
 let st;const saveWork=()=>{persistLocal();clearTimeout(st);st=setTimeout(async()=>{if(db){lastLocal=Date.now();try{await db.doc("work/current").set(JSON.parse(JSON.stringify(W)))}catch(e){toast("저장하지 못했어요")}}},800)};
@@ -246,7 +274,7 @@ function buildFields(){
   if(inG)h+="</div>";
   $("fields").innerHTML=h;
 }
-const dk=()=>W.form.type==="book"?"book:"+(W.bookId||""):W.form.type==="prod"&&W.itemId?"prod:"+W.itemId:W.form.type;
+const dk=()=>W.form.type==="book"?"book:"+(W.bookId||""):W.form.type==="prod"&&W.itemId?"prod:"+W.itemId:W.form.type==="place"&&W.tripId?"place:"+W.tripId:W.form.type;
 function switchSlot(){
   const k=dk();if(!W.slotKey)W.slotKey=(W.versions[0]&&W.versions[0].type)||(W.versions.length?"prod":k);
   if(k===W.slotKey)return;W.slots=W.slots||{};
@@ -270,7 +298,7 @@ function syncForm(){
   $("hint").hidden=!miss.length;$("hint").textContent=miss.join(", ")+"이(가) 비어 있어요. 그대로 만들면 [확인 필요]로 표시돼요.";
   $("go").disabled=busy||(isB?!(b&&(b.memos.length||b.interview.some(x=>(x.a||"").trim()))):!(F.name||"").trim());
   $("go").textContent=isB?(b?"이 책 기록으로 초안 만들기":"책을 고르면 초안을 만들 수 있어요"):"초안 만들기";
-  renderBook();renderItem();
+  renderBook();renderItem();renderTrip();
 }
 document.addEventListener("input",e=>{const k=e.target.dataset.f;if(!k)return;W.form[k]=e.target.value;syncForm();saveWork()});
 
@@ -339,12 +367,13 @@ function bookBlock(){
 function inputBlock(){
   const F=W.form,t=F.type,L=[`유형: ${TN[t]}`];
   if(t==="book")return bookBlock();
-  const it=t==="prod"?curItem():null;
+  const it=t==="prod"?curItem():null,tr=t==="place"?curTrip():null;
   FIELDS.forEach(f=>{if(f.id==="spon"||f.id==="sponText"||!isOn(f,F))return;L.push(`${lab(f,t)}: ${(F[f.id]||"").trim()||"(비어 있음)"}`)});
   L.push(`협찬·광고: ${F.spon==="있음"?"있음 ("+(F.sponText||"내용 미기재")+")":"없음"}`);
   if(!(F.kw||"").trim())L.push(`중심 키워드: ${(F.name||"").trim()} 후기`);
   L.push(`사진: ${photos.length?photos.length+"장 첨부 (첨부 순서대로 1번부터)":"첨부 안 함 (본문의 사진 자리는 순서만 표기)"}`);
   if(it&&it.notes.length)L.push(noteBlock(it));
+  if(tr&&tr.notes.length)L.push(tripBlock(tr));
   return "[입력]\n"+L.join("\n");
 }
 function parse(txt,type){
@@ -373,8 +402,8 @@ async function ask(prompt,useImgs){
 async function generate(kind){
   const isB=W.form.type==="book";
   const v=W.versions[W.cur],guide={new:"",again:"같은 사실로 구성과 문장을 새로 바꿔서 처음부터 다시 써.",short:isB?"아래 이전 본문의 군더더기를 덜어 더 간결하게 고쳐. 단, 줄바꿈 제외 1,500자 아래로는 줄이지 마.":"아래 이전 본문을 지금 길이의 약 70%로 줄여. 사실은 빼지 말고 군더더기만 덜어내.",casual:"아래 이전 본문을 더 일상적이고 편한 말투로 고쳐. 친구에게 말하듯, 줄바꿈을 조금 더 자주. 규칙은 그대로 지켜."}[kind];
-  const it=W.form.type==="prod"?curItem():null;
-  let p=(isB?BOOK_RULES:RULES)+(it&&it.notes.length?"\n"+NOTE_RULES:"")+"\n\n"+inputBlock();
+  const it=W.form.type==="prod"?curItem():null,tr=W.form.type==="place"?curTrip():null;
+  let p=(isB?BOOK_RULES:RULES)+(it&&it.notes.length?"\n"+NOTE_RULES:"")+(tr&&tr.notes.length?"\n"+TRIP_RULES:"")+"\n\n"+inputBlock();
   if(kind!=="new"&&v)p+=`\n\n[요청] ${guide}\n\n[이전 본문]\n${v.body}`;
   p+="\n\n"+(isB?FORMAT_BOOK():FORMAT);
   const txt=await ask(p,true);if(!txt)return;
@@ -433,8 +462,8 @@ function renderArch(){
 async function finalize(){
   const v=W.versions[W.cur],id=Date.now().toString(36);
   const b=W.form.type==="book"?curBook():null;
-  const a={id,ts:Date.now(),type:W.form.type,name:b?b.title:(W.form.name||""),bookId:b?b.id:"",itemId:W.form.type==="prod"?(W.itemId||""):"",titles:v.titles,body:v.body,tags:v.tags,checks:v.checks,der:v.der};
-  ARCH.push(a);W={form:{type:W.form.type,spon:"없음"},versions:[],cur:-1,bookId:W.bookId||"",itemId:W.itemId||"",slots:W.slots||{},slotKey:W.slotKey};photos=[];confirming=false;if(curItem())fillFromItem(curItem());
+  const a={id,ts:Date.now(),type:W.form.type,name:b?b.title:(W.form.name||""),bookId:b?b.id:"",itemId:W.form.type==="prod"?(W.itemId||""):"",tripId:W.form.type==="place"?(W.tripId||""):"",titles:v.titles,body:v.body,tags:v.tags,checks:v.checks,der:v.der};
+  ARCH.push(a);W={form:{type:W.form.type,spon:"없음"},versions:[],cur:-1,bookId:W.bookId||"",itemId:W.itemId||"",tripId:W.tripId||"",slots:W.slots||{},slotKey:W.slotKey};photos=[];confirming=false;if(W.form.type==="prod"&&curItem())fillFromItem(curItem());if(W.form.type==="place"&&curTrip())fillFromTrip(curTrip());
   renderPhotos();syncForm();renderRes();renderArch();saveWork();
   if(db){try{await db.collection("archive").doc(id).set(a)}catch(e){toast("보관하지 못했어요")}}
   toast("보관함에 저장했어요");
@@ -442,7 +471,7 @@ async function finalize(){
 
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;
-  if(d.type){if(busy){toast("초안을 만드는 중이에요");return}W.form.type=d.type;syncForm();saveWork()}
+  if(d.type){if(busy){toast("초안을 만드는 중이에요");return}W.form.type=d.type;if(d.type==="prod"&&curItem())fillFromItem(curItem());if(d.type==="place"&&curTrip())fillFromTrip(curTrip());syncForm();saveWork()}
   else if(d.chip){W.form[d.chip]=W.form[d.chip]===d.v&&d.chip!=="spon"?"":d.v;syncForm();saveWork()}
   else if(d.pm){const i=+d.pm,j=i+ +d.d;if(j>=0&&j<photos.length){[photos[i],photos[j]]=[photos[j],photos[i]];renderPhotos()}}
   else if(d.px){photos.splice(+d.px,1);renderPhotos()}
@@ -630,6 +659,79 @@ document.addEventListener("click",e=>{
 });
 $("itBuyE").addEventListener("change",()=>{const it=curItem();if(!it)return;it.buy=$("itBuyE").value;fillFromItem(it);saveWork();saveItem(it)});
 
+/* ---------- trip notebook ---------- */
+const TRIP_RULES=`[여행 기록] 입력에 [여행 기록]이 있으면 그것이 이 글의 뼈대다. 일정(당일치기, 1박 2일 등)과 날짜를 도입의 결론 한 줄에 넣는다. 1박 이상이면 1일차 → 2일차처럼 일차 순서로 쓰고, 소제목은 "1일차: 어디서 무엇을 했나요?"처럼 일차와 내용을 함께 쓴 질문형으로 둔다. 당일치기면 기록의 시간 순서대로 쓴다. 이동·숙소·먹은 곳·구경한 곳은 기록에 적힌 장소 이름 그대로 쓰고, 기록에 없는 장소, 가격, 영업시간, 거리는 지어내지 않는다. 아이 반응과 팁·아쉬운 점은 기록에 있는 그대로 살린다. 함께 간 사람과 아이 나이가 있으면 "이런 가족에게 맞는 일정" 판단의 근거로 쓴다. [정보 박스]에 일정표(일차별 장소 순서)를 함께 넣는다. 검색형 제목에는 지역과 일정(예: 강릉 1박 2일 아이와 여행)을 넣는다.`;
+const TK_PH={"이동":"출발 시간, 걸린 시간, 주차·교통","숙소":"숙소 이름, 객실, 좋았던 점·아쉬운 점","먹은 곳":"가게 이름, 먹은 메뉴, 맛·가격, 아이와 먹기 어땠는지","구경·체험":"간 곳, 한 일, 머문 시간","아이 반응":"아이가 좋아한 것, 힘들어한 것","팁·아쉬운 점":"다음에 가면 이렇게 하겠다, 미리 알았으면 좋았을 것"};
+function normTrip(x){x.notes=[...(x.notes||[])].map(n=>({...n}));return x}
+function curTrip(){return TRIPS.find(x=>x.id===W.tripId)||null}
+const persistTrips=()=>{try{localStorage.setItem("ukbook-trips-v1",JSON.stringify(TRIPS))}catch(e){}};
+async function saveTrip(tr){
+  tr.updated=Date.now();const i=TRIPS.findIndex(x=>x.id===tr.id);if(i<0)TRIPS.push(tr);else TRIPS[i]=tr;
+  persistTrips();syncForm();
+  if(db){lastTrip=Date.now();try{await db.collection("trips").doc(tr.id).set(JSON.parse(JSON.stringify(tr)))}catch(e){toast("저장하지 못했어요")}}
+}
+function durStr(tr){const n=dayN(tr.start,tr.end||tr.start);if(n<1)return "";return n===1?"당일치기":`${n-1}박 ${n}일`}
+const tDay=(tr,date)=>{const n=dayN(tr.start,date);return n>=1?`${n}일차`:""};
+const tOrd=(a,c)=>(a.date||"").localeCompare(c.date||"")||(a.time||"99").localeCompare(c.time||"99")||a.ts-c.ts;
+function fillFromTrip(tr){const F=W.form;F.name=tr.name;if(tr.loc)F.loc=tr.loc;
+  const b=dOf(tr.start);if(b)F.when=`${b.getFullYear()}년 ${b.getMonth()+1}월`;const u=durStr(tr);if(u)F.dur=u}
+function tripBlock(tr){
+  const N=[...tr.notes].sort(tOrd);
+  return `[여행 기록 (${tr.start||"날짜 없음"}${tr.end&&tr.end!==tr.start?" ~ "+tr.end:""}, ${durStr(tr)||"일정 미입력"}${tr.with?", 함께 간 사람: "+tr.with:""})]\n`+N.map(n=>`- ${tDay(tr,n.date)||n.date||""}${n.time?" "+n.time:""} [${n.kind}]${n.place?" "+n.place+":":""} ${n.text}`).join("\n");
+}
+let tKind="이동",tEdit="",tDel="",trDel=false;
+function renderTrip(){
+  const on=W.form.type==="place";$("trip").hidden=!on;if(!on)return;
+  const tr=curTrip();$("tripShelfV").hidden=!!tr;$("tripV").hidden=!tr;
+  if(!tr){
+    const S=[...TRIPS].sort((a,c)=>(c.start||"").localeCompare(a.start||"")||c.updated-a.updated);
+    $("tripShelf").innerHTML=S.length?S.map(x=>`<button type="button" class="bk" data-topen="${esc(x.id)}"><span>${esc(x.name)}<small>${x.start?esc(x.start.slice(2).replace(/-/g,"."))+" · ":""}${esc(durStr(x))} · 기록 ${x.notes.length}개</small></span></button>`).join(""):'<p class="note">아직 여행 노트가 없어요.</p>';
+    if(!$("tpS").value)$("tpS").value=ymdL(Date.now());
+    return;
+  }
+  $("tpTitle").textContent=tr.name;$("tpSub").textContent=[tr.loc,durStr(tr)].filter(Boolean).join(" · ");
+  if(document.activeElement!==$("tpSE"))$("tpSE").value=tr.start||"";
+  if(document.activeElement!==$("tpEE"))$("tpEE").value=tr.end||tr.start||"";
+  if(document.activeElement!==$("tpWE"))$("tpWE").value=tr.with||"";
+  document.querySelectorAll("[data-tk]").forEach(c=>c.setAttribute("aria-pressed",c.dataset.tk===tKind));
+  $("tText").placeholder=TK_PH[tKind];
+  if(!$("tDate").value)$("tDate").value=dOf(ymdL(Date.now()))>=dOf(tr.start)&&dOf(ymdL(Date.now()))<=dOf(tr.end||tr.start)?ymdL(Date.now()):(tr.start||"");
+  $("tDate").min=tr.start||"";$("tDate").max=tr.end||tr.start||"";
+  $("tSave").textContent=tEdit?"수정 저장":"기록 저장";$("tCancel").hidden=!tEdit;
+  const N=[...tr.notes].sort(tOrd);
+  $("tCount").textContent=tr.notes.length?`${tr.notes.length}개`:"";
+  let h="",last=null;
+  N.forEach(x=>{const dl=tDay(tr,x.date);if(x.date!==last){last=x.date;h+=`<div class="sub" style="margin:12px 0 6px;font-size:14px">${esc(dl||"날짜 밖")} · ${esc(x.date?fmtD(dOf(x.date)):"")}</div>`}
+    h+=`<div class="memo"><div class="meta"><span><span class="badge${x.kind==="팁·아쉬운 점"?"":" t"}">${esc(x.kind)}</span>${x.time?esc(x.time)+" ":""}${x.place?`<b style="color:var(--ink)">${esc(x.place)}</b>`:""}</span><span class="row"><button class="copy" data-tedit="${esc(x.id)}" type="button">수정</button><button class="copy" data-tdel="${esc(x.id)}" type="button">${tDel===x.id?"한 번 더 누르면 삭제":"삭제"}</button></span></div><p>${esc(x.text)}</p></div>`});
+  $("tnotes").innerHTML=h||'<p class="note">출발부터 한 줄씩 남겨 보세요. 다녀와서 한꺼번에 적어도 돼요.</p>';
+  $("tpDel").textContent=trDel?"한 번 더 누르면 여행과 기록을 모두 삭제해요":"이 여행 노트 삭제";
+}
+const tReset=()=>{tEdit="";$("tText").value="";$("tPlace").value="";$("tTime").value=""};
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;const d=t.dataset,tr=curTrip();
+  if((d.topen||t.id==="tpBack"||t.id==="tpAdd"||t.id==="tpDel")&&busy){toast("초안을 만드는 중이에요");return}
+  if(d.topen){const x=TRIPS.find(y=>y.id===d.topen);if(!x)return;W.tripId=x.id;tReset();$("tDate").value="";tDel="";trDel=false;syncForm();fillFromTrip(x);saveWork();syncForm()}
+  else if(t.id==="tpBack"){W.tripId="";trDel=false;tReset();$("tDate").value="";syncForm();saveWork()}
+  else if(t.id==="tpAdd"){const n=$("tpN").value.trim();if(!n){toast("여행 이름을 적어 주세요");return}
+    const s=$("tpS").value,en=$("tpE").value&&$("tpE").value>=s?$("tpE").value:s;
+    const x={id:uid(),name:n,loc:$("tpL").value.trim(),start:s,end:en,with:$("tpW").value.trim(),created:Date.now(),updated:Date.now(),notes:[]};
+    ["tpN","tpL","tpE","tpW"].forEach(i=>$(i).value="");W.tripId=x.id;tKind="이동";tReset();$("tDate").value="";TRIPS.push(x);syncForm();fillFromTrip(x);saveWork();saveTrip(x)}
+  else if(d.tk){tKind=d.tk;renderTrip()}
+  else if(t.id==="tSave"&&tr){const tx=$("tText").value.trim();if(!tx){toast("내용을 적어 주세요");return}
+    const rec={kind:tKind,date:$("tDate").value||tr.start||"",time:$("tTime").value,place:$("tPlace").value.trim(),text:tx};
+    if(tEdit){const n=tr.notes.find(x=>x.id===tEdit);if(n)Object.assign(n,rec)}else tr.notes.push({id:uid(),...rec,ts:Date.now()});
+    tReset();saveTrip(tr);toast("기록했어요")}
+  else if(t.id==="tCancel"){tReset();renderTrip()}
+  else if(d.tedit&&tr){const n=tr.notes.find(x=>x.id===d.tedit);if(!n)return;tEdit=n.id;tKind=n.kind;$("tText").value=n.text;$("tDate").value=n.date||"";$("tTime").value=n.time||"";$("tPlace").value=n.place||"";renderTrip();$("tText").focus()}
+  else if(d.tdel&&tr){if(tDel!==d.tdel){tDel=d.tdel;renderTrip();return}tr.notes=tr.notes.filter(x=>x.id!==d.tdel);tDel="";saveTrip(tr)}
+  else if(t.id==="tpDel"&&tr){if(!trDel){trDel=true;renderTrip();return}
+    TRIPS=TRIPS.filter(x=>x.id!==tr.id);W.tripId="";trDel=false;persistTrips();syncForm();saveWork();
+    if(db)db.collection("trips").doc(tr.id).delete().catch(()=>toast("삭제하지 못했어요"))}
+});
+[["tpSE","start"],["tpEE","end"],["tpWE","with"]].forEach(([id,k])=>$(id).addEventListener("change",()=>{const tr=curTrip();if(!tr)return;tr[k]=$(id).value.trim();
+  if(tr.end&&tr.start&&tr.end<tr.start)tr.end=tr.start;fillFromTrip(tr);$("tDate").value="";saveWork();saveTrip(tr)}));
+
+try{TRIPS=(JSON.parse(localStorage.getItem("ukbook-trips-v1")||"[]")||[]).map(normTrip)}catch(e){}
 try{ITEMS=(JSON.parse(localStorage.getItem("ukbook-items-v1")||"[]")||[]).map(normItem)}catch(e){}
 try{BOOKS=(JSON.parse(localStorage.getItem("ukbook-books-v1")||"[]")||[]).map(normBook)}catch(e){}
 new MutationObserver(()=>{$("goSt").innerHTML=$("status").innerHTML}).observe($("status"),{childList:true,characterData:true,subtree:true});
@@ -643,6 +745,7 @@ samplePromise=(async()=>{try{sampleFn=await window.claude?.use?.("sample");if(sa
   db.doc("work/current").onSnapshot(s=>{if(Date.now()-lastLocal<3000||busy)return;if(s.exists){W=JSON.parse(JSON.stringify(s.data()));persistLocal();syncForm();renderRes()}},()=>{});
   db.collection("books").onSnapshot(s=>{if(Date.now()-lastBook<3000)return;const D=s.docs||[];if(!D.length&&s.metadata&&s.metadata.fromCache)return;BOOKS=D.map(d=>normBook({...d.data()}));persistBooks();syncForm()},()=>{});
   db.collection("items").onSnapshot(s=>{if(Date.now()-lastItem<3000)return;const D=s.docs||[];if(!D.length&&s.metadata&&s.metadata.fromCache)return;ITEMS=D.map(d=>normItem({...d.data()}));persistItems();syncForm()},()=>{});
+  db.collection("trips").onSnapshot(s=>{if(Date.now()-lastTrip<3000)return;const D=s.docs||[];if(!D.length&&s.metadata&&s.metadata.fromCache)return;TRIPS=D.map(d=>normTrip({...d.data()}));persistTrips();syncForm()},()=>{});
   db.collection("archive").onSnapshot(s=>{ARCH=(s.docs||[]).map(d=>({...d.data()}));persistLocal();renderArch()},()=>{});
 })();
 }
