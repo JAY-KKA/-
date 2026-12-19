@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>욱북 초안 메이커</title>
-<meta name="claude:search" content="블로그 후기 초안을 만드는 작성 도구예요. 책 유형에서는 읽는 동안 밑줄 문장과 그 문장에 대한 내 생각을 페이지와 함께 책별로 기록하고, 그 기록으로 책 후기 초안을 만들어요. 유형을 고르고 사진과 메모 빈칸을 채운 뒤 초안 만들기를 누르면 제목 3안, 본문, 태그, 확인할 점이 나오고, 다시 쓰기와 짧게 고치기, 스레드·인스타·쇼츠·카드뉴스 파생 글 버튼이 있어요. 마음에 드는 초안을 결정하면 보관함에 남고, 보관함에서 실제로 블로그에 발행했는지 표시하고 발행일과 글 주소를 적을 수 있어요. 블로그 글쓰기 도우미, 리뷰 작성기와 비슷해요.">
+<meta name="claude:search" content="블로그 후기 초안을 만드는 작성 도구예요. 제품 유형에서는 제품 노트에 구매일과 첫인상, 사용 중 느낀 점을 날짜별로 쌓아 두고 그 누적 기록으로 사용 후기 초안을 만들어요. 책 유형에서는 읽는 동안 밑줄 문장과 그 문장에 대한 내 생각을 페이지와 함께 책별로 기록하고, 그 기록으로 책 후기 초안을 만들어요. 유형을 고르고 사진과 메모 빈칸을 채운 뒤 초안 만들기를 누르면 제목 3안, 본문, 태그, 확인할 점이 나오고, 다시 쓰기와 짧게 고치기, 스레드·인스타·쇼츠·카드뉴스 파생 글 버튼이 있어요. 마음에 드는 초안을 결정하면 보관함에 남고, 보관함에서 실제로 블로그에 발행했는지 표시하고 발행일과 글 주소를 적을 수 있어요. 블로그 글쓰기 도우미, 리뷰 작성기와 비슷해요.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
@@ -150,6 +150,31 @@ label.act{display:inline-flex;align-items:center;position:relative}
       <button class="copy" id="bkDel" type="button" style="margin:6px 0 18px">이 책 삭제</button>
     </div>
   </div>
+  <div id="item" hidden>
+    <div id="itemShelfV">
+      <div class="sub" style="margin-top:0">내 제품 노트</div>
+      <p class="note" style="margin-top:0">처음 산 날부터 써 보면서 느낀 점을 날짜별로 쌓아 두면, 그 기록으로 "N개월 써 보니" 같은 누적 후기 초안을 만들어요. 노트 없이 아래 빈칸만 채워도 돼요.</p>
+      <div class="shelf" id="itemShelf"></div>
+      <div class="sub">새 제품 추가</div>
+      <div class="f"><label for="itN">제품 이름 <span class="note">정식 이름·모델명</span></label><input id="itN" placeholder="예: 맥북 에어 13 M3"></div>
+      <div class="two"><div class="f"><label for="itBuy">구매일</label><input type="date" id="itBuy"></div><div class="f"><label for="itP">가격</label><input id="itP" placeholder="예: 32,000원"></div></div>
+      <div class="f"><label for="itS">구매처</label><input id="itS" placeholder="예: 쿠팡"></div>
+      <button class="act pri" id="itAdd" type="button">제품 노트 만들기</button>
+    </div>
+    <div id="itemV" hidden>
+      <div class="bhead"><button class="back" id="itBack" type="button">‹ 내 제품</button><b id="itTitle"></b><span class="note" id="itSub"></span></div>
+      <div class="f"><label for="itBuyE">구매일 <span class="note">사용 일수 계산에 써요</span></label><input type="date" id="itBuyE" style="max-width:12em"></div>
+      <div class="sub">사용 기록 남기기</div>
+      <div class="chips" id="nKinds"><button type="button" class="chip" data-nk="첫인상">첫인상</button><button type="button" class="chip" data-nk="사용 중">사용 중</button><button type="button" class="chip" data-nk="좋은 점">좋은 점</button><button type="button" class="chip" data-nk="아쉬운 점">아쉬운 점</button></div>
+      <div class="f"><label for="nDate">날짜</label><input type="date" id="nDate" style="max-width:12em"></div>
+      <div class="f"><label for="nText">내용</label><textarea id="nText"></textarea></div>
+      <div class="row"><button class="act pri" id="nSave" type="button">기록 저장</button><button class="act" id="nCancel" type="button" hidden>수정 취소</button></div>
+      <div class="sub">사용 기록 <span class="note" id="nCount"></span></div>
+      <div id="notes"></div>
+      <p class="note">아래 빈칸은 비워 둬도 돼요. 위 사용 기록이 날짜순으로 초안에 들어가요.</p>
+      <button class="copy" id="itDel" type="button" style="margin:6px 0 18px">이 제품 노트 삭제</button>
+    </div>
+  </div>
   <div id="fields"></div>
   <div class="hint" id="hint" hidden></div>
   <button class="go" id="go" type="button">초안 만들기</button>
@@ -199,7 +224,7 @@ const lab=(f,t)=>typeof f.label==="string"?f.label:f.label[t];
 const isOn=(f,F)=>f.id==="sponText"?F.spon==="있음":(!f.on||f.on.includes(F.type));
 
 let W={form:{type:"prod",spon:"없음"},versions:[],cur:-1};
-let ARCH=[],BOOKS=[],photos=[],db=null,busy=false,limitsImg=true,lastLocal=0,lastBook=0;
+let ITEMS=[],lastItem=0,ARCH=[],BOOKS=[],photos=[],db=null,busy=false,limitsImg=true,lastLocal=0,lastBook=0;
 try{const o=JSON.parse(localStorage.getItem("ukbook-maker-v1")||"null");if(o){W=o.W||W;ARCH=o.ARCH||[]}}catch(e){}
 const persistLocal=()=>{try{localStorage.setItem("ukbook-maker-v1",JSON.stringify({W,ARCH}))}catch(e){}};
 let st;const saveWork=()=>{persistLocal();clearTimeout(st);st=setTimeout(async()=>{if(db){lastLocal=Date.now();try{await db.doc("work/current").set(JSON.parse(JSON.stringify(W)))}catch(e){toast("저장하지 못했어요")}}},800)};
@@ -221,7 +246,7 @@ function buildFields(){
   if(inG)h+="</div>";
   $("fields").innerHTML=h;
 }
-const dk=()=>W.form.type==="book"?"book:"+(W.bookId||""):W.form.type;
+const dk=()=>W.form.type==="book"?"book:"+(W.bookId||""):W.form.type==="prod"&&W.itemId?"prod:"+W.itemId:W.form.type;
 function switchSlot(){
   const k=dk();if(!W.slotKey)W.slotKey=(W.versions[0]&&W.versions[0].type)||(W.versions.length?"prod":k);
   if(k===W.slotKey)return;W.slots=W.slots||{};
@@ -245,7 +270,7 @@ function syncForm(){
   $("hint").hidden=!miss.length;$("hint").textContent=miss.join(", ")+"이(가) 비어 있어요. 그대로 만들면 [확인 필요]로 표시돼요.";
   $("go").disabled=busy||(isB?!(b&&(b.memos.length||b.interview.some(x=>(x.a||"").trim()))):!(F.name||"").trim());
   $("go").textContent=isB?(b?"이 책 기록으로 초안 만들기":"책을 고르면 초안을 만들 수 있어요"):"초안 만들기";
-  renderBook();
+  renderBook();renderItem();
 }
 document.addEventListener("input",e=>{const k=e.target.dataset.f;if(!k)return;W.form[k]=e.target.value;syncForm();saveWork()});
 
@@ -314,10 +339,12 @@ function bookBlock(){
 function inputBlock(){
   const F=W.form,t=F.type,L=[`유형: ${TN[t]}`];
   if(t==="book")return bookBlock();
+  const it=t==="prod"?curItem():null;
   FIELDS.forEach(f=>{if(f.id==="spon"||f.id==="sponText"||!isOn(f,F))return;L.push(`${lab(f,t)}: ${(F[f.id]||"").trim()||"(비어 있음)"}`)});
   L.push(`협찬·광고: ${F.spon==="있음"?"있음 ("+(F.sponText||"내용 미기재")+")":"없음"}`);
   if(!(F.kw||"").trim())L.push(`중심 키워드: ${(F.name||"").trim()} 후기`);
   L.push(`사진: ${photos.length?photos.length+"장 첨부 (첨부 순서대로 1번부터)":"첨부 안 함 (본문의 사진 자리는 순서만 표기)"}`);
+  if(it&&it.notes.length)L.push(noteBlock(it));
   return "[입력]\n"+L.join("\n");
 }
 function parse(txt,type){
@@ -346,7 +373,8 @@ async function ask(prompt,useImgs){
 async function generate(kind){
   const isB=W.form.type==="book";
   const v=W.versions[W.cur],guide={new:"",again:"같은 사실로 구성과 문장을 새로 바꿔서 처음부터 다시 써.",short:isB?"아래 이전 본문의 군더더기를 덜어 더 간결하게 고쳐. 단, 줄바꿈 제외 1,500자 아래로는 줄이지 마.":"아래 이전 본문을 지금 길이의 약 70%로 줄여. 사실은 빼지 말고 군더더기만 덜어내.",casual:"아래 이전 본문을 더 일상적이고 편한 말투로 고쳐. 친구에게 말하듯, 줄바꿈을 조금 더 자주. 규칙은 그대로 지켜."}[kind];
-  let p=(isB?BOOK_RULES:RULES)+"\n\n"+inputBlock();
+  const it=W.form.type==="prod"?curItem():null;
+  let p=(isB?BOOK_RULES:RULES)+(it&&it.notes.length?"\n"+NOTE_RULES:"")+"\n\n"+inputBlock();
   if(kind!=="new"&&v)p+=`\n\n[요청] ${guide}\n\n[이전 본문]\n${v.body}`;
   p+="\n\n"+(isB?FORMAT_BOOK():FORMAT);
   const txt=await ask(p,true);if(!txt)return;
@@ -405,8 +433,8 @@ function renderArch(){
 async function finalize(){
   const v=W.versions[W.cur],id=Date.now().toString(36);
   const b=W.form.type==="book"?curBook():null;
-  const a={id,ts:Date.now(),type:W.form.type,name:b?b.title:(W.form.name||""),bookId:b?b.id:"",titles:v.titles,body:v.body,tags:v.tags,checks:v.checks,der:v.der};
-  ARCH.push(a);W={form:{type:W.form.type,spon:"없음"},versions:[],cur:-1,bookId:W.bookId||"",slots:W.slots||{},slotKey:W.slotKey};photos=[];confirming=false;
+  const a={id,ts:Date.now(),type:W.form.type,name:b?b.title:(W.form.name||""),bookId:b?b.id:"",itemId:W.form.type==="prod"?(W.itemId||""):"",titles:v.titles,body:v.body,tags:v.tags,checks:v.checks,der:v.der};
+  ARCH.push(a);W={form:{type:W.form.type,spon:"없음"},versions:[],cur:-1,bookId:W.bookId||"",itemId:W.itemId||"",slots:W.slots||{},slotKey:W.slotKey};photos=[];confirming=false;if(curItem())fillFromItem(curItem());
   renderPhotos();syncForm();renderRes();renderArch();saveWork();
   if(db){try{await db.collection("archive").doc(id).set(a)}catch(e){toast("보관하지 못했어요")}}
   toast("보관함에 저장했어요");
@@ -536,6 +564,73 @@ $("ocr").addEventListener("change",async e=>{
   }catch(er){$("ocrSt").textContent=er&&er.code==="rate_limited"?"요청이 많아요. 잠시 뒤에 다시 해 주세요.":"사진을 읽지 못했어요. 다시 해 주세요."}
 });
 
+/* ---------- product notebook ---------- */
+const NOTE_RULES=`[누적 사용 기록] 입력에 [사용 기록]이 있으면 그것이 이 글의 뼈대다. 처음 샀을 때(첫인상) → 써 보면서 → 지금의 흐름으로, 시간에 따라 무엇이 그대로이고 무엇이 달라졌는지 보여 준다. 시점은 기록의 날짜와 "사용 N일째"로 정확히 쓴다(예: 받은 첫 주, 한 달쯤 썼을 때). 처음엔 좋았는데 나중에 아쉬워진 점, 처음엔 별로였는데 익숙해진 점처럼 생각이 바뀐 곳을 살린다. 기록에 없는 시점의 변화나 내구성은 지어내지 않는다. 도입의 결론 한 줄에 총 사용 기간을 넣고, 검색형 제목에는 사용 기간(예: 3개월 사용 후기)을 넣는다. 소제목 하나는 "N개월 써 보니 어떤가요?"처럼 사용 기간을 묻는 질문형으로 둔다.`;
+const NK_PH={"첫인상":"처음 받아 보고 든 느낌, 구매 계기, 포장·구성","사용 중":"써 보면서 달라진 점, 생활에서 쓰는 장면","좋은 점":"써 보니 좋았던 점. 어떤 상황에서 좋은지 같이","아쉬운 점":"써 보니 아쉬운 점. 언제 불편했는지 같이"};
+function normItem(x){x.notes=[...(x.notes||[])].map(n=>({...n}));return x}
+function curItem(){return ITEMS.find(x=>x.id===W.itemId)||null}
+const persistItems=()=>{try{localStorage.setItem("ukbook-items-v1",JSON.stringify(ITEMS))}catch(e){}};
+async function saveItem(it){
+  it.updated=Date.now();const i=ITEMS.findIndex(x=>x.id===it.id);if(i<0)ITEMS.push(it);else ITEMS[i]=it;
+  persistItems();syncForm();
+  if(db){lastItem=Date.now();try{await db.collection("items").doc(it.id).set(JSON.parse(JSON.stringify(it)))}catch(e){toast("저장하지 못했어요")}}
+}
+const dOf=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const dayN=(buy,date)=>{const a=dOf(buy),b=dOf(date);if(!a||!b)return 0;return Math.round((b-a)/864e5)+1};
+const dayLab=(it,date)=>{const n=dayN(it.buy,date);return !n?"":n<1?"구매 전":`사용 ${n}일째`};
+function useStr(it){const n=dayN(it.buy,ymdL(Date.now()));if(n<1)return "";
+  if(n<31)return `${n}일`;const mo=Math.floor(n/30.44);
+  return mo<12?`약 ${mo}개월 (${n}일)`:`약 ${Math.floor(mo/12)}년${mo%12?" "+mo%12+"개월":""} (${n}일)`}
+function fillFromItem(it){const F=W.form;F.name=it.name;if(it.price)F.price=it.price;if(it.shop)F.shop=it.shop;
+  const b=dOf(it.buy);if(b)F.when=`${b.getFullYear()}년 ${b.getMonth()+1}월`;const u=useStr(it);if(u)F.use=u}
+function noteBlock(it){
+  const N=[...it.notes].sort((a,c)=>(a.date||"").localeCompare(c.date||"")||a.ts-c.ts);
+  return `[사용 기록 (날짜순${it.buy?", 구매일 "+it.buy:""}, 오늘 ${ymdL(Date.now())})]\n`+N.map(n=>{const l=dayLab(it,n.date);return `- ${n.date||"날짜 없음"}${l?" ("+l+")":""} [${n.kind}] ${n.text}`}).join("\n");
+}
+let nKind="첫인상",nEdit="",nDel="",iDel=false;
+function renderItem(){
+  const on=W.form.type==="prod";$("item").hidden=!on;if(!on)return;
+  const it=curItem();$("itemShelfV").hidden=!!it;$("itemV").hidden=!it;
+  if(!it){
+    const S=[...ITEMS].sort((a,c)=>c.updated-a.updated);
+    $("itemShelf").innerHTML=S.length?S.map(x=>{const u=useStr(x);return `<button type="button" class="bk" data-iopen="${esc(x.id)}"><span>${esc(x.name)}<small>${u?"사용 "+esc(u)+" · ":""}기록 ${x.notes.length}개</small></span></button>`}).join(""):'<p class="note">아직 제품 노트가 없어요.</p>';
+    if(!$("itBuy").value)$("itBuy").value=ymdL(Date.now());$("itBuy").max=ymdL(Date.now());
+    return;
+  }
+  $("itTitle").textContent=it.name;const u=useStr(it);$("itSub").textContent=u?"사용 "+u:"";
+  if(document.activeElement!==$("itBuyE"))$("itBuyE").value=it.buy||"";$("itBuyE").max=ymdL(Date.now());
+  document.querySelectorAll("[data-nk]").forEach(c=>c.setAttribute("aria-pressed",c.dataset.nk===nKind));
+  $("nText").placeholder=NK_PH[nKind];if(!$("nDate").value)$("nDate").value=ymdL(Date.now());$("nDate").max=ymdL(Date.now());
+  $("nSave").textContent=nEdit?"수정 저장":"기록 저장";$("nCancel").hidden=!nEdit;
+  const N=[...it.notes].sort((a,c)=>(c.date||"").localeCompare(a.date||"")||c.ts-a.ts);
+  $("nCount").textContent=it.notes.length?`${it.notes.length}개`:"";
+  $("notes").innerHTML=N.length?N.map(x=>{const l=dayLab(it,x.date);return `<div class="memo"><div class="meta"><span><span class="badge${x.kind==="첫인상"||x.kind==="사용 중"?" t":""}">${esc(x.kind)}</span><b style="color:var(--ink)">${esc(x.date?fmtD(dOf(x.date)):"")}</b>${l?" · "+l:""}</span><span class="row"><button class="copy" data-nedit="${esc(x.id)}" type="button">수정</button><button class="copy" data-ndel="${esc(x.id)}" type="button">${nDel===x.id?"한 번 더 누르면 삭제":"삭제"}</button></span></div><p>${esc(x.text)}</p></div>`}).join(""):'<p class="note">받은 날의 첫인상부터 남겨 보세요. 쓰면서 생각날 때마다 한 줄씩 더하면 돼요.</p>';
+  $("itDel").textContent=iDel?"한 번 더 누르면 제품과 기록을 모두 삭제해요":"이 제품 노트 삭제";
+}
+const nReset=()=>{nEdit="";$("nText").value="";$("nDate").value=ymdL(Date.now())};
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;const d=t.dataset,it=curItem();
+  if((d.iopen||t.id==="itBack"||t.id==="itAdd"||t.id==="itDel")&&busy){toast("초안을 만드는 중이에요");return}
+  if(d.iopen){const x=ITEMS.find(y=>y.id===d.iopen);if(!x)return;W.itemId=x.id;nReset();nDel="";iDel=false;syncForm();fillFromItem(x);saveWork();syncForm()}
+  else if(t.id==="itBack"){W.itemId="";iDel=false;nReset();syncForm();saveWork()}
+  else if(t.id==="itAdd"){const n=$("itN").value.trim();if(!n){toast("제품 이름을 적어 주세요");return}
+    const x={id:uid(),name:n,buy:$("itBuy").value,price:$("itP").value.trim(),shop:$("itS").value.trim(),created:Date.now(),updated:Date.now(),notes:[]};
+    ["itN","itP","itS"].forEach(i=>$(i).value="");W.itemId=x.id;nKind="첫인상";nReset();ITEMS.push(x);syncForm();fillFromItem(x);saveWork();saveItem(x)}
+  else if(d.nk){nKind=d.nk;renderItem()}
+  else if(t.id==="nSave"&&it){const tx=$("nText").value.trim();if(!tx){toast("내용을 적어 주세요");return}
+    const rec={kind:nKind,date:$("nDate").value||ymdL(Date.now()),text:tx};
+    if(nEdit){const n=it.notes.find(x=>x.id===nEdit);if(n)Object.assign(n,rec)}else it.notes.push({id:uid(),...rec,ts:Date.now()});
+    if(nKind==="첫인상")nKind="사용 중";nReset();saveItem(it);toast("기록했어요")}
+  else if(t.id==="nCancel"){nReset();renderItem()}
+  else if(d.nedit&&it){const n=it.notes.find(x=>x.id===d.nedit);if(!n)return;nEdit=n.id;nKind=n.kind;$("nText").value=n.text;$("nDate").value=n.date||"";renderItem();$("nText").focus()}
+  else if(d.ndel&&it){if(nDel!==d.ndel){nDel=d.ndel;renderItem();return}it.notes=it.notes.filter(x=>x.id!==d.ndel);nDel="";saveItem(it)}
+  else if(t.id==="itDel"&&it){if(!iDel){iDel=true;renderItem();return}
+    ITEMS=ITEMS.filter(x=>x.id!==it.id);W.itemId="";iDel=false;persistItems();syncForm();saveWork();
+    if(db)db.collection("items").doc(it.id).delete().catch(()=>toast("삭제하지 못했어요"))}
+});
+$("itBuyE").addEventListener("change",()=>{const it=curItem();if(!it)return;it.buy=$("itBuyE").value;fillFromItem(it);saveWork();saveItem(it)});
+
+try{ITEMS=(JSON.parse(localStorage.getItem("ukbook-items-v1")||"[]")||[]).map(normItem)}catch(e){}
 try{BOOKS=(JSON.parse(localStorage.getItem("ukbook-books-v1")||"[]")||[]).map(normBook)}catch(e){}
 new MutationObserver(()=>{$("goSt").innerHTML=$("status").innerHTML}).observe($("status"),{childList:true,characterData:true,subtree:true});
 buildFields();syncForm();renderPhotos();renderRes();renderArch();
@@ -547,6 +642,7 @@ samplePromise=(async()=>{try{sampleFn=await window.claude?.use?.("sample");if(sa
   $("where").textContent="내 계정에 자동 저장돼요. 폰과 맥에서 이어서 쓸 수 있어요.";
   db.doc("work/current").onSnapshot(s=>{if(Date.now()-lastLocal<3000||busy)return;if(s.exists){W=JSON.parse(JSON.stringify(s.data()));persistLocal();syncForm();renderRes()}},()=>{});
   db.collection("books").onSnapshot(s=>{if(Date.now()-lastBook<3000)return;const D=s.docs||[];if(!D.length&&s.metadata&&s.metadata.fromCache)return;BOOKS=D.map(d=>normBook({...d.data()}));persistBooks();syncForm()},()=>{});
+  db.collection("items").onSnapshot(s=>{if(Date.now()-lastItem<3000)return;const D=s.docs||[];if(!D.length&&s.metadata&&s.metadata.fromCache)return;ITEMS=D.map(d=>normItem({...d.data()}));persistItems();syncForm()},()=>{});
   db.collection("archive").onSnapshot(s=>{ARCH=(s.docs||[]).map(d=>({...d.data()}));persistLocal();renderArch()},()=>{});
 })();
 }
