@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>욱북 초안 메이커</title>
-<meta name="claude:search" content="블로그 후기 초안을 만드는 작성 도구예요. 책 유형에서는 읽는 동안 밑줄 문장과 그 문장에 대한 내 생각을 페이지와 함께 책별로 기록하고, 그 기록으로 책 후기 초안을 만들어요. 유형을 고르고 사진과 메모 빈칸을 채운 뒤 초안 만들기를 누르면 제목 3안, 본문, 태그, 확인할 점이 나오고, 다시 쓰기와 짧게 고치기, 스레드·인스타·쇼츠·카드뉴스 파생 글 버튼이 있어요. 마음에 드는 초안을 결정하면 보관함에 남고, 보관함에서 실제로 블로그에 발행했는지 표시하고 글 주소를 적을 수 있어요. 블로그 글쓰기 도우미, 리뷰 작성기와 비슷해요.">
+<meta name="claude:search" content="블로그 후기 초안을 만드는 작성 도구예요. 책 유형에서는 읽는 동안 밑줄 문장과 그 문장에 대한 내 생각을 페이지와 함께 책별로 기록하고, 그 기록으로 책 후기 초안을 만들어요. 유형을 고르고 사진과 메모 빈칸을 채운 뒤 초안 만들기를 누르면 제목 3안, 본문, 태그, 확인할 점이 나오고, 다시 쓰기와 짧게 고치기, 스레드·인스타·쇼츠·카드뉴스 파생 글 버튼이 있어요. 마음에 드는 초안을 결정하면 보관함에 남고, 보관함에서 실제로 블로그에 발행했는지 표시하고 발행일과 글 주소를 적을 수 있어요. 블로그 글쓰기 도우미, 리뷰 작성기와 비슷해요.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
@@ -84,6 +84,8 @@ ul.chk li{margin:2px 0}
 .pubrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .pubrow input{flex:1 1 14em;font:15px inherit;font-family:inherit;border:1px solid var(--line);border-radius:8px;padding:0 10px;height:40px;background:var(--panel);color:var(--ink)}
 .pubrow a{color:var(--acc);font-size:14px;font-weight:500}
+.pubrow label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mut)}
+.pubrow input[type=date]{flex:none;width:auto}
 .afilt{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .full{margin-top:16px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:12px;display:none;font-size:15px;z-index:5}
@@ -379,6 +381,7 @@ function textOf(key){const v=W.versions[W.cur];if(key==="body")return v.body;if(
 
 /* ---------- archive ---------- */
 let archF="all";
+const ymdL=t=>{const d=new Date(t),p=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
 const md=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()}`};
 async function saveArch(a){persistLocal();renderArch();if(db){try{await db.collection("archive").doc(a.id).set(JSON.parse(JSON.stringify(a)))}catch(e){toast("저장하지 못했어요")}}}
 function renderArch(){
@@ -389,7 +392,7 @@ function renderArch(){
   const A=[...ARCH].filter(a=>archF==="all"||(archF==="done")===!!a.pub).sort((a,b)=>b.ts-a.ts);
   $("arch").innerHTML=A.length?A.map(a=>`<details data-id="${esc(a.id)}"${open.has(a.id)?" open":""}><summary><span class="pb${a.pub?" on":""}">${a.pub?"발행 완료 "+md(a.pub):"발행 전"}</span>${esc(a.titles[0][1]||a.name)}<small>${esc(TN[a.type]||"")} · ${new Date(a.ts).toLocaleDateString("ko-KR")}</small></summary>
     <div class="acts"><button class="copy" data-acopy="${esc(a.id)}" data-k="body">본문 복사</button><button class="copy" data-acopy="${esc(a.id)}" data-k="tags">태그 복사</button>${Object.keys(a.der||{}).map(k=>`<button class="copy" data-acopy="${esc(a.id)}" data-k="d_${k}">${DER[k][0]} 복사</button>`).join("")}<button class="copy" data-adel="${esc(a.id)}">삭제</button></div>
-    <div class="pubrow"><button class="act${a.pub?"":" pri"}" type="button" data-apub="${esc(a.id)}">${a.pub?"발행 취소":"발행했어요 ✓"}</button>${a.pub?`<input data-aurl="${esc(a.id)}" value="${esc(a.url||"")}" placeholder="발행한 글 주소 (선택)" inputmode="url" aria-label="발행한 글 주소">${/^https:\/\//.test(a.url||"")?`<a href="${esc(a.url)}" target="_blank" rel="noopener">글 열기</a>`:""}`:""}</div>
+    <div class="pubrow"><button class="act${a.pub?"":" pri"}" type="button" data-apub="${esc(a.id)}">${a.pub?"발행 취소":"발행했어요 ✓"}</button>${a.pub?`<label>발행일<input type="date" data-adate="${esc(a.id)}" value="${ymdL(a.pub)}" max="${ymdL(Date.now())}"></label><input data-aurl="${esc(a.id)}" value="${esc(a.url||"")}" placeholder="발행한 글 주소 (선택)" inputmode="url" aria-label="발행한 글 주소">${/^https:\/\//.test(a.url||"")?`<a href="${esc(a.url)}" target="_blank" rel="noopener">글 열기</a>`:""}`:""}</div>
     <div class="proof" style="margin-top:10px">${proof(a.body)}</div></details>`).join(""):`<p class="note">${ARCH.length?(archF==="done"?"아직 발행한 글이 없어요.":"모두 발행했어요!"):"아직 결정한 초안이 없어요."}</p>`;
 }
 async function finalize(){
@@ -421,6 +424,7 @@ document.addEventListener("click",e=>{
   else if(d.apub){const a=ARCH.find(x=>x.id===d.apub);if(!a)return;if(a.pub){delete a.pub}else{a.pub=Date.now();toast("발행 완료로 표시했어요")}saveArch(a)}
   else if(d.adel){ARCH=ARCH.filter(x=>x.id!==d.adel);persistLocal();renderArch();if(db)db.collection("archive").doc(d.adel).delete().catch(()=>toast("삭제하지 못했어요"))}
 });
+document.addEventListener("change",e=>{const id=e.target.dataset.adate;if(!id)return;const a=ARCH.find(x=>x.id===id);const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(e.target.value);if(!a||!m)return;a.pub=new Date(+m[1],m[2]-1,+m[3],12).getTime();saveArch(a);toast(`발행일을 ${+m[2]}/${+m[3]}로 바꿨어요`)});
 document.addEventListener("change",e=>{const id=e.target.dataset.aurl;if(!id)return;const a=ARCH.find(x=>x.id===id);if(!a)return;a.url=e.target.value.trim();saveArch(a)});
 $("go").onclick=()=>{if(!busy)generate("new")};
 
