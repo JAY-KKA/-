@@ -100,7 +100,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 ul.next{list-style:none;padding:0;margin:0}
 ul.next li{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
 ul.next .dt{flex:none;width:86px;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
-.drow{display:grid;grid-template-columns:150px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.drow{display:grid;grid-template-columns:150px minmax(0,1fr) auto auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .drow input[type=date]{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
 .drow .x{font-size:13px;color:var(--mut);display:block}
 .drow.dn .tl{color:var(--mut);text-decoration:line-through}
@@ -116,7 +116,7 @@ form.add{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto aut
 form.add input[type=text],form.add input[type=date]{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
 form.add label{font-size:14px;white-space:nowrap}
 select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
-@media(max-width:760px){.drow{grid-template-columns:minmax(0,1fr) auto auto}.drow input[type=date]{grid-column:1/-1}form.add{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}form.add input[type=text]{grid-column:1/-1}.mini div+div{border-left:0;padding-left:0}}
+@media(max-width:760px){.drow{grid-template-columns:minmax(0,1fr) auto auto auto}.drow input[type=date]{grid-column:1/-1}form.add{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}form.add input[type=text]{grid-column:1/-1}.mini div+div{border-left:0;padding-left:0}}
 @media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.f1+.f1{border-left:0;padding-left:0}.f1{border-bottom:1px solid var(--line)}form.log{grid-template-columns:repeat(2,minmax(0,1fr))}form.log button{grid-column:1/-1}}
 @media(max-width:600px){table{font-size:14px}}
 </style>
@@ -356,7 +356,7 @@ const LS="side90";
 let S={done:[],log:{},tasks:SEED,limit:1,v:SEEDV};
 try{const o=JSON.parse(localStorage.getItem(LS)||"null");if(o){S.done=o.done||[];S.log=o.log||{};if(Array.isArray(o.tasks)&&o.v===SEEDV){S.tasks=o.tasks;if(o.limit)S.limit=o.limit}}}catch(e){}
 const persist=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
-let db=null,view="t";
+let db=null,view="t",seeded=false;
 const toast=m=>{const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",2800)};
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
@@ -425,7 +425,7 @@ function renderPlan(){const wk=weekNo();
   $("oB").textContent=outs("blog").length+"개";$("oI").textContent=outs("insta").length+"개";$("oK").textContent=outs("kit").length+"개";
   const ol=S.tasks.filter(t=>t.done&&t.out&&t.out!=="setup").sort((a,b)=>b.doneOn.localeCompare(a.doneOn));
   $("oList").innerHTML=ol.length?ol.map(t=>`<div class="orow"><span class="od">${lab(t.doneOn)}</span><span class="ob">${OUTN[t.out]}</span><span>${t.link?`<a href="${esc(t.link)}" target="_blank" rel="noopener">${esc(t.title)}</a>`:esc(t.title)}</span><input type="url" placeholder="링크 붙여넣기 (선택)" value="${esc(t.link||"")}" data-link="${t.id}" aria-label="${esc(t.title)} 링크"></div>`).join(""):`<p class="note">아직 결과물이 없어요. 첫 글을 쓰면 여기에 쌓여요.</p>`;
-  const row=t=>`<div class="drow${t.done?" dn":""}"><input type="date" value="${t.date||""}" data-date="${t.id}" aria-label="${esc(t.title)} 날짜"${t.done?" disabled":""}><span><span class="tl">${esc(t.title)}</span>${t.done?`<span class="x">${lab(t.doneOn)} 완료</span>`:t.orig&&t.orig!==t.date?`<span class="x">원래 ${lab(t.orig)}</span>`:""}</span><button class="sb${t.imp?" on":""}" data-imp="${t.id}" aria-pressed="${t.imp}" aria-label="중요 표시">★</button><button class="sb" data-rm="${t.id}" aria-label="${esc(t.title)} 지우기">지우기</button></div>`;
+  const row=t=>`<div class="drow${t.done?" dn":""}"><input type="date" value="${t.date||""}" data-date="${t.id}" aria-label="${esc(t.title)} 날짜"${t.done?" disabled":""}><span><span class="tl">${esc(t.title)}</span>${t.done?`<span class="x">${lab(t.doneOn)} 완료</span>`:t.orig&&t.orig!==t.date?`<span class="x">원래 ${lab(t.orig)}</span>`:""}</span><button class="sb${t.done?" on":""}" data-tog="${t.id}" aria-pressed="${t.done}" aria-label="${esc(t.title)} 완료 표시">${t.done?"✓ 완료":"완료"}</button><button class="sb${t.imp?" on":""}" data-imp="${t.id}" aria-pressed="${t.imp}" aria-label="중요 표시">★</button><button class="sb" data-rm="${t.id}" aria-label="${esc(t.title)} 지우기">지우기</button></div>`;
   const dated=S.tasks.filter(t=>t.date||t.done).sort((a,b)=>(a.date||a.doneOn||"").localeCompare(b.date||b.doneOn||"")||rank(a,b));
   let h="",cur2="";dated.forEach(t=>{const k=(t.date||t.doneOn||"").slice(0,10);const w=k?Math.floor((pd(k)-START)/864e5/7)+1:0;const g=w>0?`${w}주차`:"시작 전";if(g!==cur2){h+=`<div class="dhead">${g}</div>`;cur2=g}h+=row(t)});
   const back=S.tasks.filter(t=>!t.date&&!t.done);
@@ -440,7 +440,11 @@ $("tCards").addEventListener("click",e=>{const b=e.target.closest("button");if(!
   else if(b.dataset.pull){const t=S.tasks.find(x=>x.id===b.dataset.pull);t.date=td;render();saveTasks()}});
 $("dList").addEventListener("change",e=>{const id=e.target.dataset.date;if(!id)return;const t=S.tasks.find(x=>x.id===id);t.date=e.target.value||null;if(t.date)t.orig=t.date;render();saveTasks()});
 $("dList").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.imp){const t=S.tasks.find(x=>x.id===b.dataset.imp);t.imp=!t.imp;render();saveTasks()}
+  if(b.dataset.tog){const t=S.tasks.find(x=>x.id===b.dataset.tog);const td=today();
+    if(t.done){t.done=false;t.doneOn=null;if(!t.date)t.date=td;toast("완료 표시를 풀었어요")}
+    else{t.done=true;t.doneOn=t.orig&&t.orig<=td?t.orig:(t.date&&t.date<=td?t.date:td);t.date=t.doneOn;toast(`${lab(t.doneOn)}에 한 걸로 표시했어요`)}
+    render();saveTasks()}
+  else if(b.dataset.imp){const t=S.tasks.find(x=>x.id===b.dataset.imp);t.imp=!t.imp;render();saveTasks()}
   else if(b.dataset.rm){S.tasks=S.tasks.filter(x=>x.id!==b.dataset.rm);render();saveTasks()}});
 $("oList").addEventListener("change",e=>{const id=e.target.dataset.link;if(!id)return;const t=S.tasks.find(x=>x.id===id);const v=e.target.value.trim();t.link=/^https?:\/\//.test(v)||!v?v:"https://"+v;render();saveTasks();toast("링크를 저장했어요")});
 $("addF").addEventListener("submit",e=>{e.preventDefault();const title=$("aT").value.trim();if(!title){toast("할 일을 적어 주세요");return}
@@ -460,7 +464,10 @@ let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();rende
   if(!db)return;
   $("where").textContent="내 계정에 저장돼요. 폰과 컴퓨터 어디서 열어도 같은 내용이 보여요.";
   db.doc("plan/main").onSnapshot(s=>{if(s.exists&&Array.isArray(s.data().done)){S.done=s.data().done;persist();render()}},()=>{});
-  db.doc("plan/tasks").onSnapshot(s=>{if(s.exists&&Array.isArray(s.data().list)&&s.data().v===SEEDV){S.tasks=s.data().list;S.limit=s.data().limit||1;persist();render()}else{saveTasks()}},()=>{});
+  db.doc("plan/tasks").onSnapshot(s=>{const d=s.exists?s.data():null;
+    if(d&&Array.isArray(d.list)&&d.list.length&&d.list.some(t=>"out" in t)){S.tasks=d.list;S.limit=d.limit||1;persist();
+      const before=JSON.stringify(S.tasks);render();if(d.v!==SEEDV&&JSON.stringify(S.tasks)===before)saveTasks()}
+    else if(!seeded){seeded=true;saveTasks()}},()=>{});
   db.collection("weekly").onSnapshot(s=>{const o={};(s.docs||[]).forEach(x=>o[x.id]=x.data());S.log=o;persist();render()},()=>{});
 })();
 }
