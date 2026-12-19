@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>욱북 초안 메이커</title>
-<meta name="claude:search" content="블로그 후기 초안을 만드는 작성 도구예요. 제품 유형에서는 제품 노트에 구매일과 첫인상, 사용 중 느낀 점을 날짜별로 쌓아 두고 그 누적 기록으로 사용 후기 초안을 만들어요. 장소·여행 유형에서는 여행 노트에 당일치기나 1박 2일 같은 일정과 일차별 이동, 숙소, 먹은 곳, 구경한 곳, 아이 반응을 쌓아 두고 여행 후기 초안을 만들어요. 책 유형에서는 읽는 동안 밑줄 문장과 그 문장에 대한 내 생각을 페이지와 함께 책별로 기록하고, 그 기록으로 책 후기 초안을 만들어요. 유형을 고르고 사진과 메모 빈칸을 채운 뒤 초안 만들기를 누르면 제목 3안, 본문, 태그, 확인할 점이 나오고, 다시 쓰기와 짧게 고치기, 스레드·인스타·쇼츠·카드뉴스 파생 글 버튼이 있어요. 마음에 드는 초안을 결정하면 보관함에 남고, 보관함에서 실제로 블로그에 발행했는지 표시하고 발행일과 글 주소를 적을 수 있어요. 블로그 글쓰기 도우미, 리뷰 작성기와 비슷해요.">
+<meta name="claude:search" content="블로그 후기 초안을 만드는 작성 도구예요. 제품 유형에서는 제품 노트에 구매일과 첫인상, 사용 중 느낀 점을 날짜별로 쌓아 두고 그 누적 기록으로 사용 후기 초안을 만들어요. 장소·여행 유형에서는 여행 노트에 당일치기나 1박 2일 같은 일정과 일차별 이동, 숙소, 먹은 곳, 구경한 곳, 아이 반응을 쌓아 두고 여행 후기 초안을 만들어요. 노트마다 검색한 일반 정보(공식 스펙, 운영시간, 주차 등)를 출처와 함께 따로 적어 두면 초안의 정보 박스에 내 경험과 구분해서 넣어요. 책 유형에서는 읽는 동안 밑줄 문장과 그 문장에 대한 내 생각을 페이지와 함께 책별로 기록하고, 그 기록으로 책 후기 초안을 만들어요. 유형을 고르고 사진과 메모 빈칸을 채운 뒤 초안 만들기를 누르면 제목 3안, 본문, 태그, 확인할 점이 나오고, 다시 쓰기와 짧게 고치기, 스레드·인스타·쇼츠·카드뉴스 파생 글 버튼이 있어요. 마음에 드는 초안을 결정하면 보관함에 남고, 보관함에서 실제로 블로그에 발행했는지 표시하고 발행일과 글 주소를 적을 수 있어요. 블로그 글쓰기 도우미, 리뷰 작성기와 비슷해요.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
@@ -146,6 +146,9 @@ label.act{display:inline-flex;align-items:center;position:relative}
       <div id="iv"></div>
       <div class="row"><button class="act" id="ivAsk" type="button">인터뷰 질문 받기</button></div>
       <p class="note" id="ivSt" role="status"></p>
+<div class="sub">검색한 일반 정보 <span class="note">(선택)</span></div>
+      <p class="note" style="margin-top:0">채팅에서 "○○ 정보 찾아서 노트에 넣어줘"라고 하면 Claude가 검색해서 출처·확인 날짜와 함께 여기에 채워요. 공식 홈페이지 내용을 직접 붙여 넣어도 돼요. 초안에서는 내 경험과 섞지 않고 정보 박스·알고 가면 좋은 점에만 써요.</p>
+      <div class="f"><textarea id="info_book" data-info="book" aria-label="검색한 일반 정보" placeholder="예: 출판사, 출간일, 저자 소개 한 줄 (출처, 확인 날짜)" style="min-height:90px"></textarea></div>
       <div class="f"><label for="f_focus">중심 생각 (선택)</label><input id="f_focus" data-f="focus" placeholder="비우면 기록에서 하나 골라요"></div>
       <button class="copy" id="bkDel" type="button" style="margin:6px 0 18px">이 책 삭제</button>
     </div>
@@ -171,6 +174,9 @@ label.act{display:inline-flex;align-items:center;position:relative}
       <div class="row"><button class="act pri" id="nSave" type="button">기록 저장</button><button class="act" id="nCancel" type="button" hidden>수정 취소</button></div>
       <div class="sub">사용 기록 <span class="note" id="nCount"></span></div>
       <div id="notes"></div>
+      <div class="sub">검색한 일반 정보 <span class="note">(선택)</span></div>
+      <p class="note" style="margin-top:0">채팅에서 "○○ 정보 찾아서 노트에 넣어줘"라고 하면 Claude가 검색해서 출처·확인 날짜와 함께 여기에 채워요. 공식 홈페이지 내용을 직접 붙여 넣어도 돼요. 초안에서는 내 경험과 섞지 않고 정보 박스·알고 가면 좋은 점에만 써요.</p>
+      <div class="f"><textarea id="info_item" data-info="item" aria-label="검색한 일반 정보" placeholder="예: 정식 이름, 출시 시기, 출시가, 주요 스펙, 구성품 (출처: 공식 홈페이지, 2026-12-19 확인)" style="min-height:90px"></textarea></div>
       <p class="note">아래 빈칸은 비워 둬도 돼요. 위 사용 기록이 날짜순으로 초안에 들어가요.</p>
       <button class="copy" id="itDel" type="button" style="margin:6px 0 18px">이 제품 노트 삭제</button>
     </div>
@@ -199,6 +205,9 @@ label.act{display:inline-flex;align-items:center;position:relative}
       <div class="row"><button class="act pri" id="tSave" type="button">기록 저장</button><button class="act" id="tCancel" type="button" hidden>수정 취소</button></div>
       <div class="sub">여행 기록 <span class="note" id="tCount"></span></div>
       <div id="tnotes"></div>
+      <div class="sub">검색한 일반 정보 <span class="note">(선택)</span></div>
+      <p class="note" style="margin-top:0">채팅에서 "○○ 정보 찾아서 노트에 넣어줘"라고 하면 Claude가 검색해서 출처·확인 날짜와 함께 여기에 채워요. 공식 홈페이지 내용을 직접 붙여 넣어도 돼요. 초안에서는 내 경험과 섞지 않고 정보 박스·알고 가면 좋은 점에만 써요.</p>
+      <div class="f"><textarea id="info_trip" data-info="trip" aria-label="검색한 일반 정보" placeholder="예: 장소별 정식 이름, 주소, 운영시간·휴무, 입장료, 주차, 수유실·유모차 (출처, 확인 날짜)" style="min-height:90px"></textarea></div>
       <p class="note">아래 빈칸은 비워 둬도 돼요. 위 기록이 일차·시간 순서로 초안에 들어가요.</p>
       <button class="copy" id="tpDel" type="button" style="margin:6px 0 18px">이 여행 노트 삭제</button>
     </div>
@@ -298,7 +307,7 @@ function syncForm(){
   $("hint").hidden=!miss.length;$("hint").textContent=miss.join(", ")+"이(가) 비어 있어요. 그대로 만들면 [확인 필요]로 표시돼요.";
   $("go").disabled=busy||(isB?!(b&&(b.memos.length||b.interview.some(x=>(x.a||"").trim()))):!(F.name||"").trim());
   $("go").textContent=isB?(b?"이 책 기록으로 초안 만들기":"책을 고르면 초안을 만들 수 있어요"):"초안 만들기";
-  renderBook();renderItem();renderTrip();
+  renderBook();renderItem();renderTrip();renderInfo();
 }
 document.addEventListener("input",e=>{const k=e.target.dataset.f;if(!k)return;W.form[k]=e.target.value;syncForm();saveWork()});
 
@@ -359,6 +368,7 @@ function bookBlock(){
   const IV=b.interview.filter(x=>(x.a||"").trim());
   L.push(IV.length?IV.map(x=>`Q. ${x.q}\nA. ${x.a.trim()}`).join("\n"):"(없음)");
   if((F.focus||"").trim())L.push(`중심 생각: ${F.focus.trim()}`);
+  const ib=infoBlock(b);if(ib)L.push(ib);
   L.push(`중심 키워드: ${(F.kw||"").trim()||b.title+" 후기"}`);
   L.push(`협찬·광고: ${F.spon==="있음"?"있음 ("+(F.sponText||"내용 미기재")+")":"없음"}`);
   L.push(`사진: ${photos.length?photos.length+"장 첨부 (첨부 순서대로 1번부터)":"첨부 안 함"}`);
@@ -374,6 +384,7 @@ function inputBlock(){
   L.push(`사진: ${photos.length?photos.length+"장 첨부 (첨부 순서대로 1번부터)":"첨부 안 함 (본문의 사진 자리는 순서만 표기)"}`);
   if(it&&it.notes.length)L.push(noteBlock(it));
   if(tr&&tr.notes.length)L.push(tripBlock(tr));
+  const ib=infoBlock(it||tr);if(ib)L.push(ib);
   return "[입력]\n"+L.join("\n");
 }
 function parse(txt,type){
@@ -403,7 +414,7 @@ async function generate(kind){
   const isB=W.form.type==="book";
   const v=W.versions[W.cur],guide={new:"",again:"같은 사실로 구성과 문장을 새로 바꿔서 처음부터 다시 써.",short:isB?"아래 이전 본문의 군더더기를 덜어 더 간결하게 고쳐. 단, 줄바꿈 제외 1,500자 아래로는 줄이지 마.":"아래 이전 본문을 지금 길이의 약 70%로 줄여. 사실은 빼지 말고 군더더기만 덜어내.",casual:"아래 이전 본문을 더 일상적이고 편한 말투로 고쳐. 친구에게 말하듯, 줄바꿈을 조금 더 자주. 규칙은 그대로 지켜."}[kind];
   const it=W.form.type==="prod"?curItem():null,tr=W.form.type==="place"?curTrip():null;
-  let p=(isB?BOOK_RULES:RULES)+(it&&it.notes.length?"\n"+NOTE_RULES:"")+(tr&&tr.notes.length?"\n"+TRIP_RULES:"")+"\n\n"+inputBlock();
+  let p=(isB?BOOK_RULES:RULES)+(it&&it.notes.length?"\n"+NOTE_RULES:"")+(tr&&tr.notes.length?"\n"+TRIP_RULES:"")+(infoBlock(isB?curBook():(it||tr))?"\n"+INFO_RULES:"")+"\n\n"+inputBlock();
   if(kind!=="new"&&v)p+=`\n\n[요청] ${guide}\n\n[이전 본문]\n${v.body}`;
   p+="\n\n"+(isB?FORMAT_BOOK():FORMAT);
   const txt=await ask(p,true);if(!txt)return;
@@ -731,6 +742,14 @@ document.addEventListener("click",e=>{
 [["tpSE","start"],["tpEE","end"],["tpWE","with"]].forEach(([id,k])=>$(id).addEventListener("change",()=>{const tr=curTrip();if(!tr)return;tr[k]=$(id).value.trim();
   if(tr.end&&tr.start&&tr.end<tr.start)tr.end=tr.start;fillFromTrip(tr);$("tDate").value="";saveWork();saveTrip(tr)}));
 
+/* ---------- searched general info ---------- */
+const INFO_RULES=`[검색한 일반 정보] 입력의 [검색한 일반 정보]는 글쓴이가 직접 겪은 것이 아니라 공식 자료 등에서 찾은 일반 정보다. 이 정보에 한해서는 위의 "외부 수치·출처를 쓰지 않는다"는 규칙 대신 아래를 따른다. 본문의 중심은 계속 글쓴이의 경험과 기록이고, 일반 정보는 정보 박스, "알고 가면 좋은 점" 같은 짧은 부분, 또는 경험을 설명하는 데 꼭 필요한 곳에만 쓴다(본문의 20% 이내). 일반 정보를 글쓴이가 직접 겪은 것처럼 쓰지 않고, 공식 정보와 실제 체감은 구분해서 쓴다(예: "공식 배터리 시간은 18시간인데, 저는 하루 종일 썼어요"). 가격, 운영시간, 휴무, 입장료, 할인처럼 바뀔 수 있는 정보에는 확인 시점을 붙인다(예: 2026년 12월 확인 기준, 바뀔 수 있어요). 일반 정보와 글쓴이 기록이 다르면 기록을 따르고 확인필요에 적는다. 출처 이름은 정보 박스 아래 한 줄로 적을 수 있다. 일반 정보에도 없는 것은 지금처럼 [확인 필요]로 둔다.`;
+const infoBlock=o=>o&&(o.info||"").trim()?"[검색한 일반 정보 (글쓴이가 직접 겪은 것 아님)]\n"+o.info.trim():"";
+const infoObj=k=>k==="item"?curItem():k==="trip"?curTrip():curBook();
+function renderInfo(){["item","trip","book"].forEach(k=>{const el=$("info_"+k),o=infoObj(k);if(el&&o&&document.activeElement!==el)el.value=o.info||""})}
+let infoT;
+document.addEventListener("input",e=>{const k=e.target.dataset.info;if(!k)return;const o=infoObj(k);if(!o)return;o.info=e.target.value;clearTimeout(infoT);
+  infoT=setTimeout(()=>(k==="item"?saveItem:k==="trip"?saveTrip:saveBook)(o),800)});
 try{TRIPS=(JSON.parse(localStorage.getItem("ukbook-trips-v1")||"[]")||[]).map(normTrip)}catch(e){}
 try{ITEMS=(JSON.parse(localStorage.getItem("ukbook-items-v1")||"[]")||[]).map(normItem)}catch(e){}
 try{BOOKS=(JSON.parse(localStorage.getItem("ukbook-books-v1")||"[]")||[]).map(normBook)}catch(e){}
