@@ -32,6 +32,7 @@ button{cursor:pointer}
 .tabs{position:fixed;inset:auto 0 0 0;z-index:5;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
 .tabs button{flex:1;max-width:160px;border:0;background:none;padding:10px 4px 12px;min-height:56px;font-size:14px;color:var(--soft);border-top:3px solid transparent}
 .tabs button[aria-current=page]{color:var(--red);border-top-color:var(--red);font-weight:700}
+@media(max-width:899px){.tabs{padding-right:56px}.tabs button{font-size:13px;padding-left:2px;padding-right:2px}}
 @media(min-width:900px){.tabs{position:sticky;top:0;inset:auto;border:0;border-bottom:1px solid var(--line)}body{padding-bottom:0}}
 main{padding-top:20px}
 h2{font-size:24px;margin:8px 0 14px}
@@ -193,7 +194,7 @@ const patOf=s=>PATS[((diffDays('2026-12-11',s)%6)+6)%6];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const WD=['일','월','화','수','목','금','토'];
 
-const S={fbBusy:{},write:[],inp:{},exp:[],dict:[],log:{},rev:{},ready:false,err:'',tab:'today',filter:'전체',q:'',shown:5,open:null,check:{},listening:false,heardKey:null,heard:'',partial:''};
+const S={fbBusy:{},recTried:{},recBusy:0,write:[],inp:{},exp:[],dict:[],log:{},rev:{},ready:false,err:'',tab:'today',filter:'전체',q:'',shown:5,open:null,check:{},listening:false,heardKey:null,heard:'',partial:''};
 const Q={mode:'say',list:[],i:0,phase:'idle',picked:null,ok:0,ng:0};
 let db=null,tts=null,dic=null,sample=null,mcp=null,drillToken=0;
 
@@ -201,7 +202,7 @@ function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');
 const byId=id=>S.sent.find(s=>s.id===id);
 
 /* ---------- speech ---------- */
-const VER='12월 19일 10판';
+const VER='12월 22일 11판';
 let speakErr='';
 let voices=[];
 const loadV=()=>{try{voices=speechSynthesis.getVoices()||[]}catch(e){}};
@@ -325,8 +326,8 @@ function detail(s,opts={}){
     <div class="row"><button class="btn red" data-act="drill" data-id="${esc(s.id)}">천천히 2번 → 보통 2번 따라 하기</button></div>
     <div class="status" data-status="${esc(s.id)}"></div>
   </div>
-  <h3>영영사전 <button class="btn" data-act="dict-add" data-id="${esc(s.id)}">단어 추가</button></h3>
-  ${dict?`<div class="dict">${dict}</div>`:'<p class="small muted">모르는 단어를 영어 설명 한 줄과 함께 넣어 두세요.</p>'}
+  <h3>단어 <button class="btn" data-act="dict-add" data-id="${esc(s.id)}">단어 추가</button></h3>
+  ${dict?`<div class="dict">${dict}</div>`:'<p class="small muted">모르는 단어와 뜻을 넣어 두세요.</p>'}
   <div class="row" style="margin-top:14px">
     <button class="link" data-act="copy" data-id="${esc(s.id)}">복사</button>
     <button class="link" data-act="edit" data-id="${esc(s.id)}">수정</button>
@@ -494,6 +495,31 @@ function fbHTML(w){
     <div class="row" style="margin-top:10px">${mcp?(S.fbBusy['n'+w.id]?'<span class="muted small">Notion에 저장하는 중…</span>':`<button class="btn" data-act="wr-nsave" data-id="${esc(w.id)}">${w.notion?'Notion 다시 저장':'학습 종료 · Notion 저장'}</button>`):''}<button class="${mcp?'link':'btn'}" data-act="wr-notion" data-id="${esc(w.id)}">Notion용 복사</button>${w.notion&&w.notion.startsWith('https://')?`<a class="link" href="${esc(w.notion)}" target="_blank" rel="noopener">Notion에서 보기</a>`:''}<button class="link" data-act="wr-fb" data-id="${esc(w.id)}">다시 첨삭</button></div>
   </div>`;
 }
+/* 추천 영작: 오늘 예문과 다른 내용의 새 문장 */
+function recItems(d,base){
+  const r=S.log[d]?.rec;if(r?.length)return r;
+  if(sample){if(!S.recTried[d])setTimeout(()=>genRec(d,base),0);return []}
+  const todayIds=new Set(base.map(x=>x.id)),pool=S.sent.filter(x=>x.source!=='직접'&&x.korean&&!todayIds.has(x.id)&&x.date!==d);
+  if(!pool.length)return [];const n=[...d].reduce((a,c)=>a+c.charCodeAt(0),0);
+  return [pool[n%pool.length],pool[(n*7+3)%pool.length]].filter((x,i,a)=>a.indexOf(x)===i);
+}
+async function genRec(d,base,again){
+  if(!sample||S.recBusy)return;S.recTried[d]=1;S.recBusy=1;render();
+  const p=patOf(d),avoid=[...base.map(x=>x.english),...Object.values(S.log).flatMap(l=>(l.rec||[]).map(x=>x.english))].slice(-20);
+  const prompt=`한국 성인 영어 학습자의 영작 연습 문제를 2개 만들어 주세요.
+- 형식: ${p} (${FORM[p]?.f||''})
+- 일상에서 바로 쓰는 자연스러운 영어 문장, 6~12단어. 집, 회사, 육아, 여행, 날씨, 음식 등 서로 다른 주제.
+- 아래 문장들과 주제·단어가 겹치지 않게 완전히 다른 내용으로:
+${avoid.map(x=>'  · '+x).join('\n')}
+- korean은 자연스러운 한국어 문장(영작할 문제), english는 영국식 모범 답안.
+JSON만: {"items":[{"korean":"...","english":"..."},{"korean":"...","english":"..."}]}`;
+  try{const r=await sample.json(prompt);
+    const items=(r?.items||[]).filter(x=>x&&x.korean&&x.english).slice(0,2).map((x,i)=>({id:`rec-${d}-${Date.now()%100000}-${i}`,korean:str(x.korean,200),english:str(x.english,200),pattern:p}));
+    if(!items.length)throw 0;
+    const cur={...(S.log[d]||{})};delete cur.id;cur.rec=items;S.log[d]=cur;await put('log/'+d,cur);
+  }catch(e){toast('추천 문장을 만들지 못했어요. 잠시 뒤 다시 열어 주세요')}
+  S.recBusy=0;render();
+}
 function vWrite(d,todayS){
   const mine=S.write.filter(w=>w.date===d),free=mine.filter(w=>w.mode==='free');
   const base=todayS.length?todayS:S.sent.filter(s=>s.source!=='직접').slice(0,1);
@@ -503,10 +529,13 @@ function vWrite(d,todayS){
     <div class="row"><button class="btn main" data-act="wmode" data-v="free">내가 쓸 문장 있어요</button><button class="btn" data-act="wmode" data-v="rec">추천해 주세요</button></div></div>`;
   h+=`<div class="row" style="justify-content:space-between;margin:-4px 0 8px"><span class="small muted">오늘은 ${mode==='free'?'직접 영작':'추천 영작'}</span>
     <button class="link" data-act="wmode" data-v="${mode==='free'?'rec':'free'}">${mode==='free'?'추천 영작으로 바꾸기':'직접 영작으로 바꾸기'}</button></div>`;
-  if(mode==='rec')return h+base.map(s=>{const w=mine.find(x=>x.mode==='prompt'&&x.sid===s.id);
+  if(mode==='rec'){const items=recItems(d,base);
+    if(!items.length)return h+(S.recBusy?'<div class="card"><p class="muted">오늘 형식으로 새 영작 문장을 만들고 있어요… (10~20초)</p></div>':'<div class="empty">추천할 문장이 아직 없어요</div>');
+    return h+items.map(s=>{const w=mine.find(x=>x.mode==='prompt'&&x.sid===s.id);
     return `<div class="card"><div class="small muted">오늘의 추천 영작 · ${esc(s.pattern)}</div><p class="wq">${esc(s.korean)}</p>
     ${w?`<div class="heard">${writeHTML(s.english,w.en)}</div>${fbHTML(w)}<button class="link" data-act="wr-del" data-id="${esc(w.id)}">다시 쓰기</button>`
-    :`<label class="fl">영어로 써 보기<textarea id="wr-${esc(s.id)}" data-keep autocapitalize="off">${inp('wr-'+s.id)}</textarea></label><button class="btn main" data-act="wr-check" data-id="${esc(s.id)}">정답 확인</button>`}</div>`}).join('')||'<div class="empty">추천할 예문이 아직 없어요</div>';
+    :`<label class="fl">영어로 써 보기<textarea id="wr-${esc(s.id)}" data-keep autocapitalize="off">${inp('wr-'+s.id)}</textarea></label><button class="btn main" data-act="wr-check" data-id="${esc(s.id)}">정답 확인</button>`}</div>`}).join('')
+    +(sample&&!S.recBusy&&S.log[d]?.rec?'<button class="link" data-act="rec-new">다른 문장으로 바꾸기</button>':'');}
   return h+`<div class="card">
     ${free.map(w=>`<div class="wf"><p class="k">${esc(w.ko)}</p><p class="e">${esc(w.en)}</p>${fbHTML(w)}<button class="link" data-act="wr-del" data-id="${esc(w.id)}">삭제</button></div>`).join('')}
     <label class="fl">하고 싶은 말 (한국어)<input id="frKo" data-keep value="${inp('frKo')}"></label>
@@ -659,9 +688,9 @@ function updPrev(){
 }
 function confirmSheet(msg,act,id){openSheet(`<h2>${esc(msg)}</h2><p class="muted">지우면 되돌릴 수 없어요.</p><div class="row"><button class="btn red" data-act="${act}" data-id="${esc(id)}">지우기</button><button class="btn" data-act="close">취소</button></div>`)}
 function dictForm(sid,d){
-  openSheet(`<form id="fDict" data-sid="${esc(sid)}" data-id="${esc(d?.id||'')}"><h2>영영사전 ${d?'수정':'추가'}</h2>
+  openSheet(`<form id="fDict" data-sid="${esc(sid)}" data-id="${esc(d?.id||'')}"><h2>단어 ${d?'수정':'추가'}</h2>
   <label>단어<input id="dW" required value="${esc(d?.word)}" autocapitalize="off"></label>
-  <label>영어 설명 한 줄<input id="dDef" required value="${esc(d?.def)}" placeholder="e.g. to stay in one place until something happens"></label>
+  <label>뜻<input id="dDef" required value="${esc(d?.def)}" placeholder="예: 기다리다"></label>
   <div class="row"><button class="btn main" type="submit">저장</button><button class="btn" type="button" data-act="close">취소</button></div></form>`);
 }
 function expForm(e){
@@ -727,7 +756,9 @@ document.addEventListener('click',async ev=>{
   case'my-save':{const d=today(),en=(S.inp.myEn||'').trim();if(!en){toast('영어 문장을 적어 주세요');break}const p=patOf(d);
     if(await put('sentences/u-'+Date.now(),{english:en,korean:(S.inp.myKo||'').trim(),pattern:p,structure:FORM[p].f,form:'',source:'직접',date:d,slot:'my',ts:Date.now()})){S.inp.myEn='';S.inp.myKo='';render();toast('내 예문을 저장했어요')}}break;
   case'my-more':{const d=today();sentForm({english:S.inp.myEn||'',korean:S.inp.myKo||'',pattern:patOf(d),structure:FORM[patOf(d)].f,source:'직접',date:d},'');S.inp.myEn='';S.inp.myKo=''}break;
+  case'rec-new':{const d=today();genRec(d,S.sent.filter(x=>x.date===d&&x.source!=='직접'),1)}break;
   case'wr-check':{const v=(S.inp['wr-'+id]||'').trim();if(!v){toast('영어로 먼저 써 주세요');break}
+    const s=byId(id)||Object.values(S.log).flatMap(l=>l.rec||[]).find(x=>x.id===id);
     if(s&&await put('writing/w-'+Date.now(),{date:today(),mode:'prompt',sid:s.id,ko:s.korean||'',en:v,score:compare(s.english,v).score,ts:Date.now()})){delete S.inp['wr-'+id];logBump('write')}}break;
   case'fr-save':{const en=(S.inp.frEn||'').trim();if(!en){toast('영어로 써 주세요');break}
     const wid='w-'+Date.now(),w={date:today(),mode:'free',ko:(S.inp.frKo||'').trim(),en,pattern:patOf(today()),ts:Date.now()};
@@ -782,6 +813,15 @@ document.addEventListener('click',async ev=>{
   case'quiz-next':quizNext();break;
   }
 });
+/* 화면을 옆으로 밀어 탭 이동 */
+(()=>{const TABS=['today','list','explain','quiz','log'];let x0=null,y0=0,t0=0;
+  addEventListener('touchstart',e=>{const t=e.target;if(e.touches.length!==1||!$('sheet').hidden||t.closest('input,textarea,select,.filters')){x0=null;return}
+    x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
+  addEventListener('touchend',e=>{if(x0===null)return;const c=e.changedTouches[0],dx=c.clientX-x0,dy=c.clientY-y0;x0=null;
+    if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.8||Date.now()-t0>800)return;
+    const i=TABS.indexOf(S.tab)+(dx<0?1:-1);if(i<0||i>=TABS.length)return;
+    S.tab=TABS[i];history.replaceState(null,'','#'+S.tab);render();scrollTo(0,0)},{passive:true});
+})();
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['today','list','explain','quiz','log'].includes(h)&&h!==S.tab){S.tab=h;render()}});
 addEventListener('claude:export',e=>e.detail.setRows('#view',S.sent.map(s=>({'날짜':s.date||'','형식':s.pattern,'영어':s.english,'한국어':s.korean||'','구조':s.structure||'','형태':s.form||'','출처':s.source||''}))));
 
