@@ -153,8 +153,11 @@ label.act{display:inline-flex;align-items:center;position:relative}
       <div class="row"><button class="act" id="ivAsk" type="button">인터뷰 질문 받기</button></div>
       <p class="note" id="ivSt" role="status"></p>
 <div class="sub">검색한 일반 정보 <span class="note">(선택)</span></div>
-      <p class="note" style="margin-top:0">채팅에서 "○○ 정보 찾아서 노트에 넣어줘"라고 하면 Claude가 검색해서 출처·확인 날짜와 함께 여기에 채워요. 공식 홈페이지 내용을 직접 붙여 넣어도 돼요. 초안에서는 내 경험과 섞지 않고 정보 박스·알고 가면 좋은 점에만 써요.</p>
+      <p class="note" style="margin-top:0">[🔎 찾아서 채우기]를 누르면 Claude가 웹에서 공식 정보를 찾아 출처·확인 날짜와 함께 보여 줘요. 확인하고 넣어요. 공식 홈페이지 내용을 직접 붙여 넣어도 돼요. 초안에서는 내 경험과 섞지 않고 정보 박스·알고 가면 좋은 점에만 써요.</p>
       <div class="f"><textarea id="info_book" data-info="book" aria-label="검색한 일반 정보" placeholder="예: 출판사, 출간일, 저자 소개 한 줄 (출처, 확인 날짜)" style="min-height:90px"></textarea></div>
+      <div class="row"><button class="act" type="button" id="isb_book" data-isearch="book">🔎 찾아서 채우기</button></div>
+      <p class="note" id="iSt_book" role="status"></p>
+      <div id="iPrev_book"></div>
       <div class="f"><label for="f_focus">중심 생각 (선택)</label><input id="f_focus" data-f="focus" placeholder="비우면 기록에서 하나 골라요"></div>
       <button class="copy" id="bkDel" type="button" style="margin:6px 0 18px">이 책 삭제</button>
     </div>
@@ -192,8 +195,11 @@ label.act{display:inline-flex;align-items:center;position:relative}
       <div class="row"><button class="act" type="button" data-nask="item">인터뷰 질문 받기</button></div>
       <p class="note" id="nivSt_item" role="status"></p>
       <div class="sub">검색한 일반 정보 <span class="note">(선택)</span></div>
-      <p class="note" style="margin-top:0">채팅에서 "○○ 정보 찾아서 노트에 넣어줘"라고 하면 Claude가 검색해서 출처·확인 날짜와 함께 여기에 채워요. 공식 홈페이지 내용을 직접 붙여 넣어도 돼요. 초안에서는 내 경험과 섞지 않고 정보 박스·알고 가면 좋은 점에만 써요.</p>
+      <p class="note" style="margin-top:0">[🔎 찾아서 채우기]를 누르면 Claude가 웹에서 공식 정보를 찾아 출처·확인 날짜와 함께 보여 줘요. 확인하고 넣어요. 공식 홈페이지 내용을 직접 붙여 넣어도 돼요. 초안에서는 내 경험과 섞지 않고 정보 박스·알고 가면 좋은 점에만 써요.</p>
       <div class="f"><textarea id="info_item" data-info="item" aria-label="검색한 일반 정보" placeholder="예: 정식 이름, 출시 시기, 출시가, 주요 스펙, 구성품 (출처: 공식 홈페이지, 2026-12-19 확인)" style="min-height:90px"></textarea></div>
+      <div class="row"><button class="act" type="button" id="isb_item" data-isearch="item">🔎 찾아서 채우기</button></div>
+      <p class="note" id="iSt_item" role="status"></p>
+      <div id="iPrev_item"></div>
       <p class="note">아래 빈칸은 비워 둬도 돼요. 위 사용 기록이 날짜순으로 초안에 들어가요.</p>
       <button class="copy" id="itDel" type="button" style="margin:6px 0 18px">이 제품 노트 삭제</button>
     </div>
@@ -234,8 +240,11 @@ label.act{display:inline-flex;align-items:center;position:relative}
       <div class="row"><button class="act" type="button" data-nask="trip">인터뷰 질문 받기</button></div>
       <p class="note" id="nivSt_trip" role="status"></p>
       <div class="sub">검색한 일반 정보 <span class="note">(선택)</span></div>
-      <p class="note" style="margin-top:0">채팅에서 "○○ 정보 찾아서 노트에 넣어줘"라고 하면 Claude가 검색해서 출처·확인 날짜와 함께 여기에 채워요. 공식 홈페이지 내용을 직접 붙여 넣어도 돼요. 초안에서는 내 경험과 섞지 않고 정보 박스·알고 가면 좋은 점에만 써요.</p>
+      <p class="note" style="margin-top:0">[🔎 찾아서 채우기]를 누르면 Claude가 웹에서 공식 정보를 찾아 출처·확인 날짜와 함께 보여 줘요. 확인하고 넣어요. 공식 홈페이지 내용을 직접 붙여 넣어도 돼요. 초안에서는 내 경험과 섞지 않고 정보 박스·알고 가면 좋은 점에만 써요.</p>
       <div class="f"><textarea id="info_trip" data-info="trip" aria-label="검색한 일반 정보" placeholder="예: 장소별 정식 이름, 주소, 운영시간·휴무, 입장료, 주차, 수유실·유모차 (출처, 확인 날짜)" style="min-height:90px"></textarea></div>
+      <div class="row"><button class="act" type="button" id="isb_trip" data-isearch="trip">🔎 찾아서 채우기</button></div>
+      <p class="note" id="iSt_trip" role="status"></p>
+      <div id="iPrev_trip"></div>
       <p class="note">아래 빈칸은 비워 둬도 돼요. 위 기록이 일차·시간 순서로 초안에 들어가요.</p>
       <button class="copy" id="tpDel" type="button" style="margin:6px 0 18px">이 여행 노트 삭제</button>
     </div>
@@ -289,7 +298,7 @@ const lab=(f,t)=>typeof f.label==="string"?f.label:f.label[t];
 const isOn=(f,F)=>f.id==="sponText"?F.spon==="있음":(!f.on||f.on.includes(F.type));
 
 let W={form:{type:"prod",spon:"없음"},versions:[],cur:-1};
-let ITEMS=[],lastItem=0,TRIPS=[],lastTrip=0,ARCH=[],BOOKS=[],photos=[],db=null,busy=false,limitsImg=true,lastLocal=0,lastBook=0;
+let ITEMS=[],lastItem=0,TRIPS=[],lastTrip=0,ARCH=[],BOOKS=[],photos=[],db=null,busy=false,limitsImg=true,maxImg=20,canSearch=false,lastLocal=0,lastBook=0;
 try{const o=JSON.parse(localStorage.getItem("ukbook-maker-v1")||"null");if(o){W=o.W||W;ARCH=o.ARCH||[]}}catch(e){}
 const persistLocal=()=>{try{localStorage.setItem("ukbook-maker-v1",JSON.stringify({W,ARCH}))}catch(e){}};
 let st;const saveWork=()=>{persistLocal();clearTimeout(st);st=setTimeout(async()=>{if(db){lastLocal=Date.now();try{await db.doc("work/current").set(JSON.parse(JSON.stringify(W)))}catch(e){toast("저장하지 못했어요")}}},800)};
@@ -343,7 +352,7 @@ function renderPhotos(){
   $("photos").innerHTML=photos.map((p,i)=>`<div class="ph"><img src="${p.url}" alt="사진 ${i+1}"><b>${i+1}</b><div class="ctl"><button type="button" data-pm="${i}" data-d="-1" aria-label="앞으로">‹</button><button type="button" data-px="${i}" aria-label="빼기">×</button><button type="button" data-pm="${i}" data-d="1" aria-label="뒤로">›</button></div></div>`).join("");
 }
 function shrink(file,m=1024){return new Promise(res=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);c.toBlob(b=>res({blob:b,url:u}),"image/jpeg",.82)};img.onerror=()=>res(null);img.src=u})}
-$("file").addEventListener("change",async e=>{for(const f of e.target.files){const p=await shrink(f);if(p)photos.push(p)}e.target.value="";renderPhotos()});
+$("file").addEventListener("change",async e=>{for(const f of e.target.files){const p=await shrink(f);if(p)photos.push(p)}e.target.value="";renderPhotos();if(photos.length>maxImg)toast(`사진은 한 번에 ${maxImg}장까지 보내요. 앞의 ${maxImg}장만 써요`)});
 
 /* ---------- prompts ---------- */
 const RULES=`너는 욱북(UK-BOOK) 네이버 블로그의 후기 글 에디터야. 아래 입력과 사진에 있는 것만으로, 글쓴이가 직접 쓴 것처럼 자연스러운 후기 초안을 써.
@@ -429,14 +438,15 @@ async function getSample(el){
   if(el)el.textContent="Claude와 연결하는 중… (처음엔 조금 걸려요)";
   return await Promise.race([samplePromise,new Promise(r=>setTimeout(()=>r(null),30000))]);
 }
+function errMsg(e){const c=e&&e.code;return ({rate_limited:e&&e.reason==="usage_limit"?"Claude 사용량 한도에 닿았어요. 잠시 뒤에 다시 해 주세요.":"요청이 많아요. 잠시 뒤에 다시 눌러 주세요.",not_granted:"Claude 사용 허락이 필요해요. 페이지를 다시 열고 허락해 주세요.",image_rejected:`사진을 보내지 못했어요. 사진 수를 ${maxImg}장 이하로 줄이거나 다른 사진으로 바꿔 주세요.`,images_unavailable:"이 화면에서는 사진을 보낼 수 없어요. 사진을 빼고 다시 눌러 주세요.",prompt_too_large:"보낼 내용이 너무 많아요. 사진이나 기록을 조금 줄여 주세요.",session_expired:"로그인이 풀렸어요. claude.ai에 다시 로그인해 주세요.",refused:"Claude가 이 내용으로는 쓰지 않았어요. 내용을 조금 바꿔 다시 해 주세요.",empty_completion:"답이 비어 있었어요. 다시 눌러 주세요."}[c]||"만들지 못했어요. 다시 눌러 주세요.")+(c?` (${c})`:"")}
 async function ask(prompt,useImgs){
   busy=true;syncForm();
   if(!await getSample($("status"))){busy=false;syncForm();$("status").innerHTML='<span class="err">이 화면에서는 초안을 만들 수 없어요. Claude 앱이나 claude.ai에 로그인한 상태로 페이지를 다시 열어 주세요.</span>';return null}
   renderRes();$("status").textContent="Claude에게 부탁하는 중…";
   const opts={onText:({text})=>{$("status").textContent=text==="Thinking..."?"생각하는 중…":"쓰는 중… "+text.length+"자"},modelTier:"default"};
-  if(useImgs&&photos.length&&limitsImg)opts.images=photos.map(p=>p.blob);
-  try{const r=await sampleFn(prompt,opts);$("status").textContent="";return r.text}
-  catch(e){$("status").innerHTML=`<span class="err">${e&&e.code==="rate_limited"?"요청이 많아요. 잠시 뒤에 다시 눌러 주세요.":e&&e.code==="not_granted"?"Claude 사용 허락이 필요해요. 다시 눌러서 허락해 주세요.":"만들지 못했어요. 다시 눌러 주세요."}</span>`;return null}
+  let cut=0;if(useImgs&&photos.length&&limitsImg){const P=photos.slice(0,maxImg);cut=photos.length-P.length;opts.images=P.map(p=>p.blob)}
+  try{const r=await sampleFn(prompt,opts);$("status").textContent=cut?`사진이 많아서 앞의 ${maxImg}장만 Claude에게 보냈어요.`:"";if(r.truncated)toast("글이 길어서 끝이 잘렸을 수 있어요");return r.text}
+  catch(e){$("status").innerHTML=`<span class="err">${errMsg(e)}</span>`;return null}
   finally{busy=false;syncForm();renderRes()}
 }
 async function generate(kind){
@@ -447,7 +457,7 @@ async function generate(kind){
   if(kind!=="new"&&v)p+=`\n\n[요청] ${guide}\n\n[이전 본문]\n${v.body}`;
   p+="\n\n"+(isB?FORMAT_BOOK():FORMAT);
   const txt=await ask(p,true);if(!txt)return;
-  const r=parse(txt,W.form.type);if(!r.body){$("status").innerHTML='<span class="err">형식이 어긋났어요. 다시 눌러 주세요.</span>';return}
+  const r=parse(txt,W.form.type);if(!r.body){$("status").innerHTML='<span class="err">형식이 어긋났어요. 다시 눌러 주세요. (format)</span>';return}
   if(!photos.length&&v&&v.photo&&v.photo!=="사진 없음")r.photo=v.photo;
   const label={new:"새 초안",again:"다시 쓰기",short:"더 짧게",casual:"더 일상적으로"}[kind];
   W.versions.push({...r,label,type:W.form.type,ts:Date.now(),der:{}});W.cur=W.versions.length-1;saveWork();renderRes();
@@ -776,10 +786,51 @@ document.addEventListener("click",e=>{
 const INFO_RULES=`[검색한 일반 정보] 입력의 [검색한 일반 정보]는 글쓴이가 직접 겪은 것이 아니라 공식 자료 등에서 찾은 일반 정보다. 이 정보에 한해서는 위의 "외부 수치·출처를 쓰지 않는다"는 규칙 대신 아래를 따른다. 본문의 중심은 계속 글쓴이의 경험과 기록이고, 일반 정보는 정보 박스, "알고 가면 좋은 점" 같은 짧은 부분, 또는 경험을 설명하는 데 꼭 필요한 곳에만 쓴다(본문의 20% 이내). 일반 정보를 글쓴이가 직접 겪은 것처럼 쓰지 않고, 공식 정보와 실제 체감은 구분해서 쓴다(예: "공식 배터리 시간은 18시간인데, 저는 하루 종일 썼어요"). 가격, 운영시간, 휴무, 입장료, 할인처럼 바뀔 수 있는 정보에는 확인 시점을 붙인다(예: 2026년 12월 확인 기준, 바뀔 수 있어요). 일반 정보와 글쓴이 기록이 다르면 기록을 따르고 확인필요에 적는다. 출처 이름은 정보 박스 아래 한 줄로 적을 수 있다. 일반 정보에도 없는 것은 지금처럼 [확인 필요]로 둔다.`;
 const infoBlock=o=>o&&(o.info||"").trim()?"[검색한 일반 정보 (글쓴이가 직접 겪은 것 아님)]\n"+o.info.trim():"";
 const infoObj=k=>k==="item"?curItem():k==="trip"?curTrip():curBook();
-function renderInfo(){["item","trip","book"].forEach(k=>{const el=$("info_"+k),o=infoObj(k);if(el&&o&&document.activeElement!==el)el.value=o.info||""})}
+function renderInfo(){["item","trip","book"].forEach(k=>{const el=$("info_"+k),o=infoObj(k);if(IP[k]&&IP[k].oid!==(o&&o.id)){IP[k]=null;renderIP(k)}if(el&&o&&document.activeElement!==el)el.value=o.info||""})}
 let infoT;
 document.addEventListener("input",e=>{const k=e.target.dataset.info;if(!k)return;const o=infoObj(k);if(!o)return;o.info=e.target.value;clearTimeout(infoT);
   infoT=setTimeout(()=>(k==="item"?saveItem:k==="trip"?saveTrip:saveBook)(o),800)});
+/* ---------- in-page info search ---------- */
+const IP={item:null,trip:null,book:null};
+function searchSpec(k,o){
+  if(k==="item")return `제품: ${o.name}
+찾을 것: 정식 제품명(모델명), 제조사, 출시 시기, 출시가(정가), 주요 스펙, 구성품, 공식 보증 기간.`;
+  if(k==="trip"){const P=[...new Set(o.notes.map(n=>(n.place||"").trim()).filter(Boolean))];
+    return `여행 지역: ${o.loc||o.name}
+장소: ${P.length?P.join(", "):"(장소 이름 없음, 지역 기본 정보만)"}
+장소 이름 중 [?]가 붙거나 받아쓰기로 잘못 들은 것 같은 이름은 지역을 기준으로 실제 정식 이름을 찾아 "정식 이름: ○○ (기록에는 △△로 적힘)"처럼 알려 준다. 찾지 못하면 "확인 못 함"이라고 쓴다.
+장소마다 찾을 것: 정식 이름, 주소(도로명), 운영시간·휴무, 입장료·가격, 주차, 아이 동반 시설(수유실, 유모차, 키즈존 등).`}
+  return `책: ${o.title}${o.author?" / 저자: "+o.author:""}
+찾을 것: 한국어판 정식 제목, 출판사, 출간일, 옮긴이(번역서면), 원서 제목과 출간 연도, 저자 소개 한 줄.`}
+async function searchInfo(k){
+  const o=infoObj(k),st=$("iSt_"+k);if(!o)return;
+  if(!await getSample(st)){st.textContent="이 화면에서는 찾을 수 없어요. claude.ai에 로그인한 상태로 열어 주세요.";return}
+  if(!canSearch){st.textContent="이 화면에서는 웹검색을 쓸 수 없어요. 채팅에서 \"정보 찾아서 노트에 넣어줘\"라고 부탁해 주세요.";return}
+  const today=ymdL(Date.now());
+  const p=`블로그 후기에 쓸 일반 정보를 웹에서 찾아 정리해 줘. 공식 홈페이지, 제조사·출판사, 공공기관 자료를 먼저 보고, 없으면 믿을 만한 판매처·지도 정보를 쓴다.
+${searchSpec(k,o)}
+규칙: 찾은 것만 쓰고 추측하지 않는다. 못 찾은 항목은 빼거나 "확인 못 함". 자료마다 내용이 다르면 둘 다 적고 다르다고 쓴다. 가격·운영시간처럼 바뀌는 정보는 그대로 적는다(확인 날짜는 아래에 붙는다).
+출력 형식: 한 줄에 하나씩 "- 항목: 내용 (출처 이름)" 형식. 장소가 여러 곳이면 장소 이름을 "[장소 이름]" 줄로 먼저 쓰고 그 아래에 적는다. 맨 끝 줄에 "- ${today} 확인". 다른 말은 쓰지 않는다.`;
+  st.textContent="웹에서 찾는 중… (30초~1분쯤 걸려요)";$("isb_"+k).disabled=true;
+  try{const r=await sampleFn(p,{modelTier:"default",webSearch:true,cache:false});
+    const src=(r.sources||[]).filter(x=>x&&/^https?:\/\//.test(x.url||"")).slice(0,8);
+    IP[k]={text:(r.text||"").trim(),src,oid:o.id};st.textContent="";renderIP(k);
+  }catch(e){st.textContent=errMsg(e)}
+  finally{$("isb_"+k).disabled=false}
+}
+function renderIP(k){const box=$("iPrev_"+k),R=IP[k];if(!box)return;if(!R){box.innerHTML="";return}
+  box.innerHTML=`<div class="memo"><div class="meta"><span><span class="badge t">찾은 정보</span>틀린 곳은 고친 뒤 넣어 주세요</span></div>
+    <textarea data-ipt="${k}" aria-label="찾은 정보" style="margin-top:6px;min-height:160px">${esc(R.text)}</textarea>
+    ${R.src.length?`<p class="note" style="margin:6px 0 0">출처: ${R.src.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title||x.url)}</a>`).join(" · ")}</p>`:""}</div>
+    <div class="row"><button class="act pri" type="button" data-ipadd="${k}">정보 칸에 넣기</button><button class="act" type="button" data-ipno="${k}">취소</button></div>`}
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;
+  if(d.isearch)searchInfo(d.isearch);
+  else if(d.ipno){IP[d.ipno]=null;renderIP(d.ipno)}
+  else if(d.ipadd){const k=d.ipadd,o=infoObj(k),R=IP[k];if(!o||!R)return;
+    const add=R.text+(R.src.length?"\n- 출처 링크: "+R.src.map(x=>x.url).join(" , "):"");
+    o.info=((o.info||"").trim()?o.info.trim()+"\n\n":"")+add;IP[k]=null;renderIP(k);
+    const el=$("info_"+k);if(el)el.value=o.info;(k==="item"?saveItem:k==="trip"?saveTrip:saveBook)(o);toast("정보 칸에 넣었어요")}});
+document.addEventListener("input",e=>{const k=e.target.dataset.ipt;if(k&&IP[k])IP[k].text=e.target.value});
 /* ---------- speak once, split into records ---------- */
 const DUK="ukbook-dump-v1",DP={item:null,trip:null,book:null};
 const dumpObj=k=>k==="item"?curItem():k==="trip"?curTrip():curBook();
@@ -882,7 +933,7 @@ try{BOOKS=(JSON.parse(localStorage.getItem("ukbook-books-v1")||"[]")||[]).map(no
 new MutationObserver(()=>{$("goSt").innerHTML=$("status").innerHTML}).observe($("status"),{childList:true,characterData:true,subtree:true});
 buildFields();syncForm();renderPhotos();renderRes();renderArch();
 
-samplePromise=(async()=>{try{sampleFn=await window.claude?.use?.("sample");if(sampleFn&&sampleFn.limits){const l=await sampleFn.limits();limitsImg=!!(l&&l.images)}}catch(e){sampleFn=null}return sampleFn})();
+samplePromise=(async()=>{try{sampleFn=await window.claude?.use?.("sample");if(sampleFn&&sampleFn.limits){const l=await sampleFn.limits();limitsImg=!!(l&&l.images);if(l&&l.images&&l.images.maxCount)maxImg=l.images.maxCount;canSearch=!!(l&&l.webSearch);renderInfo()}}catch(e){sampleFn=null}return sampleFn})();
 (async()=>{
   try{db=await window.claude?.use?.("db")}catch(e){db=null}
   if(!db)return;
