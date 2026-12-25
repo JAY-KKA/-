@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>욱북 초안 메이커</title>
-<meta name="claude:search" content="블로그 후기 초안을 만드는 작성 도구예요. 제품 유형에서는 제품 노트에 구매일과 첫인상, 사용 중 느낀 점을 날짜별로 쌓아 두고 그 누적 기록으로 사용 후기 초안을 만들어요. 장소·여행 유형에서는 여행 노트에 당일치기나 1박 2일 같은 일정과 일차별 이동, 숙소, 먹은 곳, 구경한 곳, 아이 반응을 쌓아 두고 여행 후기 초안을 만들어요. 노트마다 키보드 받아쓰기로 한 번에 말한 내용을 Claude가 기록 여러 개로 나눠 정리해요. 제품·여행 노트에서는 초안을 만들기 전에 기록을 읽고 빠진 이야기를 묻는 인터뷰 질문 2~3개를 먼저 받아 답을 초안에 녹여요. 노트마다 검색한 일반 정보(공식 스펙, 운영시간, 주차 등)를 출처와 함께 따로 적어 두면 초안의 정보 박스에 내 경험과 구분해서 넣어요. 책 유형에서는 읽는 동안 밑줄 문장과 그 문장에 대한 내 생각을 페이지와 함께 책별로 기록하고, 그 기록으로 책 후기 초안을 만들어요. 유형을 고르고 사진과 메모 빈칸을 채운 뒤 초안 만들기를 누르면 제목 3안, 본문, 태그, 확인할 점이 나오고, 다시 쓰기와 짧게 고치기, 스레드·인스타·쇼츠·카드뉴스 파생 글 버튼이 있어요. 마음에 드는 초안을 결정하면 보관함에 남고, 보관함에서 실제로 블로그에 발행했는지 표시하고 발행일과 글 주소를 적을 수 있어요. 블로그 글쓰기 도우미, 리뷰 작성기와 비슷해요.">
+<meta name="claude:search" content="블로그 후기 초안을 만드는 작성 도구예요. 제품 유형에서는 제품 노트에 구매일과 첫인상, 사용 중 느낀 점을 날짜별로 쌓아 두고 그 누적 기록으로 사용 후기 초안을 만들어요. 장소·여행 유형에서는 여행 노트에 당일치기나 1박 2일 같은 일정과 일차별 이동, 숙소, 먹은 곳, 구경한 곳, 아이 반응을 쌓아 두고 여행 후기 초안을 만들어요. 책 유형에는 매일 읽은 쪽과 독서 달력, 연속 독서 일수가 있어요. 노트마다 키보드 받아쓰기로 한 번에 말한 내용을 Claude가 기록 여러 개로 나눠 정리해요. 제품·여행 노트에서는 초안을 만들기 전에 기록을 읽고 빠진 이야기를 묻는 인터뷰 질문 2~3개를 먼저 받아 답을 초안에 녹여요. 노트마다 검색한 일반 정보(공식 스펙, 운영시간, 주차 등)를 출처와 함께 따로 적어 두면 초안의 정보 박스에 내 경험과 구분해서 넣어요. 책 유형에서는 읽는 동안 밑줄 문장과 그 문장에 대한 내 생각을 페이지와 함께 책별로 기록하고, 그 기록으로 책 후기 초안을 만들어요. 유형을 고르고 사진과 메모 빈칸을 채운 뒤 초안 만들기를 누르면 제목 3안, 본문, 태그, 확인할 점이 나오고, 다시 쓰기와 짧게 고치기, 스레드·인스타·쇼츠·카드뉴스 파생 글 버튼이 있어요. 마음에 드는 초안을 결정하면 보관함에 남고, 보관함에서 실제로 블로그에 발행했는지 표시하고 발행일과 글 주소를 적을 수 있어요. 블로그 글쓰기 도우미, 리뷰 작성기와 비슷해요.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
@@ -90,6 +90,13 @@ ul.chk li{margin:2px 0}
 .full{margin-top:16px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:12px;display:none;font-size:15px;z-index:5}
 .shelf{display:grid;gap:8px}
+.rstat{background:var(--soft);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.rstat b{font-size:18px}
+.rcal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:8px}
+.rcal span{aspect-ratio:1;border-radius:6px;background:var(--panel);font-size:11px;display:flex;align-items:center;justify-content:center;color:var(--mut)}
+.rcal span.on{background:var(--acc);color:#fff;font-weight:700}
+.rcal span.td{outline:2px solid var(--acc)}
+.rcal span.hd{background:none;font-weight:700}
 .bk{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:start;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:10px 12px;min-height:52px}
 .bk small{display:block;color:var(--mut);font-size:13px}
 .bhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
@@ -123,6 +130,7 @@ label.act{display:inline-flex;align-items:center;position:relative}
   </div>
   <div id="book" hidden>
     <div id="shelfV">
+      <div class="rstat" id="rStat"></div>
       <div class="sub" style="margin-top:0">내 책장</div>
       <div class="shelf" id="shelf"></div>
       <div class="sub">새 책 추가</div>
@@ -132,6 +140,10 @@ label.act{display:inline-flex;align-items:center;position:relative}
     <div id="bookV" hidden>
       <div class="bhead"><button class="back" id="bkBack" type="button">‹ 책장</button><b id="bkTitle"></b><span class="note" id="bkSub"></span></div>
       <div class="chips" id="bkStat"><button type="button" class="chip" data-bs="읽는 중">읽는 중</button><button type="button" class="chip" data-bs="완독">완독</button></div>
+      <div class="sub">📖 오늘 읽기 <span class="note" id="tdDate"></span></div>
+      <div class="two"><div class="f"><label for="pgFrom">시작한 쪽</label><input id="pgFrom" inputmode="numeric" placeholder="예: 45"></div><div class="f"><label for="pgTo">마지막 쪽</label><input id="pgTo" inputmode="numeric" placeholder="예: 56"></div></div>
+      <p class="note" id="bkProg" style="margin-top:0"></p>
+      <p class="note">10쪽만 읽어도 괜찮아요. 아래에 오늘 인상 깊은 문장이나 내용을 하나 이상 남기면 오늘 독서한 날로 표시돼요. 습관 도장판 "독서"에는 매일 밤 자동으로 도장이 찍혀요.</p>
       <div class="sub">🎤 한 번에 말하기</div>
       <p class="note" style="margin-top:0">키보드의 마이크 버튼으로 생각나는 대로 쭉 말하면, Claude가 기록 여러 개로 나눠 드려요. 확인하고 저장해요.</p>
       <div class="f"><textarea id="dump_book" data-dump="book" aria-label="한 번에 말하기" placeholder="예: 45쪽에 이런 문장이 있었어. (문장 읽기) 이걸 보고 나도 편한 것만 찾았구나 싶었어" style="min-height:110px"></textarea></div>
@@ -394,7 +406,7 @@ const FORMAT=`출력은 아래 구분선 형식 그대로, 다른 말 없이:
 (결과, 사진이 없으면 "사진 없음")`;
 const FORMAT_BOOK=()=>FORMAT.replace("===제목_검색형===\n(한 줄)","===제목_검색형===\n(책 제목을 살린 제목 한 줄)").replace("===제목_일상형===\n(한 줄)","===제목_일상형===\n(내가 겪은 일을 살린 제목 한 줄)").replace("===제목_호기심형===\n(한 줄)","===제목_호기심형===\n(핵심 질문을 살린 제목 한 줄)").replace("태그 8~10개","태그 5~8개, 책 제목과 본문 주제 중심");
 const QS={q1:"다 읽고 가장 오래 남는 문장이나 장면은 무엇이고, 왜 그런가요?",q2:"읽기 전과 비교해 달라진 생각이나, 해보고 싶어진 일이 있나요?"};
-function normBook(x){x.memos=[...(x.memos||[])].map(m=>({...m}));const A={...(x.answers||{})};
+function normBook(x){x.memos=[...(x.memos||[])].map(m=>({...m}));x.days={...(x.days||{})};const A={...(x.answers||{})};
   x.interview=x.interview?[...x.interview].map(q=>({...q})):Object.keys(QS).filter(k=>(A[k]||"").trim()).map(k=>({id:k,q:QS[k],a:A[k]}));
   delete x.answers;return x}
 function bookBlock(){
@@ -402,6 +414,8 @@ function bookBlock(){
   const ord=(a,c)=>(parseInt(a.page)||1e9)-(parseInt(c.page)||1e9)||a.ts-c.ts;
   const ls=k=>{const m=b.memos.filter(x=>x.kind===k).sort(ord);return m.length?m.map(x=>`- ${x.page?"(p."+x.page+") ":""}${x.text}${x.thought?"\n  → 이 문장에 대한 내 생각: "+x.thought:""}`).join("\n"):"(없음)"};
   const L=["유형: 책",`책 제목: ${b.title}`,`저자: ${b.author||"(비어 있음)"}`,`상태: ${b.status}`,"[밑줄 문장]",ls("u"),"[독서 메모]",ls("t"),"[인터뷰 질문과 답변]"];
+  const DK=Object.keys(b.days||{}).filter(k=>b.days[k].to).sort();
+  if(DK.length)L.splice(L.indexOf("[인터뷰 질문과 답변]"),0,`[읽은 날 (${DK.length}일, ${DK[0]} ~ ${DK[DK.length-1]})]`,DK.map(k=>`- ${k}: ${b.days[k].from?b.days[k].from+"~":""}${b.days[k].to}쪽`).join("\n"));
   const IV=b.interview.filter(x=>(x.a||"").trim());
   L.push(IV.length?IV.map(x=>`Q. ${x.q}\nA. ${x.a.trim()}`).join("\n"):"(없음)");
   if((F.focus||"").trim())L.push(`중심 생각: ${F.focus.trim()}`);
@@ -556,11 +570,12 @@ function renderBook(){
   const isB=W.form.type==="book";$("book").hidden=!isB;if(!isB)return;
   const b=curBook();$("shelfV").hidden=!!b;$("bookV").hidden=!b;
   if(!b){
+    renderRStat();
     const S=[...BOOKS].sort((a,c)=>c.updated-a.updated);
     $("shelf").innerHTML=S.length?S.map(x=>`<button type="button" class="bk" data-open="${esc(x.id)}"><span>${esc(x.title)}<small>${esc(x.author||"저자 미입력")} · 기록 ${x.memos.length}개</small></span><span class="badge${x.status==="완독"?"":" t"}">${esc(x.status)}</span></button>`).join(""):'<p class="note">아직 책이 없어요. 아래에서 읽고 있는 책을 추가해 주세요.</p>';
     return;
   }
-  $("bkTitle").textContent=b.title;$("bkSub").textContent=b.author||"";
+  $("bkTitle").textContent=b.title;$("bkSub").textContent=b.author||"";renderToday(b);
   document.querySelectorAll("[data-bs]").forEach(c=>c.setAttribute("aria-pressed",c.dataset.bs===b.status));
   if(draftFor!==b.id){draftFor=b.id;try{const dr=JSON.parse(localStorage.getItem(DRK)||"null");
     if(dr&&dr.bookId===b.id&&(dr.text||dr.thought)&&!$("mText").value&&!$("mThought").value){$("mText").value=dr.text||"";$("mThought").value=dr.thought||"";$("mPage").value=dr.page||"";if(dr.edit&&b.memos.some(x=>x.id===dr.edit))mEdit=dr.edit;$("ocrSt").textContent="쓰다 만 기록을 되살렸어요."}}catch(e){}}
@@ -588,7 +603,7 @@ document.addEventListener("click",e=>{
   if(d.open){W.bookId=d.open;draftFor="";mEdit="";mDel="";bDel=false;saveWork();syncForm()}
   else if(t.id==="bkBack"){W.bookId="";bDel=false;saveWork();syncForm()}
   else if(t.id==="nbAdd"){const ti=$("nbT").value.trim();if(!ti){toast("책 제목을 적어 주세요");return}
-    const nb={id:uid(),title:ti,author:$("nbA").value.trim(),status:"읽는 중",created:Date.now(),updated:Date.now(),memos:[],interview:[]};
+    const nb={id:uid(),title:ti,author:$("nbA").value.trim(),status:"읽는 중",created:Date.now(),updated:Date.now(),memos:[],interview:[],days:{}};
     $("nbT").value="";$("nbA").value="";W.bookId=nb.id;saveWork();saveBook(nb)}
   else if(d.bs&&b){b.status=d.bs;saveBook(b)}
   else if(d.mk){mKind=d.mk;renderBook()}
@@ -790,6 +805,26 @@ function renderInfo(){["item","trip","book"].forEach(k=>{const el=$("info_"+k),o
 let infoT;
 document.addEventListener("input",e=>{const k=e.target.dataset.info;if(!k)return;const o=infoObj(k);if(!o)return;o.info=e.target.value;clearTimeout(infoT);
   infoT=setTimeout(()=>(k==="item"?saveItem:k==="trip"?saveTrip:saveBook)(o),800)});
+/* ---------- daily reading ---------- */
+const bookDays=b=>{const S=new Set(Object.keys(b.days||{}).filter(k=>{const d=b.days[k];return d&&d.to}));(b.memos||[]).forEach(m=>S.add(ymdL(m.ts)));return S};
+const readDays=()=>{const S=new Set();BOOKS.forEach(b=>bookDays(b).forEach(d=>S.add(d)));return S};
+const addD=(s,n)=>{const d=dOf(s);d.setDate(d.getDate()+n);return ymdL(d.getTime())};
+function streakOf(S){const t=ymdL(Date.now());let d=S.has(t)?t:addD(t,-1),n=0;while(S.has(d)){n++;d=addD(d,-1)}return{n,today:S.has(t)}}
+function renderRStat(){const S=readDays(),{n,today}=streakOf(S),now=new Date(),y=now.getFullYear(),m=now.getMonth(),t=ymdL(Date.now());
+  const first=new Date(y,m,1).getDay(),last=new Date(y,m+1,0).getDate();let cnt=0,h="일월화수목금토".split("").map(x=>`<span class="hd">${x}</span>`).join("")+"<span></span>".repeat(first);
+  for(let i=1;i<=last;i++){const k=ymdL(new Date(y,m,i).getTime()),on=S.has(k);if(on)cnt++;h+=`<span class="${on?"on":""}${k===t?" td":""}">${i}</span>`}
+  $("rStat").innerHTML=`<div>독서 <b>${n}일</b> 연속 <span class="note">· ${m+1}월 ${cnt}일 읽음${today?" · 오늘 완료 ✓":n?" · 오늘 기록하면 "+(n+1)+"일":""}</span></div><div class="rcal" aria-label="이번 달 독서 달력">${h}</div>`}
+function lastTo(b,before){const K=Object.keys(b.days||{}).filter(k=>k<before&&b.days[k].to).sort();return K.length?+b.days[K[K.length-1]].to:0}
+function renderToday(b){const t=ymdL(Date.now()),d=(b.days||{})[t]||{},lt=lastTo(b,t);
+  $("tdDate").textContent=fmtD(Date.now());
+  if(document.activeElement!==$("pgFrom"))$("pgFrom").value=d.from||(lt?String(lt+1):"");
+  if(document.activeElement!==$("pgTo"))$("pgTo").value=d.to||"";
+  const all=Object.values(b.days||{}).map(x=>+x.to||0),mx=Math.max(0,...all),S=bookDays(b);
+  $("bkProg").textContent=`이 책 ${S.size}일 읽음${mx?` · 지금까지 ${mx}쪽까지`:""}${S.has(t)?" · 오늘 기록 ✓":""}`}
+let pgT;
+["pgFrom","pgTo"].forEach(id=>$(id).addEventListener("input",()=>{const b=curBook();if(!b)return;const t=ymdL(Date.now());b.days=b.days||{};
+  const f=$("pgFrom").value.replace(/[^\d]/g,""),to=$("pgTo").value.replace(/[^\d]/g,"");
+  if(!to){if(!b.days[t])return;delete b.days[t]}else b.days[t]={from:f,to};clearTimeout(pgT);pgT=setTimeout(()=>{saveBook(b);if(to&&!$("mPage").value)$("mPage").placeholder="예: "+to},800)}));
 /* ---------- in-page info search ---------- */
 const IP={item:null,trip:null,book:null};
 function searchSpec(k,o){
