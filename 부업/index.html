@@ -353,7 +353,7 @@ const SEED=[
  ["d12","2027-01-03",0,90,"insta","인스타 5 (첫 릴스): 아이랑 황리단길","26일에 찍은 영상 3~4개를 이어 붙여요. 끝나면 매주 기록 적기."]
 ].map(([id,date,imp,min,out,title,detail],i)=>({id,date,orig:date,imp:!!imp,min,out,title,detail,done:false,doneOn:null,link:"",ord:i}));
 const OUTN={blog:"블로그",insta:"인스타",kit:"키트",setup:"세팅"};
-const LS="side90";
+const LS="side90b";
 let S={done:[],log:{},tasks:SEED,limit:1,v:SEEDV};
 try{const o=JSON.parse(localStorage.getItem(LS)||"null");if(o){S.done=o.done||[];S.log=o.log||{};if(Array.isArray(o.tasks)&&o.v===SEEDV){S.tasks=o.tasks;if(o.limit)S.limit=o.limit}}}catch(e){}
 const persist=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
@@ -383,7 +383,7 @@ function normalize(){const td=today();let moved=0;
   const list=open().filter(t=>t.date===td).sort(rank);
   list.slice(S.limit).forEach(t=>{moveOut(t,td);moved++});
   return moved}
-async function saveTasks(){persist();if(db){try{await db.doc("plan/tasks").set({list:S.tasks,limit:S.limit,v:SEEDV})}catch(e){toast("저장하지 못했어요")}}}
+async function saveTasks(){persist();if(db){try{await db.doc("plan/tasks2").set({list:S.tasks,limit:S.limit,v:SEEDV})}catch(e){toast("저장하지 못했어요")}}}
 async function saveDone(){persist();if(db){try{await db.doc("plan/main").set({done:S.done})}catch(e){toast("저장하지 못했어요")}}}
 function rate(){const td=today(),from=add(td,-7);const due=S.tasks.filter(t=>t.orig>=from&&t.orig<td);if(!due.length)return null;
   const ok=due.filter(t=>t.done&&t.doneOn===t.orig).length;return {p:Math.round(ok/due.length*100),n:due.length}}
@@ -465,7 +465,7 @@ let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();rende
   if(!db)return;
   $("where").textContent="내 계정에 저장돼요. 폰과 컴퓨터 어디서 열어도 같은 내용이 보여요.";
   db.doc("plan/main").onSnapshot(s=>{if(s.exists&&Array.isArray(s.data().done)){S.done=s.data().done;persist();render()}},()=>{});
-  db.doc("plan/tasks").onSnapshot(s=>{const d=s.exists?s.data():null;
+  db.doc("plan/tasks2").onSnapshot(s=>{const d=s.exists?s.data():null;
     if(d&&Array.isArray(d.list)&&d.list.length&&d.list.some(t=>"out" in t)){gotList=true;S.tasks=d.list;S.limit=d.limit||1;persist();
       const before=JSON.stringify(S.tasks);render();if(d.v!==SEEDV&&JSON.stringify(S.tasks)===before)saveTasks()}
     else if(!seeded&&!s.exists){seeded=true;setTimeout(()=>{if(!gotList)saveTasks()},5000)}},()=>{});
