@@ -357,7 +357,7 @@ const LS="side90";
 let S={done:[],log:{},tasks:SEED,limit:1,v:SEEDV};
 try{const o=JSON.parse(localStorage.getItem(LS)||"null");if(o){S.done=o.done||[];S.log=o.log||{};if(Array.isArray(o.tasks)&&o.v===SEEDV){S.tasks=o.tasks;if(o.limit)S.limit=o.limit}}}catch(e){}
 const persist=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
-let db=null,view="t",seeded=false;
+let db=null,view="t",seeded=false,gotList=false;
 const toast=m=>{const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",2800)};
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
@@ -466,9 +466,9 @@ let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();rende
   $("where").textContent="내 계정에 저장돼요. 폰과 컴퓨터 어디서 열어도 같은 내용이 보여요.";
   db.doc("plan/main").onSnapshot(s=>{if(s.exists&&Array.isArray(s.data().done)){S.done=s.data().done;persist();render()}},()=>{});
   db.doc("plan/tasks").onSnapshot(s=>{const d=s.exists?s.data():null;
-    if(d&&Array.isArray(d.list)&&d.list.length&&d.list.some(t=>"out" in t)){S.tasks=d.list;S.limit=d.limit||1;persist();
+    if(d&&Array.isArray(d.list)&&d.list.length&&d.list.some(t=>"out" in t)){gotList=true;S.tasks=d.list;S.limit=d.limit||1;persist();
       const before=JSON.stringify(S.tasks);render();if(d.v!==SEEDV&&JSON.stringify(S.tasks)===before)saveTasks()}
-    else if(!seeded){seeded=true;saveTasks()}},()=>{});
+    else if(!seeded&&!s.exists){seeded=true;setTimeout(()=>{if(!gotList)saveTasks()},5000)}},()=>{});
   db.collection("weekly").onSnapshot(s=>{const o={};(s.docs||[]).forEach(x=>o[x.id]=x.data());S.log=o;persist();render()},()=>{});
 })();
 }
